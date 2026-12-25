@@ -110,12 +110,15 @@ import { Route as AuthenticatedAdminStaffRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminStatsRouteImport } from './routes/_authenticated/admin.stats'
 import { Route as AuthenticatedAdminTeamRouteImport } from './routes/_authenticated/admin.team'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin.testimonials'
+import { Route as ApiAdminAnalyticsSummaryRouteImport } from './routes/api/admin-analytics/summary'
+import { Route as ApiAdminPixelsVerifyRouteImport } from './routes/api/admin-pixels/verify'
 import { Route as ApiAdminSecurityDevicesRouteImport } from './routes/api/admin-security/devices'
 import { Route as ApiAdminSecurityEnrollRouteImport } from './routes/api/admin-security/enroll'
 import { Route as ApiAdminSecurityOtpRouteImport } from './routes/api/admin-security/otp'
 import { Route as ApiAdminSecurityPasskeysRouteImport } from './routes/api/admin-security/passkeys'
 import { Route as ApiAdminSecurityStatusRouteImport } from './routes/api/admin-security/status'
 import { Route as ApiAdminSecurityVerifyRouteImport } from './routes/api/admin-security/verify'
+import { Route as ApiAnalyticsEventRouteImport } from './routes/api/analytics/event'
 import { Route as ApiAutomationsNotifyRouteImport } from './routes/api/automations/notify'
 import { Route as ApiBackupsConfigRouteImport } from './routes/api/backups/config'
 import { Route as ApiBackupsOauthRouteImport } from './routes/api/backups/oauth'
@@ -671,6 +674,17 @@ const AuthenticatedAdminTestimonialsRoute =
     path: '/testimonials',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiAdminAnalyticsSummaryRoute =
+  ApiAdminAnalyticsSummaryRouteImport.update({
+    id: '/api/admin-analytics/summary',
+    path: '/api/admin-analytics/summary',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPixelsVerifyRoute = ApiAdminPixelsVerifyRouteImport.update({
+  id: '/api/admin-pixels/verify',
+  path: '/api/admin-pixels/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminSecurityDevicesRoute = ApiAdminSecurityDevicesRouteImport.update({
   id: '/api/admin-security/devices',
   path: '/api/admin-security/devices',
@@ -700,6 +714,11 @@ const ApiAdminSecurityStatusRoute = ApiAdminSecurityStatusRouteImport.update({
 const ApiAdminSecurityVerifyRoute = ApiAdminSecurityVerifyRouteImport.update({
   id: '/api/admin-security/verify',
   path: '/api/admin-security/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAnalyticsEventRoute = ApiAnalyticsEventRouteImport.update({
+  id: '/api/analytics/event',
+  path: '/api/analytics/event',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAutomationsNotifyRoute = ApiAutomationsNotifyRouteImport.update({
@@ -967,12 +986,15 @@ export interface FileRoutesByFullPath {
   '/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/admin/team': typeof AuthenticatedAdminTeamRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/api/admin-analytics/summary': typeof ApiAdminAnalyticsSummaryRoute
+  '/api/admin-pixels/verify': typeof ApiAdminPixelsVerifyRoute
   '/api/admin-security/devices': typeof ApiAdminSecurityDevicesRoute
   '/api/admin-security/enroll': typeof ApiAdminSecurityEnrollRoute
   '/api/admin-security/otp': typeof ApiAdminSecurityOtpRoute
   '/api/admin-security/passkeys': typeof ApiAdminSecurityPasskeysRoute
   '/api/admin-security/status': typeof ApiAdminSecurityStatusRoute
   '/api/admin-security/verify': typeof ApiAdminSecurityVerifyRoute
+  '/api/analytics/event': typeof ApiAnalyticsEventRoute
   '/api/automations/notify': typeof ApiAutomationsNotifyRoute
   '/api/backups/config': typeof ApiBackupsConfigRoute
   '/api/backups/oauth': typeof ApiBackupsOauthRoute
@@ -1097,12 +1119,15 @@ export interface FileRoutesByTo {
   '/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/admin/team': typeof AuthenticatedAdminTeamRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/api/admin-analytics/summary': typeof ApiAdminAnalyticsSummaryRoute
+  '/api/admin-pixels/verify': typeof ApiAdminPixelsVerifyRoute
   '/api/admin-security/devices': typeof ApiAdminSecurityDevicesRoute
   '/api/admin-security/enroll': typeof ApiAdminSecurityEnrollRoute
   '/api/admin-security/otp': typeof ApiAdminSecurityOtpRoute
   '/api/admin-security/passkeys': typeof ApiAdminSecurityPasskeysRoute
   '/api/admin-security/status': typeof ApiAdminSecurityStatusRoute
   '/api/admin-security/verify': typeof ApiAdminSecurityVerifyRoute
+  '/api/analytics/event': typeof ApiAnalyticsEventRoute
   '/api/automations/notify': typeof ApiAutomationsNotifyRoute
   '/api/backups/config': typeof ApiBackupsConfigRoute
   '/api/backups/oauth': typeof ApiBackupsOauthRoute
@@ -1236,12 +1261,15 @@ export interface FileRoutesById {
   '/_authenticated/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/_authenticated/admin/team': typeof AuthenticatedAdminTeamRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/api/admin-analytics/summary': typeof ApiAdminAnalyticsSummaryRoute
+  '/api/admin-pixels/verify': typeof ApiAdminPixelsVerifyRoute
   '/api/admin-security/devices': typeof ApiAdminSecurityDevicesRoute
   '/api/admin-security/enroll': typeof ApiAdminSecurityEnrollRoute
   '/api/admin-security/otp': typeof ApiAdminSecurityOtpRoute
   '/api/admin-security/passkeys': typeof ApiAdminSecurityPasskeysRoute
   '/api/admin-security/status': typeof ApiAdminSecurityStatusRoute
   '/api/admin-security/verify': typeof ApiAdminSecurityVerifyRoute
+  '/api/analytics/event': typeof ApiAnalyticsEventRoute
   '/api/automations/notify': typeof ApiAutomationsNotifyRoute
   '/api/backups/config': typeof ApiBackupsConfigRoute
   '/api/backups/oauth': typeof ApiBackupsOauthRoute
@@ -1375,12 +1403,15 @@ export interface FileRouteTypes {
     | '/admin/stats'
     | '/admin/team'
     | '/admin/testimonials'
+    | '/api/admin-analytics/summary'
+    | '/api/admin-pixels/verify'
     | '/api/admin-security/devices'
     | '/api/admin-security/enroll'
     | '/api/admin-security/otp'
     | '/api/admin-security/passkeys'
     | '/api/admin-security/status'
     | '/api/admin-security/verify'
+    | '/api/analytics/event'
     | '/api/automations/notify'
     | '/api/backups/config'
     | '/api/backups/oauth'
@@ -1505,12 +1536,15 @@ export interface FileRouteTypes {
     | '/admin/stats'
     | '/admin/team'
     | '/admin/testimonials'
+    | '/api/admin-analytics/summary'
+    | '/api/admin-pixels/verify'
     | '/api/admin-security/devices'
     | '/api/admin-security/enroll'
     | '/api/admin-security/otp'
     | '/api/admin-security/passkeys'
     | '/api/admin-security/status'
     | '/api/admin-security/verify'
+    | '/api/analytics/event'
     | '/api/automations/notify'
     | '/api/backups/config'
     | '/api/backups/oauth'
@@ -1643,12 +1677,15 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/stats'
     | '/_authenticated/admin/team'
     | '/_authenticated/admin/testimonials'
+    | '/api/admin-analytics/summary'
+    | '/api/admin-pixels/verify'
     | '/api/admin-security/devices'
     | '/api/admin-security/enroll'
     | '/api/admin-security/otp'
     | '/api/admin-security/passkeys'
     | '/api/admin-security/status'
     | '/api/admin-security/verify'
+    | '/api/analytics/event'
     | '/api/automations/notify'
     | '/api/backups/config'
     | '/api/backups/oauth'
@@ -1726,12 +1763,15 @@ export interface RootRouteChildren {
   DirectorsIndexRoute: typeof DirectorsIndexRoute
   LocationsIndexRoute: typeof LocationsIndexRoute
   PortalIndexRoute: typeof PortalIndexRoute
+  ApiAdminAnalyticsSummaryRoute: typeof ApiAdminAnalyticsSummaryRoute
+  ApiAdminPixelsVerifyRoute: typeof ApiAdminPixelsVerifyRoute
   ApiAdminSecurityDevicesRoute: typeof ApiAdminSecurityDevicesRoute
   ApiAdminSecurityEnrollRoute: typeof ApiAdminSecurityEnrollRoute
   ApiAdminSecurityOtpRoute: typeof ApiAdminSecurityOtpRoute
   ApiAdminSecurityPasskeysRoute: typeof ApiAdminSecurityPasskeysRoute
   ApiAdminSecurityStatusRoute: typeof ApiAdminSecurityStatusRoute
   ApiAdminSecurityVerifyRoute: typeof ApiAdminSecurityVerifyRoute
+  ApiAnalyticsEventRoute: typeof ApiAnalyticsEventRoute
   ApiAutomationsNotifyRoute: typeof ApiAutomationsNotifyRoute
   ApiBackupsConfigRoute: typeof ApiBackupsConfigRoute
   ApiBackupsOauthRoute: typeof ApiBackupsOauthRoute
@@ -2450,6 +2490,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminTestimonialsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/admin-analytics/summary': {
+      id: '/api/admin-analytics/summary'
+      path: '/api/admin-analytics/summary'
+      fullPath: '/api/admin-analytics/summary'
+      preLoaderRoute: typeof ApiAdminAnalyticsSummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin-pixels/verify': {
+      id: '/api/admin-pixels/verify'
+      path: '/api/admin-pixels/verify'
+      fullPath: '/api/admin-pixels/verify'
+      preLoaderRoute: typeof ApiAdminPixelsVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin-security/devices': {
       id: '/api/admin-security/devices'
       path: '/api/admin-security/devices'
@@ -2490,6 +2544,13 @@ declare module '@tanstack/react-router' {
       path: '/api/admin-security/verify'
       fullPath: '/api/admin-security/verify'
       preLoaderRoute: typeof ApiAdminSecurityVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/analytics/event': {
+      id: '/api/analytics/event'
+      path: '/api/analytics/event'
+      fullPath: '/api/analytics/event'
+      preLoaderRoute: typeof ApiAnalyticsEventRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/automations/notify': {
@@ -2991,12 +3052,15 @@ const rootRouteChildren: RootRouteChildren = {
   DirectorsIndexRoute: DirectorsIndexRoute,
   LocationsIndexRoute: LocationsIndexRoute,
   PortalIndexRoute: PortalIndexRoute,
+  ApiAdminAnalyticsSummaryRoute: ApiAdminAnalyticsSummaryRoute,
+  ApiAdminPixelsVerifyRoute: ApiAdminPixelsVerifyRoute,
   ApiAdminSecurityDevicesRoute: ApiAdminSecurityDevicesRoute,
   ApiAdminSecurityEnrollRoute: ApiAdminSecurityEnrollRoute,
   ApiAdminSecurityOtpRoute: ApiAdminSecurityOtpRoute,
   ApiAdminSecurityPasskeysRoute: ApiAdminSecurityPasskeysRoute,
   ApiAdminSecurityStatusRoute: ApiAdminSecurityStatusRoute,
   ApiAdminSecurityVerifyRoute: ApiAdminSecurityVerifyRoute,
+  ApiAnalyticsEventRoute: ApiAnalyticsEventRoute,
   ApiAutomationsNotifyRoute: ApiAutomationsNotifyRoute,
   ApiBackupsConfigRoute: ApiBackupsConfigRoute,
   ApiBackupsOauthRoute: ApiBackupsOauthRoute,
