@@ -34,6 +34,9 @@ import {
 } from "@/lib/pixels-engine";
 
 const FALLBACK_META_PIXEL_ID = getActiveMetaPixelId();
+const GOOGLE_FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap";
+const ASYNC_FONTS_BOOTSTRAP = `(function(){try{var h=${JSON.stringify(GOOGLE_FONTS_URL)};if(document.querySelector('link[data-aymo-fonts-sheet]'))return;var l=document.createElement('link');l.rel='stylesheet';l.href=h;l.setAttribute('data-aymo-fonts-sheet','1');document.head.appendChild(l);}catch(e){}})();`;
 
 function NotFoundComponent() {
   useEffect(() => {
@@ -182,7 +185,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" },
+      { rel: "preload", as: "style", href: GOOGLE_FONTS_URL },
     ],
   }),
   shellComponent: RootShell,
@@ -205,6 +208,10 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: ASYNC_FONTS_BOOTSTRAP }} />
+        <noscript>
+          <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
+        </noscript>
         {artifacts?.metaTags.map((tag) => (
           <meta
             key={`${tag.name}:${tag.content}`}

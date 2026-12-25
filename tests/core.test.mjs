@@ -1117,6 +1117,27 @@ test("live analytics engine mounts VisitorTracker, parses mobile UAs, classifies
   assert.equal(summary.live.find((v) => v.sessionId === "mob-1")?.hasIntent, true);
 });
 
+test("PageSpeed optimizations: CSP allows Meta CAPI gateways, fonts non-blocking, hero preloaded, WebP logo ready, SSR pixel cache invalidatable", () => {
+  const serverSrc = fs.readFileSync(path.resolve("src/server.ts"), "utf8");
+  assert.ok(serverSrc.includes("https://*.on.aws"));
+  assert.ok(serverSrc.includes("https://*.cloud.run"));
 
+  const rootSrc = fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8");
+  assert.ok(rootSrc.includes('rel: "preload", as: "style", href: GOOGLE_FONTS_URL'));
+  assert.ok(rootSrc.includes("ASYNC_FONTS_BOOTSTRAP"));
 
+  const indexSrc = fs.readFileSync(path.resolve("src/routes/index.tsx"), "utf8");
+  assert.ok(indexSrc.includes('rel: "preload"'));
+  assert.ok(indexSrc.includes('fetchPriority: "high"'));
 
+  const homeSrc = fs.readFileSync(path.resolve("src/components/premium-home.tsx"), "utf8");
+  assert.ok(homeSrc.includes('fetchPriority="high"'));
+  assert.ok(!homeSrc.includes('style={{ backgroundImage: `url(${heroImage})` }}'));
+
+  const pixelsSrc = fs.readFileSync(path.resolve("src/lib/pixels-engine.ts"), "utf8");
+  assert.ok(pixelsSrc.includes("export function invalidateTrackingPixelsCache"));
+
+  const webpSize = fs.statSync(path.resolve("public/aymo-logo.webp")).size;
+  const pngSize = fs.statSync(path.resolve("public/aymo-logo.png")).size;
+  assert.ok(webpSize > 0 && webpSize < pngSize);
+});

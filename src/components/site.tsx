@@ -29,7 +29,8 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
 
 export function Brand() {
   const { settings } = useSiteSettings();
-  const logoSrc = settings.logo_url?.trim() || "/aymo-logo.png";
+  const rawLogoSrc = settings.logo_url?.trim() || "/aymo-logo.png";
+  const logoSrc = rawLogoSrc === "/aymo-logo.png" ? "/aymo-logo.webp" : rawLogoSrc;
   const brandName = settings.brand_name?.trim() || "AYMO";
   const brandHighlight = settings.brand_highlight?.trim() || "DIGITAL";
 
@@ -41,9 +42,10 @@ export function Brand() {
     >
       <img
         src={logoSrc}
-        alt={`${brandName} ${brandHighlight}`}
-        width={140}
-        height={140}
+        alt=""
+        width={114}
+        height={125}
+        decoding="async"
         className="h-9 w-auto shrink-0 bg-transparent object-contain sm:h-10 transition-transform duration-300 group-hover:scale-105"
       />
       <span className="font-display font-extrabold text-[15px] sm:text-[17px] tracking-tight text-espresso whitespace-nowrap">
@@ -752,19 +754,28 @@ export function SiteFooter() {
           </p>
 
           {(phonePrimary || phoneSecondary || email) && (
-            <div className="mt-4 flex flex-col gap-1.5 text-xs text-footer-muted">
+            <div className="mt-4 flex flex-col gap-0 text-xs text-footer-muted">
               {phonePrimary && phonePrimaryHref && (
-                <a href={phonePrimaryHref} className="w-fit hover:text-footer-foreground transition-colors">
+                <a
+                  href={phonePrimaryHref}
+                  className="inline-flex min-h-11 w-fit items-center py-2 hover:text-footer-foreground transition-colors sm:min-h-8 sm:py-1"
+                >
                   {phonePrimary}
                 </a>
               )}
               {phoneSecondary && phoneSecondaryHref && (
-                <a href={phoneSecondaryHref} className="w-fit hover:text-footer-foreground transition-colors">
+                <a
+                  href={phoneSecondaryHref}
+                  className="inline-flex min-h-11 w-fit items-center py-2 hover:text-footer-foreground transition-colors sm:min-h-8 sm:py-1"
+                >
                   {phoneSecondary}
                 </a>
               )}
               {email && mailHref && (
-                <a href={mailHref} className="w-fit hover:text-footer-foreground transition-colors">
+                <a
+                  href={mailHref}
+                  className="inline-flex min-h-11 w-fit items-center py-2 hover:text-footer-foreground transition-colors sm:min-h-8 sm:py-1"
+                >
                   {email}
                 </a>
               )}
@@ -848,12 +859,12 @@ export function SiteFooter() {
             &copy; 2026 <strong className="font-bold text-footer-foreground/85">{settings.brand_name} {settings.brand_highlight}</strong>. All rights reserved.
             {settings.locations?.trim() ? ` ${settings.locations.trim()}.` : ""}
           </p>
-          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5" aria-label="Legal and site links">
-            <Link className="hover:text-footer-foreground transition-colors" to="/faq">FAQs</Link>
-            <Link className="hover:text-footer-foreground transition-colors" to="/privacy">Privacy</Link>
-            <Link className="hover:text-footer-foreground transition-colors" to="/terms">Terms</Link>
-            <Link className="hover:text-footer-foreground transition-colors" to="/cookie-policy">Cookies</Link>
-            <Link className="hover:text-footer-foreground transition-colors" to="/sitemap">Sitemap</Link>
+          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-0" aria-label="Legal and site links">
+            <Link className="inline-flex min-h-11 items-center hover:text-footer-foreground transition-colors sm:min-h-0" to="/faq">FAQs</Link>
+            <Link className="inline-flex min-h-11 items-center hover:text-footer-foreground transition-colors sm:min-h-0" to="/privacy">Privacy</Link>
+            <Link className="inline-flex min-h-11 items-center hover:text-footer-foreground transition-colors sm:min-h-0" to="/terms">Terms</Link>
+            <Link className="inline-flex min-h-11 items-center hover:text-footer-foreground transition-colors sm:min-h-0" to="/cookie-policy">Cookies</Link>
+            <Link className="inline-flex min-h-11 items-center hover:text-footer-foreground transition-colors sm:min-h-0" to="/sitemap">Sitemap</Link>
           </nav>
         </div>
       </div>

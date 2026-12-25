@@ -788,7 +788,18 @@ export function PremiumHome({
     <main id="top" className="overflow-x-clip bg-transparent text-foreground">
       <SiteHeader />
       <section className="premium-hero">
-        <div className="hero-mobile-bg" aria-hidden="true" style={{ backgroundImage: `url(${heroImage})` }} />
+        <div className="hero-mobile-bg" aria-hidden="true">
+          <img
+            src={heroImage}
+            alt=""
+            width={1600}
+            height={1067}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="h-full w-full object-cover object-[62%_center]"
+          />
+        </div>
         <div className="hero-grid-texture" aria-hidden="true" /><div className="hero-glow hero-glow-one" aria-hidden="true" /><div className="hero-glow hero-glow-two" aria-hidden="true" />
         <div className="page-shell premium-hero-grid">
           <div className="hero-copy">

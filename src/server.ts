@@ -92,7 +92,7 @@ function applySecurityAndRobotsHeaders(request: Request, response: Response): Re
           "font-src 'self' https://fonts.gstatic.com https://*.fbcdn.net data:",
           "img-src 'self' data: blob: https:",
           "media-src 'self' blob: https:",
-          "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://*.facebook.com https://*.facebook.net https://graph.facebook.com https://*.fbcdn.net https://analytics.tiktok.com https://px.ads.linkedin.com https://ct.pinterest.com https://bat.bing.com https://tr.snapchat.com https://analytics.twitter.com https://*.clarity.ms https://*.hotjar.com https://*.hotjar.io wss://*.hotjar.com https://accounts.google.com https://www.googleapis.com",
+          "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://*.facebook.com https://*.facebook.net https://graph.facebook.com https://*.fbcdn.net https://*.on.aws https://*.cloud.run https://analytics.tiktok.com https://px.ads.linkedin.com https://ct.pinterest.com https://bat.bing.com https://tr.snapchat.com https://analytics.twitter.com https://*.clarity.ms https://*.hotjar.com https://*.hotjar.io wss://*.hotjar.com https://accounts.google.com https://www.googleapis.com",
           "frame-src 'self' https://www.googletagmanager.com https://accounts.google.com https://www.youtube.com https://www.loom.com https://*.facebook.com https://*.facebook.net",
           "upgrade-insecure-requests",
         ].join("; "),

@@ -20,10 +20,10 @@ export function Logo({
       `}
     >
       <img
-        src="/aymo-logo.png"
-        alt="AYMO DIGITAL"
-        width={40}
-        height={40}
+        src="/aymo-logo.webp"
+        alt={showText ? "" : "AYMO DIGITAL"}
+        width={114}
+        height={125}
         loading="eager"
         fetchPriority="high"
         decoding="async"

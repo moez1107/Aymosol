@@ -323,8 +323,9 @@
 .hero-stagger-5 { animation-delay: 560ms; }
 .hero-stagger-visual { animation-delay: 300ms; }
 .eyebrow-on-dark { display: inline-flex; align-items: center; gap: .55rem; color: var(--color-primary); }
-.status-dot { width: .45rem; height: .45rem; border-radius: 999px; background: var(--color-primary); box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 18%, transparent); animation: pulse-dot 2.6s ease-in-out infinite; }
-@keyframes pulse-dot { 50% { box-shadow: 0 0 0 7px color-mix(in oklab, var(--color-primary) 8%, transparent); } }
+.status-dot { position: relative; width: .45rem; height: .45rem; border-radius: 999px; background: var(--color-primary); }
+.status-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 999px; background: color-mix(in oklab, var(--color-primary) 24%, transparent); transform-origin: center; animation: pulse-dot 2.6s ease-in-out infinite; will-change: transform, opacity; }
+@keyframes pulse-dot { 0%, 100% { transform: scale(0.95); opacity: 0.75; } 50% { transform: scale(1.45); opacity: 0.25; } }
 .premium-hero h1 { margin-top: 1rem; font-size: clamp(2.6rem, 5.6vw, 4.6rem); font-weight: 800; line-height: 1.02; }
 .typewriter-line { display: inline-block; min-width: 9ch; color: var(--color-primary); }
 .hero-brand-name { display: block; color: var(--color-foreground); }
@@ -884,7 +885,9 @@
 /* ---------- Hero mobile background + AI audit ---------- */
 .hero-mobile-bg { display: none; }
 @media (max-width: 767px) {
-  .hero-mobile-bg { display: block; position: absolute; inset: 0 0 auto; height: min(100svh, 760px); z-index: 0; background-size: cover; background-position: 62% center; opacity: .45; pointer-events: none; }
+  .footer-links { gap: 0; }
+  .footer-links a { display: inline-flex; align-items: center; min-height: 2.5rem; width: fit-content; }
+  .hero-mobile-bg { display: block; position: absolute; inset: 0 0 auto; height: min(100svh, 760px); z-index: 0; overflow: hidden; opacity: .45; pointer-events: none; }
   .hero-mobile-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, var(--color-background)); }
 }
 .hero-audit { margin-top: 1.8rem; }

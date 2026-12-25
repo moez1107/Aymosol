@@ -4,6 +4,7 @@ import { DEFAULT_META_PIXEL_ID, isValidMetaPixelId } from "@/lib/meta-pixel/conf
 import {
   extractCleanPixelValue,
   fetchEnabledTrackingPixels,
+  invalidateTrackingPixelsCache,
   VERIFICATION_META_NAMES,
 } from "@/lib/pixels-engine";
 
@@ -37,7 +38,8 @@ export const Route = createFileRoute("/api/admin-pixels/verify")({
         }
 
         const checkUrl = resolveCheckUrl(request);
-        const rows = await fetchEnabledTrackingPixels();
+        invalidateTrackingPixelsCache();
+        const rows = await fetchEnabledTrackingPixels({ bypassCache: true });
 
         let html = "";
         let httpStatus = 0;

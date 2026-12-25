@@ -187,35 +187,83 @@ function getSupabaseRestConfig(): { base: string; key: string } {
   return { base, key };
 }
 
+const PIXELS_SSR_CACHE_TTL_MS = 15_000;
+let cachedPixelsRows: TrackingPixelRecord[] | null = null;
+let cachedPixelsAt = 0;
+let inFlightPixelsPromise: Promise<TrackingPixelRecord[]> | null = null;
+
 /**
- * Fetches live enabled tracking pixels with `no-store` and a short timeout
- * so changes saved in `/admin/pixels` show up in SSR HTML immediately on the next request.
+ * Clears the short-lived SSR pixel cache so edits or verification checks
+ * immediately reflect the latest rows saved in `/admin/pixels`.
  */
-export async function fetchEnabledTrackingPixels(): Promise<TrackingPixelRecord[]> {
+export function invalidateTrackingPixelsCache(): void {
+  cachedPixelsRows = null;
+  cachedPixelsAt = 0;
+  inFlightPixelsPromise = null;
+}
+
+/**
+ * Fetches live enabled tracking pixels with a short 15s SSR in-memory cache
+ * (reducing document TTFB by avoiding a blocking Supabase round-trip on every hit)
+ * while keeping admin updates live within seconds or immediately upon invalidation.
+ */
+export async function fetchEnabledTrackingPixels(options?: {
+  bypassCache?: boolean;
+}): Promise<TrackingPixelRecord[]> {
   const { base, key } = getSupabaseRestConfig();
   if (!base || !key) return [];
-  try {
-    const url =
-      `${base}/rest/v1/tracking_pixels` +
-      `?select=id,provider,pixel_id,verification_code,head_code,body_code,enabled,sort_order` +
-      `&enabled=eq.true&order=sort_order.asc`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2500);
-    try {
-      const res = await fetch(url, {
-        headers: { apikey: key, "content-type": "application/json" },
-        cache: "no-store",
-        signal: controller.signal,
-      });
-      if (!res.ok) return [];
-      const data = await res.json();
-      return Array.isArray(data) ? (data as TrackingPixelRecord[]) : [];
-    } finally {
-      clearTimeout(timer);
-    }
-  } catch {
-    return [];
+
+  const isServer = typeof window === "undefined";
+  const bypass = Boolean(options?.bypassCache);
+  const now = Date.now();
+
+  if (isServer && !bypass && cachedPixelsRows && now - cachedPixelsAt < PIXELS_SSR_CACHE_TTL_MS) {
+    return cachedPixelsRows;
   }
+
+  if (isServer && !bypass && inFlightPixelsPromise) {
+    return inFlightPixelsPromise;
+  }
+
+  const runFetch = async (): Promise<TrackingPixelRecord[]> => {
+    try {
+      const url =
+        `${base}/rest/v1/tracking_pixels` +
+        `?select=id,provider,pixel_id,verification_code,head_code,body_code,enabled,sort_order` +
+        `&enabled=eq.true&order=sort_order.asc`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      try {
+        const res = await fetch(url, {
+          headers: { apikey: key, "content-type": "application/json" },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!res.ok) return cachedPixelsRows ?? [];
+        const data = await res.json();
+        const rows = Array.isArray(data) ? (data as TrackingPixelRecord[]) : [];
+        if (isServer) {
+          cachedPixelsRows = rows;
+          cachedPixelsAt = Date.now();
+        }
+        return rows;
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch {
+      return cachedPixelsRows ?? [];
+    } finally {
+      if (isServer) {
+        inFlightPixelsPromise = null;
+      }
+    }
+  };
+
+  const promise = runFetch();
+  if (isServer && !bypass) {
+    inFlightPixelsPromise = promise;
+  }
+  return promise;
 }
 
 /**

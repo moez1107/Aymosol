@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { fetchPublishedServices } from "@/lib/services-cms";
 import { buildAbsoluteUrl, SITE_ORIGIN } from "@/lib/seo-inventory";
 import { buildOrganizationSchema, buildWebSiteSchema } from "@/lib/schema-engine";
+import heroImage from "@/assets/agency-hero.jpg";
 
 export const Route = createFileRoute("/")({
   loader: async () => fetchPublishedServices(),
@@ -26,7 +27,15 @@ export const Route = createFileRoute("/")({
       { property: "og:image", content: buildAbsoluteUrl("/aymo-logo.png") },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: buildAbsoluteUrl("/") }],
+    links: [
+      { rel: "canonical", href: buildAbsoluteUrl("/") },
+      {
+        rel: "preload",
+        as: "image",
+        href: heroImage,
+        fetchPriority: "high",
+      },
+    ],
   }),
   component: HomeRoute,
 });
