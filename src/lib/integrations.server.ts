@@ -491,7 +491,7 @@ export function buildInboundLeadMessages(input: InboundLeadInput) {
     safeDetails ? `Details:\n${safeDetails}` : "",
   ].filter(Boolean);
 
-  const adminText = `New inbound lead on AYMO DIGITAL\n\n${summaryLines.join("\n")}\n\nOpen Admin CRM: https://www.aymo.digital/admin/leads`;
+  const adminText = `New inbound lead on AYMO DIGITAL\n\n${summaryLines.join("\n")}\n\nOpen Admin CRM: https://www.aymo.digital/admin/crm`;
 
   const rowHtml = (label: string, value: string) =>
     `<tr><td style="padding:6px 10px 6px 0;font-size:13px;font-weight:700;color:#5c4d44;vertical-align:top;white-space:nowrap;">${escapeHtml(label)}</td><td style="padding:6px 0;font-size:13px;color:#261a14;line-height:1.5;">${escapeHtml(value).replace(/\n/g, "<br/>")}</td></tr>`;
@@ -509,7 +509,7 @@ export function buildInboundLeadMessages(input: InboundLeadInput) {
     (safeTimeline ? rowHtml("Timeline", safeTimeline) : "") +
     (safeDetails ? rowHtml("Details", safeDetails) : "") +
     `</table>` +
-    `<a href="https://www.aymo.digital/admin/leads" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#261a14;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;">Open in Admin CRM</a>` +
+    `<a href="https://www.aymo.digital/admin/crm" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#261a14;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;">Open in Admin CRM</a>` +
     `</div>`;
 
   const whatsappBody = [

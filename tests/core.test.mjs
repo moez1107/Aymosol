@@ -1172,5 +1172,13 @@ test("inbound lead alerts escape HTML, format WhatsApp summary, and wire ADMIN_A
 
   const quoteApiSrc = fs.readFileSync(path.resolve("src/routes/api/pricing/quotes.ts"), "utf8");
   assert.ok(quoteApiSrc.includes("triggerInboundLeadNotification"));
+
+  const configApiSrc = fs.readFileSync(path.resolve("src/routes/api/integrations/config.ts"), "utf8");
+  for (const field of INTEGRATION_FIELD_CATALOG) {
+    assert.ok(
+      configApiSrc.includes(`"${field.key}"`),
+      `Expected /api/integrations/config KeyEnum to allow ${field.key}`,
+    );
+  }
 });
 

@@ -15,6 +15,7 @@ import type { IntegrationFieldDef } from "@/lib/integrations-catalog";
 const KeyEnum = z.enum([
   "RESEND_API_KEY",
   "EMAIL_FROM",
+  "ADMIN_ALERT_EMAIL",
   "WHATSAPP_ACCESS_TOKEN",
   "WHATSAPP_PHONE_NUMBER_ID",
   "WHATSAPP_BUSINESS_ACCOUNT_ID",
@@ -85,7 +86,17 @@ export const Route = createFileRoute("/api/integrations/config")({
 
         const parsed = PostSchema.safeParse(raw);
         if (!parsed.success) {
-          return Response.json({ ok: false, error: "Invalid integration request payload." }, { status: 400 });
+          const detail = parsed.error.issues[0]?.message;
+          const field = parsed.error.issues[0]?.path?.join(".");
+          return Response.json(
+            {
+              ok: false,
+              error: detail
+                ? `Invalid integration request${field ? ` (${field})` : ""}: ${detail}`
+                : "Invalid integration request payload.",
+            },
+            { status: 400 },
+          );
         }
 
         if (parsed.data.action === "save" || parsed.data.action === "delete") {
