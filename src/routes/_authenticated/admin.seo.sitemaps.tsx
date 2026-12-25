@@ -33,7 +33,9 @@ function AdminSeoSitemapsPage() {
             Sitemaps &amp; URL Inventory
           </h1>
           <p className="mt-1 text-xs text-foreground/65">
-            Live XML sitemaps and technical discovery resources include only canonical, indexable public URLs. Private portals and admin pages are strictly excluded.
+            Live XML sitemaps include only unique, canonical, indexable public URLs with valid W3C <code className="font-mono">YYYY-MM-DD</code> dates. Submit{" "}
+            <code className="rounded bg-sand px-1.5 py-0.5 font-mono font-semibold text-espresso">https://aymo.digital/sitemap.xml</code>{" "}
+            in Google Search Console (matches <code className="font-mono">robots.txt</code> and every <code className="font-mono">&lt;loc&gt;</code> entry).
           </p>
         </div>
         <button

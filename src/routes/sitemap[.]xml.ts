@@ -32,9 +32,16 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const verifiedLocations = await fetchVerifiedLocationsForSitemap();
-        const inventory = getFullPublicUrlInventory(verifiedLocations).filter(
-          (item) => item.indexable && item.includeInSitemap,
-        );
+        const seen = new Set<string>();
+        const inventory = getFullPublicUrlInventory(verifiedLocations).filter((item) => {
+          if (!item.indexable || !item.includeInSitemap) return false;
+          if (/^\/(admin|clients|staff|portal|manager|auth|api|dev-auth|gd-auth|pm-auth|seo-auth|smm-auth)(?:\/|$)/i.test(item.url)) {
+            return false;
+          }
+          if (seen.has(item.canonical)) return false;
+          seen.add(item.canonical);
+          return true;
+        });
 
         const body = [
           '<?xml version="1.0" encoding="UTF-8"?>',
@@ -55,7 +62,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           status: 200,
           headers: {
             "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
+            "Cache-Control": "public, max-age=3600, must-revalidate",
+            "X-Content-Type-Options": "nosniff",
           },
         });
       },

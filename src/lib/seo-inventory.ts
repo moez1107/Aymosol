@@ -4,7 +4,7 @@ import { directors } from "./company-data";
 
 export const SITE_ORIGIN = "https://aymo.digital";
 
-const DEFAULT_LAST_MODIFIED = "2026-12-20";
+const DEFAULT_LAST_MODIFIED = "2026-12-25";
 const MONTH_NAME_MAP: Record<string, string> = {
   jan: "01",
   january: "01",
@@ -164,7 +164,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 12,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
     images: [
       {
         loc: `${SITE_ORIGIN}/aymo-logo.png`,
@@ -190,7 +190,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 6,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/directors",
@@ -209,7 +209,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 5,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
     images: directors.map((d) => ({
       loc: buildAbsoluteUrl(d.image),
       title: d.name,
@@ -233,7 +233,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 5,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/services",
@@ -252,7 +252,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 11,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/pricing",
@@ -271,7 +271,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 12,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/packages",
@@ -290,7 +290,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 10,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/industries",
@@ -309,7 +309,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 6,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/work",
@@ -328,7 +328,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 7,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/locations",
@@ -347,7 +347,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 4,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
     notes: "Only verified operational locations are listed as official branches.",
   },
   {
@@ -367,7 +367,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 6,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/resources",
@@ -386,7 +386,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 10,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/guides",
@@ -405,7 +405,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 8,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/reviews",
@@ -424,7 +424,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 4,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/faq",
@@ -443,7 +443,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 5,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/contact",
@@ -462,7 +462,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 5,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/sitemap",
@@ -480,7 +480,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 20,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/privacy",
@@ -498,7 +498,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 3,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/terms",
@@ -516,7 +516,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 3,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
   {
     url: "/cookie-policy",
@@ -534,7 +534,7 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 3,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   },
 ];
 
@@ -557,7 +557,7 @@ export function getFullPublicUrlInventory(
     h1Count: 1,
     internalLinksCount: 5,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
     ...(s.image
       ? { images: [{ loc: buildAbsoluteUrl(s.image), title: s.title, alt: s.imageAlt || s.title }] }
       : {}),
@@ -579,7 +579,7 @@ export function getFullPublicUrlInventory(
     h1Count: 1,
     internalLinksCount: 4,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
     images: [{ loc: buildAbsoluteUrl(d.image), title: d.name, alt: `${d.name}, ${d.role}` }],
   }));
 
@@ -621,7 +621,7 @@ export function getFullPublicUrlInventory(
     h1Count: 1,
     internalLinksCount: 4,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   }));
 
   const blogCategoryUrls: InventoryUrl[] = getBlogCategories(articles).map((cat) => ({
@@ -640,7 +640,7 @@ export function getFullPublicUrlInventory(
     h1Count: 1,
     internalLinksCount: 5,
     hasSchema: true,
-    lastModified: "2026-12-20",
+    lastModified: "2026-12-25",
   }));
 
   return [

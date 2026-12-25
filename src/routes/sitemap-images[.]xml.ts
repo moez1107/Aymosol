@@ -58,22 +58,30 @@ export const Route = createFileRoute("/sitemap-images.xml")({
           (item) => item.indexable && item.includeInSitemap && item.images && item.images.length > 0,
         );
 
+        const seenPages = new Set<string>();
+        const seenImages = new Set<string>();
+        const urlEntries: string[] = [];
+
+        for (const item of inventory) {
+          if (seenPages.has(item.canonical)) continue;
+          const uniqueImgs = (item.images || []).filter((img) => {
+            if (!img.loc || !/^https?:\/\//i.test(img.loc)) return false;
+            if (seenImages.has(img.loc)) return false;
+            seenImages.add(img.loc);
+            return true;
+          });
+          if (uniqueImgs.length === 0) continue;
+          seenPages.add(item.canonical);
+          const imgsXml = uniqueImgs
+            .map((img) => `    <image:image>\n      <image:loc>${escapeXml(img.loc)}</image:loc>\n    </image:image>`)
+            .join("\n");
+          urlEntries.push(`  <url>\n    <loc>${escapeXml(item.canonical)}</loc>\n${imgsXml}\n  </url>`);
+        }
+
         const body = [
           '<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
-          ...inventory.map((item) => {
-            const imgs = (item.images || [])
-              .map(
-                (img) =>
-                  `    <image:image>\n` +
-                  `      <image:loc>${escapeXml(img.loc)}</image:loc>\n` +
-                  `      <image:title>${escapeXml(img.title)}</image:title>\n` +
-                  `      <image:caption>${escapeXml(img.alt)}</image:caption>\n` +
-                  `    </image:image>`,
-              )
-              .join("\n");
-            return `  <url>\n    <loc>${escapeXml(item.canonical)}</loc>\n${imgs}\n  </url>`;
-          }),
+          ...urlEntries,
           "</urlset>",
         ].join("\n");
 
@@ -81,7 +89,8 @@ export const Route = createFileRoute("/sitemap-images.xml")({
           status: 200,
           headers: {
             "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
+            "Cache-Control": "public, max-age=3600, must-revalidate",
+            "X-Content-Type-Options": "nosniff",
           },
         });
       },
