@@ -196,6 +196,7 @@ export async function sendUnifiedEmail(params: {
   subject: string;
   html: string;
   text?: string | undefined;
+  replyTo?: string | undefined;
   eventType?: string | undefined;
   clientId?: string | null | undefined;
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
@@ -227,6 +228,9 @@ export async function sendUnifiedEmail(params: {
         subject: params.subject,
         html: params.html,
         ...(params.text ? { text: params.text } : {}),
+        ...(params.replyTo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(params.replyTo.trim())
+          ? { reply_to: params.replyTo.trim() }
+          : {}),
       }),
     });
     const json = (await resp.json().catch(() => ({}))) as { id?: string; message?: string };
@@ -421,3 +425,206 @@ export async function triggerClientLifecycleNotification(params: {
 
   return results;
 }
+
+export type InboundLeadSource =
+  | "contact"
+  | "booking"
+  | "quote"
+  | "consultation_widget"
+  | "custom_quote_modal";
+
+export interface InboundLeadInput {
+  source: InboundLeadSource;
+  name: string;
+  email: string;
+  phone?: string | undefined;
+  company?: string | undefined;
+  service?: string | undefined;
+  budget?: string | undefined;
+  timeline?: string | undefined;
+  details?: string | undefined;
+}
+
+const LEAD_SOURCE_LABELS: Record<InboundLeadSource, string> = {
+  contact: "Contact Form",
+  booking: "Booking Request",
+  quote: "Quote Request",
+  consultation_widget: "Quick Consultation",
+  custom_quote_modal: "Custom Quote Modal",
+};
+
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Pure builder for admin email/WhatsApp lead alerts and client auto-reply email.
+ * All user-supplied values are HTML-escaped before interpolation.
+ */
+export function buildInboundLeadMessages(input: InboundLeadInput) {
+  const sourceLabel = LEAD_SOURCE_LABELS[input.source] || "Website Lead";
+  const safeName = input.name.trim() || "Website Visitor";
+  const safeEmail = input.email.trim().toLowerCase();
+  const safePhone = input.phone?.trim() || "";
+  const safeCompany = input.company?.trim() || "";
+  const safeService = input.service?.trim() || "General Inquiry";
+  const safeBudget = input.budget?.trim() || "";
+  const safeTimeline = input.timeline?.trim() || "";
+  const safeDetails = input.details?.trim() || "";
+
+  const adminSubject = `New ${sourceLabel}: ${safeName} — ${safeService}`.slice(0, 180);
+
+  const summaryLines = [
+    `Source: ${sourceLabel}`,
+    `Name: ${safeName}`,
+    `Email: ${safeEmail}`,
+    safePhone ? `Phone: ${safePhone}` : "",
+    safeCompany ? `Company: ${safeCompany}` : "",
+    `Service: ${safeService}`,
+    safeBudget ? `Budget: ${safeBudget}` : "",
+    safeTimeline ? `Timeline: ${safeTimeline}` : "",
+    safeDetails ? `Details:\n${safeDetails}` : "",
+  ].filter(Boolean);
+
+  const adminText = `New inbound lead on AYMO DIGITAL\n\n${summaryLines.join("\n")}\n\nOpen Admin CRM: https://www.aymo.digital/admin/leads`;
+
+  const rowHtml = (label: string, value: string) =>
+    `<tr><td style="padding:6px 10px 6px 0;font-size:13px;font-weight:700;color:#5c4d44;vertical-align:top;white-space:nowrap;">${escapeHtml(label)}</td><td style="padding:6px 0;font-size:13px;color:#261a14;line-height:1.5;">${escapeHtml(value).replace(/\n/g, "<br/>")}</td></tr>`;
+
+  const adminHtml =
+    `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e5e0d8;border-radius:16px;background:#faf8f5;color:#261a14;">` +
+    `<p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6366f1;">${escapeHtml(sourceLabel)}</p>` +
+    `<h2 style="margin:0 0 16px;font-size:20px;">New Lead: ${escapeHtml(safeName)}</h2>` +
+    `<table style="width:100%;border-collapse:collapse;margin-bottom:18px;">` +
+    rowHtml("Email", safeEmail) +
+    (safePhone ? rowHtml("Phone", safePhone) : "") +
+    (safeCompany ? rowHtml("Company", safeCompany) : "") +
+    rowHtml("Service", safeService) +
+    (safeBudget ? rowHtml("Budget", safeBudget) : "") +
+    (safeTimeline ? rowHtml("Timeline", safeTimeline) : "") +
+    (safeDetails ? rowHtml("Details", safeDetails) : "") +
+    `</table>` +
+    `<a href="https://www.aymo.digital/admin/leads" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#261a14;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;">Open in Admin CRM</a>` +
+    `</div>`;
+
+  const whatsappBody = [
+    `🔔 New ${sourceLabel}`,
+    `Name: ${safeName}`,
+    `Service: ${safeService}`,
+    safePhone ? `Phone: ${safePhone}` : "",
+    safeBudget ? `Budget: ${safeBudget}` : "",
+    `Email: ${safeEmail}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const firstName = safeName.split(/\s+/)[0] || safeName;
+  const replySubject =
+    input.source === "booking"
+      ? "Booking Request Received — AYMO DIGITAL"
+      : input.source === "quote" || input.source === "custom_quote_modal"
+        ? "Quote Request Received — AYMO DIGITAL"
+        : "We Received Your Message — AYMO DIGITAL";
+
+  const replyText =
+    `Hi ${firstName},\n\n` +
+    `Thank you for reaching out to AYMO DIGITAL regarding ${safeService}. ` +
+    `Our team has received your ${sourceLabel.toLowerCase()} and will respond within 1 working day.\n\n` +
+    `Warm regards,\nAYMO DIGITAL Team\nhttps://www.aymo.digital`;
+
+  const replyHtml =
+    `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #e5e0d8;border-radius:16px;background:#faf8f5;color:#261a14;">` +
+    `<h2 style="margin:0 0 12px;font-size:19px;">Thanks for reaching out, ${escapeHtml(firstName)}.</h2>` +
+    `<p style="margin:0 0 14px;font-size:14px;line-height:1.65;">We received your <strong>${escapeHtml(sourceLabel.toLowerCase())}</strong> regarding <strong>${escapeHtml(safeService)}</strong>. Our team typically replies within 1 working day with clear next steps.</p>` +
+    `<p style="margin:0 0 20px;font-size:13px;line-height:1.6;color:#5c4d44;">If your project is urgent, simply reply to this email or visit our website.</p>` +
+    `<a href="https://www.aymo.digital/work" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#261a14;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;">Explore Our Work</a>` +
+    `</div>`;
+
+  return {
+    adminSubject,
+    adminText,
+    adminHtml,
+    whatsappBody,
+    replySubject,
+    replyText,
+    replyHtml,
+  };
+}
+
+const DEFAULT_ADMIN_ALERT_EMAIL = "aymo.digital2801@gmail.com";
+
+/**
+ * Sends instant admin email + WhatsApp alerts and a client auto-reply email
+ * whenever a visitor submits a contact, booking, consultation, or quote form.
+ * Non-throwing: missing integrations are logged cleanly without failing form submission.
+ */
+export async function triggerInboundLeadNotification(input: InboundLeadInput): Promise<{
+  adminEmail: "sent" | "skipped" | "failed";
+  adminWhatsApp: "sent" | "skipped" | "failed";
+  clientAutoReply: "sent" | "skipped" | "failed";
+}> {
+  const msgs = buildInboundLeadMessages(input);
+  const [adminEmailTarget, adminWaNumber] = await Promise.all([
+    getIntegrationValue("ADMIN_ALERT_EMAIL"),
+    getIntegrationValue("WHATSAPP_ADMIN_NOTIFY_NUMBER"),
+  ]);
+
+  const recipientEmail =
+    adminEmailTarget && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmailTarget)
+      ? adminEmailTarget
+      : DEFAULT_ADMIN_ALERT_EMAIL;
+
+  const eventType = `lead_${input.source}`;
+  const tasks = [
+    sendUnifiedEmail({
+      to: recipientEmail,
+      replyTo: input.email,
+      subject: msgs.adminSubject,
+      text: msgs.adminText,
+      html: msgs.adminHtml,
+      eventType: `${eventType}_admin_alert`,
+    }),
+    adminWaNumber && adminWaNumber.replace(/\D/g, "").length >= 9
+      ? sendWhatsAppMessage({
+          to: adminWaNumber,
+          body: msgs.whatsappBody,
+          eventType: `${eventType}_admin_whatsapp`,
+        })
+      : Promise.resolve(null),
+    input.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())
+      ? sendUnifiedEmail({
+          to: input.email.trim().toLowerCase(),
+          subject: msgs.replySubject,
+          text: msgs.replyText,
+          html: msgs.replyHtml,
+          eventType: `${eventType}_auto_reply`,
+        })
+      : Promise.resolve(null),
+  ] as const;
+
+  const [adminEmailRes, adminWaRes, replyRes] = await Promise.allSettled(tasks);
+
+  const classify = (
+    res: PromiseSettledResult<{ ok: true; id: string } | { ok: false; error: string } | null>,
+  ): "sent" | "skipped" | "failed" => {
+    if (res.status === "rejected") return "failed";
+    if (res.value === null) return "skipped";
+    if (res.value.ok) return "sent";
+    return res.value.error.toLowerCase().includes("not configured") ||
+      res.value.error.toLowerCase().includes("inside /admin/integrations")
+      ? "skipped"
+      : "failed";
+  };
+
+  return {
+    adminEmail: classify(adminEmailRes),
+    adminWhatsApp: classify(adminWaRes),
+    clientAutoReply: classify(replyRes),
+  };
+}
+

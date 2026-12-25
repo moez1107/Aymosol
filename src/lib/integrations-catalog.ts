@@ -2,6 +2,7 @@ export interface IntegrationFieldDef {
   key:
     | "RESEND_API_KEY"
     | "EMAIL_FROM"
+    | "ADMIN_ALERT_EMAIL"
     | "WHATSAPP_ACCESS_TOKEN"
     | "WHATSAPP_PHONE_NUMBER_ID"
     | "WHATSAPP_BUSINESS_ACCOUNT_ID"
@@ -46,6 +47,19 @@ export const INTEGRATION_FIELD_CATALOG: IntegrationFieldDef[] = [
       "Use an email matching your verified domain in Resend (for example no-reply@aymo.digital).",
       "Format: AYMO DIGITAL <no-reply@aymo.digital>.",
       "While testing before domain verification, Resend only allows onboarding@resend.dev to your own email.",
+    ],
+  },
+  {
+    key: "ADMIN_ALERT_EMAIL",
+    category: "email",
+    label: "Admin Lead Alert Email",
+    placeholder: "aymo.digital2801@gmail.com",
+    isSecret: false,
+    description:
+      "Receives instant email alerts whenever someone submits the contact form, booking form, consultation widget, or custom quote modal.",
+    guideSteps: [
+      "Enter the inbox email where you want instant new-lead notifications delivered.",
+      "Reply directly from your inbox to respond to the client (Reply-To is auto-set to the lead's email).",
     ],
   },
   {

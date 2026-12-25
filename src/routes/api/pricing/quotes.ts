@@ -7,6 +7,7 @@ import {
   savePricingState,
 } from "@/lib/pricing-store.server";
 import { roundMoney, type CustomQuoteRequest } from "@/lib/pricing-types";
+import { triggerInboundLeadNotification } from "@/lib/integrations.server";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RATE_WINDOW_MS = 60_000;
@@ -160,6 +161,19 @@ export const Route = createFileRoute("/api/pricing/quotes")({
               // Keep local record
             }
           }
+
+          // Fire-and-forget admin alert (Email + WhatsApp) & client auto-reply
+          void triggerInboundLeadNotification({
+            source: "custom_quote_modal",
+            name,
+            email,
+            phone: phone || undefined,
+            company: company || undefined,
+            service: packageId ? `Package: ${packageId}` : serviceSlug || "Custom Quote",
+            budget: budgetRange || (subtotal > 0 ? `${subtotal} ${currency}` : undefined),
+            timeline: timeline || undefined,
+            details: `[${currency} | ${geo.countryCode}] ${projectDetails}`.trim(),
+          }).catch(() => {});
 
           return Response.json(
             {

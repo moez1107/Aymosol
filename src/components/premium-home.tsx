@@ -54,9 +54,9 @@ function ServicePost({ image, imageAlt, title, text, to, slug, index, active, on
     <article onMouseEnter={onActivate} onFocus={onActivate} className={`service-post ${active ? "active" : ""}`}>
       <header className="service-post-header"><span className="service-post-avatar">AD</span><span><strong>Aymo Digital</strong><small>Service 0{index + 1}</small></span><span className="service-post-index">0{index + 1}</span></header>
       {slug ? (
-        <Link to="/services/$service" params={{ service: slug }} className="service-image-link"><img src={image} alt={imageAlt} loading="lazy" width={1200} height={800} /><span>{title}</span></Link>
+        <Link to="/services/$service" params={{ service: slug }} className="service-image-link"><img src={image} alt={imageAlt} loading="lazy" decoding="async" sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw" width={1200} height={800} /><span>{title}</span></Link>
       ) : (
-        <Link to={to ?? "/services"} className="service-image-link"><img src={image} alt={imageAlt} loading="lazy" width={1200} height={800} /><span>{title}</span></Link>
+        <Link to={to ?? "/services"} className="service-image-link"><img src={image} alt={imageAlt} loading="lazy" decoding="async" sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw" width={1200} height={800} /><span>{title}</span></Link>
       )}
       <div className="service-post-actions">
         <Button type="button" variant="ghost" size="icon" aria-label={liked ? `Unlike ${title}` : `Like ${title}`} aria-pressed={liked} onClick={() => setLiked((value) => !value)}><Heart className={liked ? "fill-current text-primary" : ""} /></Button>
@@ -464,6 +464,18 @@ function ConsultationWidget() {
         { placement: "consultation_widget", service: goal || "General Growth" },
         { beacon: true },
       );
+      void fetch("/api/leads/notify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          source: "consultation_widget",
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          service: goal || "General Growth",
+          details: `Primary Goal: ${goal || "General Growth"}\nSubmitted via homepage quick consultation widget.`,
+        }),
+      }).catch(() => {});
       setSent(true);
       toast.success("Consultation request saved!");
     } catch (err) {

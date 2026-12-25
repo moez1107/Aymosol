@@ -75,6 +75,7 @@ import {
   PLATFORM_PIXEL_CATALOG,
 } from "../src/lib/integrations-catalog.ts";
 import {
+  buildInboundLeadMessages,
   maskSecretHint,
   normalizeWhatsAppNumber,
 } from "../src/lib/integrations.server.ts";
@@ -1141,3 +1142,35 @@ test("PageSpeed optimizations: CSP allows Meta CAPI gateways, fonts non-blocking
   const pngSize = fs.statSync(path.resolve("public/aymo-logo.png")).size;
   assert.ok(webpSize > 0 && webpSize < pngSize);
 });
+
+test("inbound lead alerts escape HTML, format WhatsApp summary, and wire ADMIN_ALERT_EMAIL across forms", () => {
+  assert.ok(INTEGRATION_FIELD_CATALOG.some((f) => f.key === "ADMIN_ALERT_EMAIL"));
+
+  const built = buildInboundLeadMessages({
+    source: "booking",
+    name: "Ali <script>alert(1)</script>",
+    email: "ali@example.com",
+    phone: "+923001234567",
+    service: "SEO & AI Search",
+    budget: "$2,500",
+    details: "Need <b>fast</b> growth",
+  });
+
+  assert.equal(built.replySubject, "Booking Request Received — AYMO DIGITAL");
+  assert.ok(built.adminHtml.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
+  assert.ok(!built.adminHtml.includes("<script>"));
+  assert.ok(built.adminHtml.includes("&lt;b&gt;fast&lt;/b&gt;"));
+  assert.ok(built.whatsappBody.includes("New Booking Request"));
+  assert.ok(built.whatsappBody.includes("+923001234567"));
+
+  const contactSrc = fs.readFileSync(path.resolve("src/routes/contact.tsx"), "utf8");
+  assert.ok(contactSrc.includes("/api/leads/notify"));
+
+  const homeSrc = fs.readFileSync(path.resolve("src/components/premium-home.tsx"), "utf8");
+  assert.ok(homeSrc.includes("/api/leads/notify"));
+  assert.ok(homeSrc.includes('sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"'));
+
+  const quoteApiSrc = fs.readFileSync(path.resolve("src/routes/api/pricing/quotes.ts"), "utf8");
+  assert.ok(quoteApiSrc.includes("triggerInboundLeadNotification"));
+});
+

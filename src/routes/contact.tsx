@@ -293,6 +293,24 @@ function ContactPage() {
         });
       }
 
+      // Non-blocking instant admin alert (Email + WhatsApp) & client auto-reply
+      void fetch("/api/leads/notify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          source: isBooking ? "booking" : isQuote ? "quote" : "contact",
+          name: formData.name.trim(),
+          email: formData.businessEmail.trim().toLowerCase(),
+          phone: formData.phone.trim() || undefined,
+          company: formData.companyName.trim() || undefined,
+          service: formData.selectedChallenge,
+          budget: formData.budget || undefined,
+          timeline: formData.timeline || undefined,
+          details: fullMessage.slice(0, 3000),
+        }),
+      }).catch(() => {});
+
       setSubmitted(true);
       toast.success(isBooking ? "Booking request received!" : "Request submitted!");
       window.scrollTo({ top: 320, behavior: "smooth" });
