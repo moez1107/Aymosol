@@ -11,14 +11,14 @@ const isVercel = Boolean(process.env["VERCEL"] || process.env["NITRO_PRESET"] ==
 export default defineConfig({
   nitro: {
     preset: isVercel ? "vercel" : "node-server",
-    ...({ traceDeps: ["@simplewebauthn/server", "@peculiar/x509", "tsyringe", "reflect-metadata"] } as object),
+    ...({ traceDeps: ["@simplewebauthn/server", "@peculiar/x509", "tsyringe", "reflect-metadata", "web-push"] } as object),
   },
   vite: {
     optimizeDeps: {
-      exclude: ["@simplewebauthn/server", "@peculiar/x509", "tsyringe", "reflect-metadata"],
+      exclude: ["@simplewebauthn/server", "@peculiar/x509", "tsyringe", "reflect-metadata", "web-push"],
     },
     ssr: {
-      external: ["@simplewebauthn/server", "@peculiar/x509", "tsyringe", "reflect-metadata"],
+      external: ["@simplewebauthn/server", "@peculiar/x509", "tsyringe", "reflect-metadata", "web-push"],
     },
   },
   tanstackStart: {

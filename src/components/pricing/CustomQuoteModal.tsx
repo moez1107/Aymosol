@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { trackMetaLead } from "@/lib/meta-pixel/events";
 import { ANALYTICS_EVENTS } from "@/lib/analytics-config";
 import { track } from "@/lib/track";
+import { getStoredAttribution } from "@/lib/attribution";
 
 export interface CustomQuoteModalProps {
   open: boolean;
@@ -105,6 +106,7 @@ export function CustomQuoteModal({
           timeline,
           projectDetails,
           testCountry: testCountryOverride,
+          attribution: getStoredAttribution() ?? undefined,
         }),
       });
       const json = (await res.json()) as { ok?: boolean; quoteId?: string; error?: string };

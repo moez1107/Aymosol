@@ -37,6 +37,7 @@ import {
   HardDrive,
   KeyRound,
   Webhook,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -148,6 +149,12 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         description: "Billing ledger, tax, and payment status",
         icon: FileText,
         table: "invoices",
+      },
+      {
+        to: "/admin/growth",
+        label: "Growth, Profit & Referrals",
+        description: "Retainers, project net profit, referrals & lead scores",
+        icon: TrendingUp,
       },
       {
         to: "/admin/portal",
@@ -410,6 +417,12 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         description: "Permissions and active staff accounts",
         icon: ShieldCheck,
         table: "staff_members",
+      },
+      {
+        to: "/admin/automations",
+        label: "Drip & Attribution",
+        description: "Day 2/7 follow-up sequences, ad attribution & revenue digest",
+        icon: Zap,
       },
       {
         to: "/admin/integrations",

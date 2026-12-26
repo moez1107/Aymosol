@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  CreditCard,
   ExternalLink,
   KeyRound,
   Loader2,
@@ -213,6 +214,7 @@ function AdminIntegrationsPage() {
 
   const emailItems = items.filter((i) => i.category === "email");
   const waItems = items.filter((i) => i.category === "whatsapp" || i.category === "automation");
+  const paymentItems = items.filter((i) => i.category === "payments");
 
   const renderCard = (item: IntegrationItemStatus) => {
     const guideOpen = Boolean(openGuides[item.key]);
@@ -427,6 +429,20 @@ function AdminIntegrationsPage() {
           </div>
         </div>
         <div className="grid gap-3">{waItems.map(renderCard)}</div>
+      </section>
+
+      {/* Online Payments Section */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <CreditCard className="size-4 text-espresso/70" />
+            <h2 className="text-base font-semibold text-espresso">Online Payments (Stripe &amp; Bank Transfer)</h2>
+          </div>
+          <span className="rounded-full bg-espresso/5 px-2.5 py-1 text-[11px] font-mono text-espresso/70">
+            Webhook: /api/payments/stripe-webhook
+          </span>
+        </div>
+        <div className="grid gap-3">{paymentItems.map(renderCard)}</div>
       </section>
 
       {/* Security note */}

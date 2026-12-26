@@ -35,6 +35,7 @@ import { useCmsList } from "@/lib/use-cms";
 import { dbSelect } from "@/lib/rest";
 import { ANALYTICS_EVENTS } from "@/lib/analytics-config";
 import { track } from "@/lib/track";
+import { appendAttributionNote, getStoredAttribution } from "@/lib/attribution";
 import { Button } from "@/components/ui/button";
 import { HeroAudit } from "@/components/hero-audit";
 import { Reveal, SiteFooter, SiteHeader } from "@/components/site";
@@ -437,12 +438,14 @@ function ConsultationWidget() {
     event.preventDefault();
     setSubmitting(true);
     try {
+      const attribution = getStoredAttribution();
+      const consultNotes = appendAttributionNote(`Primary Goal: ${goal || "General Growth"}`);
       // 1. Inbound message
       const { error: msgErr } = await supabase.from("contact_messages").insert({
         name: name.trim(),
         email: email.trim().toLowerCase(),
         subject: `Consultation: ${goal || "General Growth"}`,
-        message: `Primary Goal: ${goal || "Not specified"}\nSubmitted via quick consultation widget.`,
+        message: `${consultNotes}\nSubmitted via quick consultation widget.`,
       });
 
       // 2. Leads CRM
@@ -453,7 +456,7 @@ function ConsultationWidget() {
         source: "consultation_widget",
         stage: "new",
         priority: "high",
-        notes: `Primary Goal: ${goal || "General Growth"}`,
+        notes: consultNotes,
       });
 
       if (msgErr && leadErr) {
@@ -473,7 +476,8 @@ function ConsultationWidget() {
           name: name.trim(),
           email: email.trim().toLowerCase(),
           service: goal || "General Growth",
-          details: `Primary Goal: ${goal || "General Growth"}\nSubmitted via homepage quick consultation widget.`,
+          details: `${consultNotes}\nSubmitted via homepage quick consultation widget.`,
+          attribution: attribution ?? undefined,
         }),
       }).catch(() => {});
       setSent(true);

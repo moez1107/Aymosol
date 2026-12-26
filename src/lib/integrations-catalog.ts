@@ -8,8 +8,11 @@ export interface IntegrationFieldDef {
     | "WHATSAPP_BUSINESS_ACCOUNT_ID"
     | "WHATSAPP_ADMIN_NOTIFY_NUMBER"
     | "WHATSAPP_DEFAULT_COUNTRY_CODE"
-    | "AUTO_NOTIFY_ENABLED";
-  category: "email" | "whatsapp" | "automation";
+    | "AUTO_NOTIFY_ENABLED"
+    | "STRIPE_SECRET_KEY"
+    | "STRIPE_WEBHOOK_SECRET"
+    | "BANK_TRANSFER_DETAILS";
+  category: "email" | "whatsapp" | "automation" | "payments";
   label: string;
   placeholder: string;
   isSecret: boolean;
@@ -125,6 +128,49 @@ export const INTEGRATION_FIELD_CATALOG: IntegrationFieldDef[] = [
     description: "Automatically prepended if a client phone starts with 03xx (e.g. 92 for Pakistan).",
     guideSteps: [
       "Use digits only without '+' (default 92 for Pakistan).",
+    ],
+  },
+  {
+    key: "STRIPE_SECRET_KEY",
+    category: "payments",
+    label: "Stripe Secret Key",
+    placeholder: "sk_live_xxxxxxxxxxxxxxxxxxxx",
+    isSecret: true,
+    description:
+      "Enables instant card, Apple Pay, and Google Pay Checkout directly from every /invoice/<token> link and Client Portal billing page.",
+    guideUrl: "https://dashboard.stripe.com/apikeys",
+    guideSteps: [
+      "Open dashboard.stripe.com → Developers → API keys.",
+      "Copy your Secret key (starts with sk_test_ for sandbox or sk_live_ for real payments).",
+      "Paste it here and click Save Encrypted (never exposed to the browser).",
+    ],
+  },
+  {
+    key: "STRIPE_WEBHOOK_SECRET",
+    category: "payments",
+    label: "Stripe Webhook Signing Secret",
+    placeholder: "whsec_xxxxxxxxxxxxxxxxxxxx",
+    isSecret: true,
+    description:
+      "Verifies Stripe checkout.session.completed webhooks so paid invoices auto-update to PAID, trigger project kickoff, and send PDF receipts.",
+    guideUrl: "https://dashboard.stripe.com/webhooks",
+    guideSteps: [
+      "Open Stripe Dashboard → Developers → Webhooks → Add endpoint.",
+      "Set Endpoint URL to https://www.aymo.digital/api/payments/stripe-webhook.",
+      "Select event: checkout.session.completed, then reveal and copy the Signing secret (whsec_...).",
+    ],
+  },
+  {
+    key: "BANK_TRANSFER_DETAILS",
+    category: "payments",
+    label: "Bank Transfer Instructions (Public on Invoices)",
+    placeholder: "Bank: Wise / Meezan / HSBC | Account: ... | IBAN: ... | SWIFT: ...",
+    isSecret: false,
+    description:
+      "Displayed on public invoice links so clients who prefer bank wire can pay and submit their transfer reference for 1-click admin verification.",
+    guideSteps: [
+      "Enter your official account title, bank name, account number / IBAN, and SWIFT/Sort code.",
+      "Do not include passwords or PINs — this text is visible to clients holding an invoice link.",
     ],
   },
 ];

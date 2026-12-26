@@ -5,6 +5,7 @@ import { useStaffMember } from "@/lib/use-staff";
 import { buildMailHref, useBrandSettings } from "@/lib/seo-store";
 import { useSiteSettings } from "@/lib/site-settings";
 import { LogIn, ShieldCheck } from "lucide-react";
+import { PWAInstallButton } from "@/components/pwa/PWAControls";
 
 export const Route = createFileRoute("/portal/")({
   head: () => ({
@@ -54,14 +55,17 @@ function PortalIndex() {
           >
             ← Back to site
           </Link>
-          {isAdmin && (
-            <Link
-              to="/admin"
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary hover:bg-primary/20"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" /> Admin Console
-            </Link>
-          )}
+          <div className="flex items-center gap-2">
+            <PWAInstallButton variant="compact" label="Install App" />
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary hover:bg-primary/20"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" /> Admin Console
+              </Link>
+            )}
+          </div>
         </div>
 
         <div className="mb-8 text-center">

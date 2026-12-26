@@ -7,6 +7,8 @@ import {
   LayoutDashboard, ListChecks, FolderKanban, MessagesSquare, Bell, FileText, UserRound,
   LogOut, Loader2, Menu, X, ArrowLeft, MessageCircle,
 } from "lucide-react";
+import { PWAInstallButton } from "@/components/pwa/PWAControls";
+import { PushNotificationToggle } from "@/components/pwa/PushNotificationToggle";
 
 const ICONS: Record<string, typeof LayoutDashboard> = {
   dashboard: LayoutDashboard,
@@ -112,7 +114,11 @@ export function StaffShell({
               );
             })}
           </nav>
-          <button onClick={signOut} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border px-3 py-2.5 text-sm font-bold text-foreground hover:bg-muted">
+          <div className="mt-6 space-y-2">
+            <PushNotificationToggle role="staff" />
+            <PWAInstallButton variant="sidebar" label="Install Staff App" />
+          </div>
+          <button onClick={signOut} className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border px-3 py-2.5 text-sm font-bold text-foreground hover:bg-muted">
             <LogOut className="h-4 w-4" /> Sign out
           </button>
         </aside>

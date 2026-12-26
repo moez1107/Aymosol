@@ -1,0 +1,79 @@
+{
+  "id": "/",
+  "name": "AYMO DIGITAL — Growth & Portal Suite",
+  "short_name": "AYMO",
+  "description": "Digital engineering, growth marketing, ROI calculator, Admin CRM, Client Portal, and Team Workspace in one installable app.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#18110e",
+  "background_color": "#18110e",
+  "lang": "en-GB",
+  "categories": ["business", "productivity", "marketing"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ROI Calculator",
+      "short_name": "ROI Calc",
+      "description": "Estimate monthly leads, revenue, and ROAS",
+      "url": "/roi-calculator",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Client Portal",
+      "short_name": "Clients",
+      "description": "Projects, proposals, invoices, and chat",
+      "url": "/clients/dashboard",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Admin Console",
+      "short_name": "Admin",
+      "description": "CRM, analytics, drip engine, and settings",
+      "url": "/admin",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Staff Portal",
+      "short_name": "Staff",
+      "description": "Assigned tasks, deliverables, and team chat",
+      "url": "/staff/dashboard",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Our Work",
+      "short_name": "Work",
+      "description": "Case studies and delivered projects",
+      "url": "/work",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Book a Call",
+      "short_name": "Contact",
+      "description": "Schedule a consultation or request a quote",
+      "url": "/contact?mode=booking",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

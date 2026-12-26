@@ -13,6 +13,20 @@ const LeadNotifySchema = z.object({
   budget: z.string().trim().max(100).optional(),
   timeline: z.string().trim().max(100).optional(),
   details: z.string().trim().max(3000).optional(),
+  attribution: z
+    .object({
+      utm_source: z.string().trim().max(80).optional(),
+      utm_medium: z.string().trim().max(80).optional(),
+      utm_campaign: z.string().trim().max(120).optional(),
+      utm_term: z.string().trim().max(100).optional(),
+      utm_content: z.string().trim().max(100).optional(),
+      fbclid: z.string().trim().max(160).optional(),
+      gclid: z.string().trim().max(160).optional(),
+      landing_page: z.string().trim().max(180).optional(),
+      referrer: z.string().trim().max(180).optional(),
+      captured_at: z.string().trim().max(40).optional(),
+    })
+    .optional(),
 });
 
 const RATE_WINDOW_MS = 60_000;

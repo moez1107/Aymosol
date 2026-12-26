@@ -6,6 +6,7 @@ import { useStaffMember } from "@/lib/use-staff";
 import { useAuth } from "@/lib/use-auth";
 import type { DepartmentConfig } from "../types";
 import { DEPARTMENTS } from "../registry";
+import { PWAInstallButton } from "@/components/pwa/PWAControls";
 
 export function DeptPortal({ dept, section }: { dept: DepartmentConfig; section?: string }) {
   const { staff, email, loading: staffLoading } = useStaffMember();
@@ -129,7 +130,11 @@ export function DeptPortal({ dept, section }: { dept: DepartmentConfig; section?
             )}
           </div>
 
-          <button onClick={signOut} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border px-3 py-2.5 text-sm font-bold text-foreground hover:bg-muted"><LogOut className="h-4 w-4" /> Sign out</button>
+          <div className="mt-4">
+            <PWAInstallButton variant="sidebar" label="Install Portal App" />
+          </div>
+
+          <button onClick={signOut} className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border px-3 py-2.5 text-sm font-bold text-foreground hover:bg-muted"><LogOut className="h-4 w-4" /> Sign out</button>
         </aside>
         <main className="min-w-0 flex-1 pb-16"><Comp staff={effectiveStaff} /></main>
       </div>

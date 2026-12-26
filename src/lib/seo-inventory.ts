@@ -1,6 +1,7 @@
 import { services } from "./services-data";
 import { articles, getBlogCategories } from "./blog-data";
 import { directors } from "./company-data";
+import { portfolioProjects } from "./case-studies";
 
 export const SITE_ORIGIN = "https://aymo.digital";
 
@@ -643,9 +644,129 @@ export function getFullPublicUrlInventory(
     lastModified: "2026-12-25",
   }));
 
+  const caseStudyUrls: InventoryUrl[] = portfolioProjects.map((study) => ({
+    url: `/work/${study.id}`,
+    title: `${study.name} Case Study | AYMO`,
+    description: study.businessValue,
+    pageType: "portfolio",
+    parentPath: "/work",
+    canonical: buildAbsoluteUrl(`/work/${study.id}`),
+    indexable: true,
+    includeInSitemap: true,
+    changefreq: "monthly",
+    priority: 0.8,
+    searchIntent: "commercial",
+    primaryKeyword: `${study.categoryLabel.toLowerCase()} case study`,
+    h1Count: 1,
+    internalLinksCount: 5,
+    hasSchema: true,
+    lastModified: toSitemapIsoDate(study.lastModified),
+    images: [{ loc: buildAbsoluteUrl(study.image), title: study.name, alt: study.imageAlt }],
+  }));
+
+  const toolUrls: InventoryUrl[] = [
+    {
+      url: "/roi-calculator",
+      title: "Interactive ROI & Growth Calculator | AYMO",
+      description:
+        "Estimate monthly clicks, qualified leads, new customers, projected revenue, and ROAS across Meta Ads, Google Ads, SEO, and full-stack growth.",
+      pageType: "resource",
+      parentPath: "/",
+      canonical: buildAbsoluteUrl("/roi-calculator"),
+      indexable: true,
+      includeInSitemap: true,
+      changefreq: "monthly",
+      priority: 0.85,
+      searchIntent: "commercial",
+      primaryKeyword: "marketing roi calculator",
+      h1Count: 1,
+      internalLinksCount: 4,
+      hasSchema: true,
+      lastModified: "2026-12-26",
+    },
+    {
+      url: "/free-audit",
+      title: "Free Website SEO & Speed Audit Tool | AYMO",
+      description:
+        "Scan any domain instantly for SEO, page speed, meta tags, and mobile UX issues and receive your full prioritized fix plan.",
+      pageType: "resource",
+      parentPath: "/",
+      canonical: buildAbsoluteUrl("/free-audit"),
+      indexable: true,
+      includeInSitemap: true,
+      changefreq: "weekly",
+      priority: 0.9,
+      searchIntent: "commercial",
+      primaryKeyword: "free website seo audit",
+      h1Count: 1,
+      internalLinksCount: 5,
+      hasSchema: true,
+      lastModified: "2026-12-26",
+    },
+    {
+      url: "/book",
+      title: "Book a Free Strategy Call — Real-Time Calendar | AYMO",
+      description:
+        "Reserve a live 30-minute discovery slot and receive an instant HD video meeting link and calendar invite.",
+      pageType: "contact",
+      parentPath: "/",
+      canonical: buildAbsoluteUrl("/book"),
+      indexable: true,
+      includeInSitemap: true,
+      changefreq: "weekly",
+      priority: 0.9,
+      searchIntent: "transactional",
+      primaryKeyword: "book digital agency strategy call",
+      h1Count: 1,
+      internalLinksCount: 5,
+      hasSchema: true,
+      lastModified: "2026-12-26",
+    },
+    {
+      url: "/portal-demo",
+      title: "Live Client Portal Demo — No Login Required | AYMO",
+      description:
+        "Experience how AYMO Digital delivers projects with live task approvals, milestone sign-offs, delivery chat, and verified receipts.",
+      pageType: "resource",
+      parentPath: "/",
+      canonical: buildAbsoluteUrl("/portal-demo"),
+      indexable: true,
+      includeInSitemap: true,
+      changefreq: "weekly",
+      priority: 0.9,
+      searchIntent: "commercial",
+      primaryKeyword: "digital agency client portal demo",
+      h1Count: 1,
+      internalLinksCount: 4,
+      hasSchema: true,
+      lastModified: "2026-12-26",
+    },
+    {
+      url: "/guarantee",
+      title: "Zero Lock-In & Kill-Switch Guarantee | AYMO Digital",
+      description:
+        "Public read-only contract specimen: Day-1 code & domain ownership, milestone-only billing, kill-switch exit protection, and response SLA.",
+      pageType: "resource",
+      parentPath: "/",
+      canonical: buildAbsoluteUrl("/guarantee"),
+      indexable: true,
+      includeInSitemap: true,
+      changefreq: "monthly",
+      priority: 0.85,
+      searchIntent: "commercial",
+      primaryKeyword: "agency day 1 ownership kill switch guarantee",
+      h1Count: 1,
+      internalLinksCount: 4,
+      hasSchema: true,
+      lastModified: "2026-12-26",
+    },
+  ];
+
   return [
     ...STATIC_PUBLIC_INVENTORY,
+    ...toolUrls,
     ...serviceUrls,
+    ...caseStudyUrls,
     ...directorUrls,
     ...blogCategoryUrls,
     ...blogUrls,

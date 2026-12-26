@@ -1,9 +1,57 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
 import { BRAND, abs } from "../src/lib/brand.ts";
+import {
+  DAY_ONE_OWNERSHIP_ASSETS,
+  formatTrackMoney,
+  GUARANTEE_SPECIMENS,
+  PORTAL_DEMO_FIXTURES,
+} from "../src/lib/batch1-data.ts";
+import {
+  buildAuditReportEmail,
+  evaluateHtmlAudit,
+  normalizeDomainInput,
+} from "../src/lib/free-audit-helpers.ts";
+import {
+  advanceBillingDate,
+  buildBookingIcs,
+  calculateLeadScore,
+  computeProjectProfit,
+  computeReferralCommission,
+  computeRetainerSummary,
+  generateMeetingUrl,
+  generateReferralCode,
+  getAvailableSlotsForDate,
+  parseReferralMarker,
+} from "../src/lib/growth-ops-helpers.ts";
+import {
+  DEFAULT_DRIP_CONFIG,
+  buildAttributionBreakdown,
+  buildDripSentMarker,
+  buildExecutiveDigest,
+  formatAttributionBlock,
+  isLeadEligibleForDripStep,
+  parseAttributionBlock,
+  renderDripTemplate,
+  summarizeAttributionLabel,
+} from "../src/lib/drip-attribution.ts";
+import {
+  buildGtagConsentPayload,
+  CONSENT_MODE_BOOTSTRAP_SCRIPT,
+  isConsentPathExcluded,
+} from "../src/lib/consent-mode.ts";
+import {
+  calculateRoiEstimate,
+  formatRoiMoney,
+} from "../src/lib/roi-calculator.ts";
+import {
+  getCaseStudyBySlug,
+  portfolioProjects,
+} from "../src/lib/case-studies.ts";
 import {
   cleanMetaPayload,
   DEFAULT_META_PIXEL_ID,
@@ -79,7 +127,35 @@ import {
   maskSecretHint,
   normalizeWhatsAppNumber,
 } from "../src/lib/integrations.server.ts";
+import {
+  buildAutoInvoiceNumber,
+  buildClientDashboardMetrics,
+  computeProposalTotals,
+  formatMoneySymbol,
+  isProposalExpired,
+  isValidShareToken,
+  normalizeProposalItems,
+} from "../src/lib/proposal-helpers.ts";
 import { classifyDbError } from "../src/lib/db-errors.ts";
+import {
+  buildPushPayload,
+  detectDeviceLabel,
+  isValidPushSubscription,
+  parseStoredSubscriptionsJson,
+  removeStoredSubscriptionByEndpoint,
+  sanitizePushUrl,
+  upsertStoredSubscription,
+} from "../src/lib/push-helpers.ts";
+import {
+  appendBankProofMarker,
+  buildReceiptEmailMessages,
+  computeInvoiceSettlement,
+  formatStripeUnitAmount,
+  parseBankProofEntries,
+  stripBankProofMarkers,
+  updateBankProofStatusInNotes,
+} from "../src/lib/payments-helpers.ts";
+import { verifyStripeWebhookSignature } from "../src/lib/payments-crypto.server.ts";
 
 test("brand configuration uses AYMO DIGITAL, empty dynamic contacts, and accurate leadership", () => {
   assert.equal(BRAND.name, "AYMO DIGITAL");
@@ -1181,4 +1257,680 @@ test("inbound lead alerts escape HTML, format WhatsApp summary, and wire ADMIN_A
     );
   }
 });
+
+test("proposal helpers validate tokens, compute totals/expiry, and Client Dashboard uses zero mock data", () => {
+  assert.equal(isValidShareToken("abc12345_XYZ-99"), true);
+  assert.equal(isValidShareToken("bad token!"), false);
+  assert.equal(isValidShareToken("short"), false);
+
+  assert.equal(formatMoneySymbol("PKR", 50000), "Rs 50,000");
+  assert.equal(formatMoneySymbol("GBP", 1250.5), "£1,250.50");
+  assert.equal(formatMoneySymbol("USD", 999), "$999");
+
+  const items = normalizeProposalItems([
+    { name: "Web Redesign", qty: 1, price: 2000 },
+    { name: "SEO Setup", qty: 2, price: 250 },
+  ]);
+  const totals = computeProposalTotals(items, 100);
+  assert.equal(totals.subtotal, 2500);
+  assert.equal(totals.discount, 100);
+  assert.equal(totals.total, 2400);
+
+  assert.equal(isProposalExpired("2020-01-01", Date.parse("2026-12-26T00:00:00Z")), true);
+  assert.equal(isProposalExpired("2030-01-01", Date.parse("2026-12-26T00:00:00Z")), false);
+
+  assert.match(buildAutoInvoiceNumber("a1b2c3d4-e5f6", "2026-12-26T00:00:00Z"), /^AYMO-202612-A1B2C3$/);
+
+  const emptyMetrics = buildClientDashboardMetrics({
+    projects: [],
+    tasks: [],
+    milestones: [],
+    invoices: [],
+    activities: [],
+    nowMs: Date.parse("2026-12-26T12:00:00Z"),
+  });
+  assert.equal(emptyMetrics.totalProjects, 0);
+  assert.equal(emptyMetrics.donePct, 0);
+  assert.equal(emptyMetrics.inProgressPct, 0);
+  assert.equal(emptyMetrics.backlogPct, 0);
+  assert.equal(emptyMetrics.trackerDays.length, 6);
+  assert.ok(emptyMetrics.trackerDays.every((d) => d.totalCount === 0 && d.heightPct === 0));
+
+  const populated = buildClientDashboardMetrics({
+    projects: [
+      { id: "p1", title: "Site", status: "completed", progress: 100, due_date: null },
+      { id: "p2", title: "SEO", status: "in_progress", progress: 40, due_date: null },
+    ],
+    tasks: [
+      {
+        id: "t1",
+        title: "Audit",
+        status: "done",
+        priority: "high",
+        progress: 100,
+        created_at: "2026-12-26T08:00:00Z",
+      },
+    ],
+    milestones: [{ id: "m1", status: "pending", due_date: null }],
+    invoices: [
+      { id: "i1", currency: "USD", total: 1000, amount_paid: 400, status: "partial" },
+      { id: "i2", currency: "PKR", total: 50000, amount_paid: 50000, status: "paid" },
+    ],
+    activities: [
+      { id: "a1", action: "login", description: "Logged in", created_at: "2026-12-26T10:00:00Z" },
+    ],
+    nowMs: Date.parse("2026-12-26T12:00:00Z"),
+  });
+  assert.equal(populated.donePct, 50);
+  assert.equal(populated.inProgressPct, 50);
+  assert.equal(populated.billingByCurrency.length, 2);
+  assert.equal(populated.primaryDue, 600);
+  assert.equal(populated.trackerDays[5]?.totalCount, 2);
+
+  const dashboardSrc = fs.readFileSync(path.resolve("src/routes/clients.dashboard.tsx"), "utf8");
+  for (const mockStr of [
+    "Cindy Marlina",
+    "Robbie Harrison",
+    "Mavis Mata",
+    "CQ8PRAH3SQK",
+    "Research User",
+    "Hello can you check the latest work ?",
+    "Total project {projects.length || 100}",
+  ]) {
+    assert.equal(
+      dashboardSrc.includes(mockStr),
+      false,
+      `Found leftover mock data string in clients.dashboard.tsx: ${mockStr}`,
+    );
+  }
+});
+
+test("drip engine, ad attribution round-trip, executive digest escaping, and route guards", () => {
+  // 1. Attribution format/parse round-trip
+  const block = formatAttributionBlock({
+    utm_source: "facebook",
+    utm_medium: "cpc",
+    utm_campaign: "winter_growth",
+    fbclid: "IwAR123456",
+    landing_page: "/services/seo?utm_source=facebook",
+    referrer: "https://l.facebook.com/",
+  });
+  assert.ok(block.startsWith("[ATTRIBUTION] "));
+  const parsed = parseAttributionBlock(`Project inquiry notes\n\n${block}`);
+  assert.equal(parsed?.utm_source, "facebook");
+  assert.equal(parsed?.utm_medium, "cpc");
+  assert.equal(parsed?.utm_campaign, "winter_growth");
+  assert.equal(parsed?.fbclid, "IwAR123456");
+  assert.equal(summarizeAttributionLabel(parsed), "Meta Ads (winter_growth)");
+
+  // 2. Drip template rendering
+  const rendered = renderDripTemplate(
+    "Hi {{first_name}}, checking in on {{service}}{{company_clause}}!",
+    { name: "Ali Khan", service: "Shopify Store", company: "Acme PK" },
+  );
+  assert.equal(rendered, "Hi Ali, checking in on Shopify Store for Acme PK!");
+
+  // 3. Drip step eligibility (timing, closed stages, dedup marker)
+  const nowMs = Date.parse("2026-12-26T12:00:00Z");
+  const tooEarly = {
+    id: "l1",
+    name: "Early Lead",
+    email: "early@example.com",
+    stage: "new",
+    created_at: new Date(nowMs - 24 * 3_600_000).toISOString(),
+  };
+  assert.equal(isLeadEligibleForDripStep(tooEarly, "day2", DEFAULT_DRIP_CONFIG.day2, nowMs).eligible, false);
+
+  const dueDay2 = {
+    id: "l2",
+    name: "Day2 Lead",
+    email: "d2@example.com",
+    stage: "new",
+    created_at: new Date(nowMs - 60 * 3_600_000).toISOString(),
+  };
+  assert.equal(isLeadEligibleForDripStep(dueDay2, "day2", DEFAULT_DRIP_CONFIG.day2, nowMs).eligible, true);
+  assert.equal(
+    isLeadEligibleForDripStep(
+      { ...dueDay2, notes: buildDripSentMarker("day2", "2026-12-25T10:00:00Z") },
+      "day2",
+      DEFAULT_DRIP_CONFIG.day2,
+      nowMs,
+    ).eligible,
+    false,
+  );
+  assert.equal(
+    isLeadEligibleForDripStep({ ...dueDay2, stage: "won" }, "day2", DEFAULT_DRIP_CONFIG.day2, nowMs).eligible,
+    false,
+  );
+  assert.equal(
+    isLeadEligibleForDripStep({ ...dueDay2, stage: "replied" }, "day2", DEFAULT_DRIP_CONFIG.day2, nowMs).eligible,
+    false,
+  );
+
+  const dueDay7 = {
+    id: "l3",
+    name: "Day7 Lead",
+    email: "d7@example.com",
+    stage: "contacted",
+    created_at: new Date(nowMs - 180 * 3_600_000).toISOString(),
+  };
+  assert.equal(isLeadEligibleForDripStep(dueDay7, "day7", DEFAULT_DRIP_CONFIG.day7, nowMs).eligible, true);
+
+  // 4. Attribution breakdown + revenue sorting
+  const breakdown = buildAttributionBreakdown({
+    leads: [
+      {
+        id: "lead-meta",
+        email: "meta@example.com",
+        stage: "won",
+        value_usd: 2000,
+        notes: formatAttributionBlock({ utm_source: "facebook", utm_medium: "cpc", utm_campaign: "q4_meta", fbclid: "fb1" }),
+        created_at: new Date(nowMs - 48 * 3_600_000).toISOString(),
+      },
+      {
+        id: "lead-google",
+        email: "google@example.com",
+        stage: "new",
+        value_usd: 500,
+        notes: formatAttributionBlock({ utm_source: "google", utm_medium: "cpc", utm_campaign: "<script>xss</script>", gclid: "g1" }),
+        created_at: new Date(nowMs - 12 * 3_600_000).toISOString(),
+      },
+    ],
+    proposals: [
+      { id: "p1", lead_id: "lead-meta", client_email: "meta@example.com", status: "accepted", total: 2000, currency: "USD", created_at: new Date(nowMs - 20 * 3_600_000).toISOString() },
+    ],
+    invoices: [
+      { id: "i1", proposal_id: "p1", client_email: "meta@example.com", status: "paid", total: 2000, amount_paid: 2000, currency: "USD", created_at: new Date(nowMs - 10 * 3_600_000).toISOString(), paid_at: new Date(nowMs - 5 * 3_600_000).toISOString() },
+      { id: "i2", client_email: "pending@example.com", status: "sent", total: 50000, amount_paid: 0, currency: "PKR", created_at: new Date(nowMs - 5 * 3_600_000).toISOString() },
+    ],
+  });
+  assert.equal(breakdown[0]?.channel, "Meta Ads");
+  assert.equal(breakdown[0]?.campaign, "q4_meta");
+  assert.equal(breakdown[0]?.paidRevenueByCurrency["USD"], 2000);
+  assert.equal(breakdown[0]?.conversionRate, 100);
+
+  // 5. Executive digest HTML escaping & KPI math
+  const digest = buildExecutiveDigest({
+    period: "daily",
+    events: [
+      { event: "page_view", session_id: "s1", created_at: new Date(nowMs - 2 * 3_600_000).toISOString() },
+      { event: "page_view", session_id: "s1", created_at: new Date(nowMs - 1 * 3_600_000).toISOString() },
+      { event: "page_view", session_id: "s2", created_at: new Date(nowMs - 1 * 3_600_000).toISOString() },
+    ],
+    leads: [
+      { id: "lead-google", email: "g@example.com", notes: formatAttributionBlock({ utm_source: "google", utm_medium: "cpc", utm_campaign: "<script>xss</script>" }), created_at: new Date(nowMs - 2 * 3_600_000).toISOString() },
+    ],
+    bookings: [{ id: "b1", created_at: new Date(nowMs - 3 * 3_600_000).toISOString() }],
+    proposals: [{ id: "p1", status: "accepted", total: 2000, currency: "USD", created_at: new Date(nowMs - 4 * 3_600_000).toISOString() }],
+    invoices: [{ id: "i1", status: "paid", total: 2000, amount_paid: 2000, currency: "USD", created_at: new Date(nowMs - 5 * 3_600_000).toISOString(), paid_at: new Date(nowMs - 5 * 3_600_000).toISOString() }],
+    nowMs,
+  });
+  assert.equal(digest.visitors, 2);
+  assert.equal(digest.pageViews, 3);
+  assert.equal(digest.newLeads, 1);
+  assert.equal(digest.bookings, 1);
+  assert.equal(digest.acceptedProposals, 1);
+  assert.equal(digest.emailHtml.includes("<script>"), false, "Executive digest email must escape HTML");
+  assert.ok(digest.emailHtml.includes("&lt;script&gt;xss&lt;/script&gt;"));
+
+  // 6. Source wiring & auth guards
+  assert.ok(fs.readFileSync(path.resolve("src/components/site/VisitorTracker.tsx"), "utf8").includes("captureAttributionFromLocation"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/contact.tsx"), "utf8").includes("appendAttributionNote"));
+  assert.ok(fs.readFileSync(path.resolve("src/components/premium-home.tsx"), "utf8").includes("appendAttributionNote"));
+  assert.ok(fs.readFileSync(path.resolve("src/components/pricing/CustomQuoteModal.tsx"), "utf8").includes("getStoredAttribution"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/api/cron/lead-drip.ts"), "utf8").includes("verifyCronSecretHeader"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/api/cron/executive-digest.ts"), "utf8").includes("verifyCronSecretHeader"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/api/admin/automations.ts"), "utf8").includes("authorizeAdminBearer"));
+  assert.ok(fs.readFileSync(path.resolve("src/lib/admin-nav.ts"), "utf8").includes("/admin/automations"));
+
+  const vercel = JSON.parse(fs.readFileSync(path.resolve("vercel.json"), "utf8"));
+  assert.ok(vercel.crons.some((c) => c.path === "/api/cron/lead-drip"));
+  assert.ok(vercel.crons.some((c) => c.path === "/api/cron/executive-digest"));
+});
+
+test("full PWA across every portal, Consent Mode v2, ROI Calculator, and dedicated Case Study pages", () => {
+  // 1. Web App Manifest & PNG icon compliance
+  const manifest = JSON.parse(fs.readFileSync(path.resolve("public/manifest.webmanifest"), "utf8"));
+  assert.equal(manifest.id, "/");
+  assert.equal(manifest.start_url, "/");
+  assert.equal(manifest.scope, "/");
+  assert.equal(manifest.display, "standalone");
+  assert.ok(manifest.short_name.length <= 12, "short_name must be <= 12 chars");
+  assert.ok(manifest.icons.some((i) => i.sizes === "192x192" && i.purpose === "any"));
+  assert.ok(manifest.icons.some((i) => i.sizes === "512x512" && i.purpose === "any"));
+  assert.ok(manifest.icons.some((i) => i.sizes === "512x512" && i.purpose === "maskable"));
+  for (const file of [
+    "public/pwa-192x192.png",
+    "public/pwa-512x512.png",
+    "public/pwa-maskable-512x512.png",
+    "public/apple-touch-icon.png",
+    "public/sw.js",
+    "public/offline.html",
+  ]) {
+    assert.ok(fs.existsSync(path.resolve(file)), `Missing PWA asset ${file}`);
+  }
+  const shortcutUrls = manifest.shortcuts.map((s) => s.url);
+  for (const expected of ["/roi-calculator", "/clients/dashboard", "/admin", "/staff/dashboard", "/work"]) {
+    assert.ok(shortcutUrls.includes(expected), `Manifest shortcuts missing ${expected}`);
+  }
+
+  // 2. Service Worker bypasses private APIs & auth requests
+  const swSrc = fs.readFileSync(path.resolve("public/sw.js"), "utf8");
+  assert.ok(swSrc.includes('url.pathname.startsWith("/api/")'));
+  assert.ok(swSrc.includes('request.headers.get("authorization")'));
+  assert.ok(swSrc.includes("/offline.html"));
+
+  // 3. CSP allows worker-src and manifest-src
+  const serverSrc = fs.readFileSync(path.resolve("src/server.ts"), "utf8");
+  assert.ok(serverSrc.includes("worker-src 'self'"));
+  assert.ok(serverSrc.includes("manifest-src 'self'"));
+
+  // 4. PWAInstallButton wired into EVERY portal & public shell
+  for (const shellPath of [
+    "src/components/site.tsx",
+    "src/routes/_authenticated/admin.tsx",
+    "src/components/portal/PortalShell.tsx",
+    "src/components/portal/StaffShell.tsx",
+    "src/routes/manager.tsx",
+    "src/departments/shared/DeptPortal.tsx",
+    "src/routes/portal.index.tsx",
+  ]) {
+    assert.ok(
+      fs.readFileSync(path.resolve(shellPath), "utf8").includes("PWAInstallButton"),
+      `${shellPath} must render PWAInstallButton`,
+    );
+  }
+  const rootSrc = fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8");
+  assert.ok(rootSrc.includes("PWAGlobalHost"));
+  assert.ok(rootSrc.includes("manifest.webmanifest"));
+  assert.ok(rootSrc.includes("apple-touch-icon.png"));
+  assert.ok(rootSrc.includes("CookieConsentBanner"));
+  assert.ok(rootSrc.includes("CONSENT_MODE_BOOTSTRAP_SCRIPT"));
+
+  // 5. Consent Mode v2 helpers
+  const denied = buildGtagConsentPayload({ analytics: false, marketing: false });
+  assert.equal(denied.ad_storage, "denied");
+  assert.equal(denied.analytics_storage, "denied");
+  assert.equal(denied.security_storage, "granted");
+  const granted = buildGtagConsentPayload({ analytics: true, marketing: true });
+  assert.equal(granted.ad_user_data, "granted");
+  assert.equal(granted.ad_personalization, "granted");
+  assert.equal(isConsentPathExcluded("/admin/crm"), true);
+  assert.equal(isConsentPathExcluded("/clients/dashboard"), true);
+  assert.equal(isConsentPathExcluded("/roi-calculator"), false);
+  assert.ok(CONSENT_MODE_BOOTSTRAP_SCRIPT.includes("wait_for_update:500"));
+
+  // 6. ROI Calculator multi-currency math
+  const usdRoi = calculateRoiEstimate({
+    industryId: "ecommerce",
+    currency: "USD",
+    monthlyBudget: 2500,
+    dealValue: 85,
+    channelMix: "full_stack",
+  });
+  assert.ok(usdRoi.estimatedLeads > 0);
+  assert.ok(usdRoi.expectedRevenue > 0);
+  assert.equal(usdRoi.sixMonthProjection.length, 6);
+  assert.ok(usdRoi.summaryText.includes("[ROI_CALCULATOR]"));
+  assert.equal(formatRoiMoney(2500, "GBP"), "£2,500");
+  assert.equal(formatRoiMoney(450000, "PKR"), "PKR 450,000");
+
+  // 7. Dedicated SEO Case Study pages
+  assert.equal(portfolioProjects.length, 6);
+  for (const study of portfolioProjects) {
+    assert.equal(getCaseStudyBySlug(study.id)?.name, study.name);
+    assert.ok(study.metrics.length >= 3);
+    assert.ok(fs.existsSync(path.join("public", study.image)), `Missing image public${study.image}`);
+  }
+  assert.ok(fs.existsSync(path.resolve("src/routes/work_.$slug.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/roi-calculator.tsx")));
+});
+
+test("Web Push helpers validate subscriptions, sanitize payloads, and wire all three portals", () => {
+  const validSub = {
+    endpoint: "https://fcm.googleapis.com/fcm/send/abcdefghijklmnopqrstuvwxyz123456",
+    keys: {
+      p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+      auth: "tBHItJI5svbpez7KI4CCXg",
+    },
+  };
+  assert.equal(isValidPushSubscription(validSub), true);
+  assert.equal(isValidPushSubscription({ ...validSub, endpoint: "http://insecure.example/push" }), false);
+  assert.equal(isValidPushSubscription({ endpoint: validSub.endpoint, keys: { p256dh: "short", auth: "x" } }), false);
+
+  assert.equal(sanitizePushUrl("/admin/invoices"), "/admin/invoices");
+  assert.equal(sanitizePushUrl("https://evil.example/phish"), "/");
+  assert.equal(sanitizePushUrl("//evil.example"), "/");
+
+  const payload = buildPushPayload({
+    kind: "new_lead",
+    title: "  New Lead:  Ali Khan  ",
+    body: "Website redesign inquiry",
+    url: "/admin/crm",
+  });
+  assert.equal(payload.title, "New Lead: Ali Khan");
+  assert.equal(payload.url, "/admin/crm");
+  assert.equal(payload.tag, "aymo-new_lead");
+
+  const stored = upsertStoredSubscription([], {
+    id: "sub1",
+    endpoint: validSub.endpoint,
+    keys: validSub.keys,
+    role: "admin",
+    userId: "u1",
+    email: "admin@aymo.digital",
+    label: "iPhone PWA",
+    createdAt: "2026-12-26T00:00:00Z",
+  });
+  assert.equal(stored.length, 1);
+  const parsed = parseStoredSubscriptionsJson(JSON.stringify(stored));
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0]?.role, "admin");
+  assert.equal(removeStoredSubscriptionByEndpoint(parsed, validSub.endpoint).length, 0);
+  assert.equal(detectDeviceLabel("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"), "iPhone PWA");
+  assert.equal(detectDeviceLabel("Mozilla/5.0 (Linux; Android 14)"), "Android PWA");
+
+  // Service worker handles push events
+  const swSrc = fs.readFileSync(path.resolve("public/sw.js"), "utf8");
+  assert.ok(swSrc.includes('addEventListener("push"'));
+  assert.ok(swSrc.includes("showNotification"));
+
+  // PushNotificationToggle mounted across Admin, Client, and Staff shells
+  for (const shell of [
+    "src/routes/_authenticated/admin.tsx",
+    "src/components/portal/PortalShell.tsx",
+    "src/components/portal/StaffShell.tsx",
+  ]) {
+    assert.ok(
+      fs.readFileSync(path.resolve(shell), "utf8").includes("PushNotificationToggle"),
+      `${shell} must render PushNotificationToggle`,
+    );
+  }
+});
+
+test("Stripe webhook signature, settlement math, bank proof markers, and receipts are hardened", () => {
+  // 1. Stripe HMAC-SHA256 verification
+  const secret = "whsec_test_secret_1234567890";
+  const rawBody = JSON.stringify({ id: "evt_1", type: "checkout.session.completed" });
+  const nowSec = 1_700_000_000;
+  const sig = crypto
+    .createHmac("sha256", secret)
+    .update(`${nowSec}.${rawBody}`, "utf8")
+    .digest("hex");
+
+  assert.equal(
+    verifyStripeWebhookSignature(rawBody, `t=${nowSec},v1=${sig}`, secret, nowSec).valid,
+    true,
+  );
+  assert.equal(
+    verifyStripeWebhookSignature(`${rawBody} `, `t=${nowSec},v1=${sig}`, secret, nowSec).valid,
+    false,
+  );
+  assert.equal(
+    verifyStripeWebhookSignature(rawBody, `t=${nowSec},v1=${sig}`, "whsec_wrong", nowSec).valid,
+    false,
+  );
+  assert.equal(
+    verifyStripeWebhookSignature(rawBody, `t=${nowSec - 600},v1=${sig}`, secret, nowSec).valid,
+    false,
+  );
+
+  // 2. Unit amount conversion (including zero-decimal currencies)
+  assert.equal(formatStripeUnitAmount(125.5, "USD"), 12550);
+  assert.equal(formatStripeUnitAmount(5000, "PKR"), 500000);
+  assert.equal(formatStripeUnitAmount(1500, "JPY"), 1500);
+
+  // 3. Settlement idempotency math
+  const s1 = computeInvoiceSettlement({ total: 1000, amount_paid: 0, status: "sent" });
+  assert.equal(s1.remainingBalance, 1000);
+  assert.equal(s1.isFullyPaid, true);
+  assert.equal(s1.wasAlreadyPaid, false);
+
+  const s2 = computeInvoiceSettlement({ total: 1000, amount_paid: 1000, status: "paid" });
+  assert.equal(s2.wasAlreadyPaid, true);
+  assert.equal(s2.remainingBalance, 0);
+
+  // 4. Bank proof marker round-trip & clean notes stripping
+  const notes1 = appendBankProofMarker("Net 7 payment terms", {
+    id: "prf123",
+    reference: "TXN-887766",
+    payerName: "Tariq Ali",
+    bankName: "Wise",
+    amount: 500,
+    currency: "GBP",
+    submittedAt: "2026-12-26T10:00:00Z",
+    status: "pending",
+  });
+  assert.equal(stripBankProofMarkers(notes1), "Net 7 payment terms");
+  const parsedProofs = parseBankProofEntries(notes1);
+  assert.equal(parsedProofs.length, 1);
+  assert.equal(parsedProofs[0]?.reference, "TXN-887766");
+  const verified = updateBankProofStatusInNotes(notes1, "prf123", {
+    status: "verified",
+    reviewedBy: "admin@aymo.digital",
+  });
+  assert.equal(verified.updatedEntry?.status, "verified");
+  assert.equal(parseBankProofEntries(verified.notes)[0]?.status, "verified");
+
+  // 5. Receipt email HTML escapes user input
+  const receipt = buildReceiptEmailMessages({
+    invoice: {
+      id: "inv1",
+      number: "INV-2026-01",
+      client_name: "<script>alert(1)</script>",
+      client_email: "client@example.com",
+      total: 1200,
+      amount_paid: 1200,
+      currency: "USD",
+    },
+    paymentMethod: "Stripe (Card)",
+    reference: "pi_12345",
+    amountPaid: 1200,
+    paidAt: "2026-12-26T10:00:00Z",
+    invoiceUrl: "https://www.aymo.digital/invoice/token123",
+  });
+  assert.equal(receipt.html.includes("<script>"), false);
+  assert.ok(receipt.html.includes("&lt;script&gt;"));
+  assert.ok(receipt.html.includes("PAID RECEIPT"));
+
+  // 6. Auth & signature security source guards
+  const webhookSrc = fs.readFileSync(path.resolve("src/routes/api/payments/stripe-webhook.ts"), "utf8");
+  assert.ok(webhookSrc.includes("verifyStripeWebhookSignature"));
+  const adminActionSrc = fs.readFileSync(path.resolve("src/routes/api/admin/invoices/action.ts"), "utf8");
+  assert.ok(adminActionSrc.includes("authorizeAdminBearer"));
+  assert.ok(fs.existsSync(path.resolve("src/routes/invoice.$token.tsx")));
+});
+
+test("Free SEO Audit, Smart Lead Scoring, Calendar Booking, Referrals, Retainers & Profit Tracker", () => {
+  // 1. Live SEO audit normalization & HTML evaluation
+  assert.equal(normalizeDomainInput("example.com")?.hostname, "example.com");
+  assert.equal(normalizeDomainInput("ftp://example.com"), null);
+  assert.equal(normalizeDomainInput("javascript:alert(1)"), null);
+  assert.equal(normalizeDomainInput("notadomain"), null);
+
+  const report = evaluateHtmlAudit({
+    html: `<html lang="en"><head><title>Aymo Digital — Web Development &amp; SEO Agency</title><meta name="description" content="We build high-converting websites, technical SEO systems, and scalable growth funnels for ambitious founders across the UK and US."><meta name="viewport" content="width=device-width, initial-scale=1"><meta property="og:title" content="Aymo"><meta property="og:image" content="https://aymo.digital/og.png"><link rel="canonical" href="https://aymo.digital/"><script type="application/ld+json">{}</script></head><body><h1>Growth Engineering</h1><img src="/a.png" alt="Hero" /></body></html>`,
+    finalUrl: "https://aymo.digital/",
+    responseMs: 220,
+    htmlBytes: 12_000,
+    isHttps: true,
+  });
+  assert.ok(report.overallScore >= 85, `Expected high score, got ${report.overallScore}`);
+  assert.equal(report.categories.length, 4);
+
+  const auditEmail = buildAuditReportEmail({
+    name: "<img src=x onerror=alert(1)>",
+    report,
+    bookUrl: "https://www.aymo.digital/book",
+  });
+  assert.equal(auditEmail.html.includes("<img src=x"), false);
+  assert.ok(auditEmail.html.includes("&lt;img src=x"));
+
+  // 2. Smart lead scoring (Hot / Warm / Cold)
+  const hot = calculateLeadScore({
+    email: "ceo@acme.co.uk",
+    phone: "+447700900077",
+    company: "Acme Ltd",
+    source: "booking",
+    budgetText: "$6,000",
+    hasReferral: true,
+    attribution: { gclid: "test_gclid" },
+  });
+  assert.equal(hot.temperature, "hot");
+  assert.ok(hot.score >= 70);
+
+  const cold = calculateLeadScore({
+    email: "random@gmail.com",
+    source: "website",
+  });
+  assert.equal(cold.temperature, "cold");
+  assert.ok(cold.score < 40);
+
+  const warm = calculateLeadScore({
+    email: "owner@business.co",
+    phone: "+923001234567",
+    source: "audit",
+    budgetText: "$1,000",
+  });
+  assert.equal(warm.temperature, "warm");
+
+  // 3. Calendar slots, Jitsi Meet link, and .ics generation
+  const slots = getAvailableSlotsForDate("2027-01-15", ["10:00", "14:30"], new Date("2027-01-10T08:00:00Z"));
+  assert.equal(slots.find((s) => s.time === "10:00")?.available, false);
+  assert.equal(slots.find((s) => s.time === "14:30")?.available, false);
+  assert.equal(slots.find((s) => s.time === "11:00")?.available, true);
+
+  assert.equal(generateMeetingUrl("abc-123", "video"), "https://meet.jit.si/aymo-digital-abc123");
+  assert.equal(generateMeetingUrl("abc-123", "whatsapp"), null);
+  assert.equal(generateMeetingUrl("abc-123", "phone"), null);
+
+  const ics = buildBookingIcs({
+    id: "bk-1",
+    date: "2027-01-15",
+    time: "15:00",
+    title: "Discovery Call",
+    description: "SEO walkthrough",
+    location: "https://meet.jit.si/aymo-digital-bk1",
+  });
+  assert.ok(ics.includes("BEGIN:VCALENDAR"));
+  assert.ok(ics.includes("DTSTART:20270115T100000Z")); // 15:00 PKT = 10:00 UTC
+
+  // 4. Referral engine helpers
+  const refCode = generateReferralCode("Ali Raza", "client-99f8");
+  assert.equal(refCode, "ALIR-99F8");
+  assert.equal(parseReferralMarker("Lead note [REF:ALIR-99F8] end"), "ALIR-99F8");
+  assert.equal(parseReferralMarker("No marker here"), null);
+  assert.equal(computeReferralCommission(2500, 10), 250);
+  assert.equal(computeReferralCommission(1000, 99), 500); // capped at 50%
+
+  // 5. Retainers & Project Profit Tracker
+  assert.equal(advanceBillingDate("2026-12-01", "monthly"), "2027-01-01");
+  assert.equal(advanceBillingDate("2026-12-01", "quarterly"), "2027-03-01");
+  assert.equal(advanceBillingDate("2026-12-01", "yearly"), "2027-12-01");
+
+  const retSummary = computeRetainerSummary(
+    [
+      {
+        id: "r1",
+        clientName: "Acme",
+        clientEmail: "a@acme.com",
+        service: "SEO",
+        amount: 1000,
+        currency: "USD",
+        cycle: "monthly",
+        nextBillingDate: "2026-12-20",
+        status: "active",
+        autoSendEmail: true,
+        createdAt: "2026-12-01T00:00:00Z",
+      },
+      {
+        id: "r2",
+        clientName: "Beta",
+        clientEmail: "b@beta.com",
+        service: "Hosting",
+        amount: 1200,
+        currency: "USD",
+        cycle: "yearly",
+        nextBillingDate: "2027-05-01",
+        status: "active",
+        autoSendEmail: true,
+        createdAt: "2026-12-01T00:00:00Z",
+      },
+      {
+        id: "r3",
+        clientName: "Paused Co",
+        clientEmail: "p@co.com",
+        service: "Ads",
+        amount: 500,
+        currency: "USD",
+        cycle: "monthly",
+        nextBillingDate: "2026-12-10",
+        status: "paused",
+        autoSendEmail: false,
+        createdAt: "2026-12-01T00:00:00Z",
+      },
+    ],
+    "2026-12-26",
+  );
+  assert.equal(retSummary.activeCount, 2);
+  assert.equal(retSummary.dueTodayCount, 1);
+  assert.equal(retSummary.mrrUsdApprox, 1100);
+  assert.equal(retSummary.arrUsdApprox, 13200);
+
+  const prof = computeProjectProfit({ revenue: 5000, teamCost: 2200, toolCost: 300, otherCost: 0 });
+  assert.equal(prof.totalCost, 2500);
+  assert.equal(prof.netProfit, 2500);
+  assert.equal(prof.marginPct, 50);
+  assert.equal(prof.health, "profitable");
+
+  const loss = computeProjectProfit({ revenue: 1000, teamCost: 1200, toolCost: 100, otherCost: 0 });
+  assert.equal(loss.health, "loss");
+  assert.equal(loss.netProfit, -300);
+
+  // 6. Security & integration source guards
+  assert.ok(fs.readFileSync(path.resolve("src/routes/api/free-audit.ts"), "utf8").includes("safeFetch"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/api/cron/retainers.ts"), "utf8").includes("verifyCronSecretHeader"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/api/admin/growth-ops.ts"), "utf8").includes("authorizeAdminBearer"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/api/clients/referrals.ts"), "utf8").includes("authorizePushBearer"));
+  assert.ok(fs.readFileSync(path.resolve("src/lib/payments.server.ts"), "utf8").includes("recordReferralCommissionForPaidInvoice"));
+  const seoInv = fs.readFileSync(path.resolve("src/lib/seo-inventory.ts"), "utf8");
+  assert.ok(seoInv.includes("/free-audit"));
+  assert.ok(seoInv.includes("/book"));
+  assert.ok(fs.existsSync(path.resolve("src/routes/clients.referrals.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/_authenticated/admin.growth.tsx")));
+});
+
+test("Batch 1: /portal-demo and /guarantee cleanly separate Pakistan (PKR) vs UK/US (GBP) tracks", () => {
+  // 1. Strict currency separation (no mixed currencies inside a single track)
+  assert.equal(PORTAL_DEMO_FIXTURES.pk.currency, "PKR");
+  assert.equal(PORTAL_DEMO_FIXTURES.intl.currency, "GBP");
+  assert.equal(formatTrackMoney(140000, "PKR"), "PKR 140,000");
+  assert.equal(formatTrackMoney(1400, "GBP"), "£1,400");
+
+  // 2. Both tracks have complete interactive tasks, milestones, invoices, and messages
+  for (const track of ["pk", "intl"]) {
+    const f = PORTAL_DEMO_FIXTURES[track];
+    assert.ok(f.tasks.length >= 4);
+    assert.ok(f.tasks.some((t) => t.status === "in_review"), `${track} demo needs reviewable task`);
+    assert.ok(f.milestones.length >= 3);
+    assert.ok(f.milestones.some((m) => m.status === "awaiting_approval"));
+    assert.ok(f.invoices.length >= 3);
+    assert.ok(f.messages.length >= 2);
+  }
+
+  // 3. Guarantee specimen includes Kill-Switch, Day-1 IP, Milestone Billing, and SLA for both tracks
+  for (const track of ["pk", "intl"]) {
+    const ids = GUARANTEE_SPECIMENS[track].map((c) => c.id);
+    assert.deepEqual(ids, ["msa", "ip", "killswitch", "sla"]);
+  }
+  assert.ok(DAY_ONE_OWNERSHIP_ASSETS.length >= 5);
+
+  // 4. Routes & sitemap indexing
+  assert.ok(fs.existsSync(path.resolve("src/routes/portal-demo.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/guarantee.tsx")));
+  const seoInv = fs.readFileSync(path.resolve("src/lib/seo-inventory.ts"), "utf8");
+  assert.ok(seoInv.includes('"/portal-demo"'));
+  assert.ok(seoInv.includes('"/guarantee"'));
+});
+
 

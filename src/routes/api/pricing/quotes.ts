@@ -8,6 +8,7 @@ import {
 } from "@/lib/pricing-store.server";
 import { roundMoney, type CustomQuoteRequest } from "@/lib/pricing-types";
 import { triggerInboundLeadNotification } from "@/lib/integrations.server";
+import { formatAttributionBlock, sanitizeAttribution } from "@/lib/drip-attribution";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RATE_WINDOW_MS = 60_000;
@@ -68,6 +69,8 @@ export const Route = createFileRoute("/api/pricing/quotes")({
           const timeline = String(body["timeline"] ?? "").trim().slice(0, 100);
           const projectDetails = String(body["projectDetails"] ?? "").trim().slice(0, 4000);
           const testCountry = typeof body["testCountry"] === "string" ? body["testCountry"] : null;
+          const attribution = sanitizeAttribution(body["attribution"]);
+          const attrBlock = formatAttributionBlock(attribution);
 
           if (!name || name.length < 2) {
             return Response.json({ ok: false, error: "Please enter your full name." }, { status: 400 });
@@ -154,7 +157,9 @@ export const Route = createFileRoute("/api/pricing/quotes")({
                 service: packageId ? `Package: ${packageId}` : serviceSlug || "Custom Quote",
                 budget: budgetRange || (subtotal > 0 ? `${subtotal} ${currency}` : null),
                 timeline: timeline || null,
-                message: `[${currency} | ${geo.countryCode}] ${projectDetails}`,
+                message: [`[${currency} | ${geo.countryCode}] ${projectDetails}`.trim(), attrBlock]
+                  .filter(Boolean)
+                  .join("\n\n"),
                 status: "new",
               });
             } catch {
@@ -172,7 +177,10 @@ export const Route = createFileRoute("/api/pricing/quotes")({
             service: packageId ? `Package: ${packageId}` : serviceSlug || "Custom Quote",
             budget: budgetRange || (subtotal > 0 ? `${subtotal} ${currency}` : undefined),
             timeline: timeline || undefined,
-            details: `[${currency} | ${geo.countryCode}] ${projectDetails}`.trim(),
+            details: [`[${currency} | ${geo.countryCode}] ${projectDetails}`.trim(), attrBlock]
+              .filter(Boolean)
+              .join("\n\n"),
+            attribution,
           }).catch(() => {});
 
           return Response.json(

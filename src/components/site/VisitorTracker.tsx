@@ -8,6 +8,7 @@ import {
   normalizeAnalyticsPath,
 } from "@/lib/analytics-config";
 import { track } from "@/lib/track";
+import { captureAttributionFromLocation } from "@/lib/attribution";
 
 function detectClickPlacement(el: Element): string {
   if (el.closest(".floating-whatsapp")) return "floating_whatsapp";
@@ -48,6 +49,7 @@ export function VisitorTracker() {
   useEffect(() => {
     const path = normalizeAnalyticsPath(pathname);
     if (isPrivateAnalyticsPath(path)) return;
+    captureAttributionFromLocation(path, searchStr || "");
     const key = `${path}${searchStr || ""}`;
     if (lastTrackedKey.current === key) return;
     lastTrackedKey.current = key;

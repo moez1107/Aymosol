@@ -10,6 +10,8 @@ import {
 } from "@/lib/admin-nav";
 import { AdminSecurityProvider } from "@/components/admin/AdminSecurityProvider";
 import { AdminCommandPalette } from "@/components/admin/AdminCommandPalette";
+import { PWAInstallButton } from "@/components/pwa/PWAControls";
+import { PushNotificationToggle } from "@/components/pwa/PushNotificationToggle";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminLayout,
@@ -235,10 +237,12 @@ function AdminLayout() {
           </nav>
 
           {/* Sidebar Footer */}
-          <div className="shrink-0 border-t border-espresso/10 p-3">
+          <div className="shrink-0 space-y-2 border-t border-espresso/10 p-3">
+            <PushNotificationToggle role="admin" />
+            <PWAInstallButton variant="sidebar" label="Install Admin App" />
             <Link
               to="/"
-              className="mb-2 flex w-full items-center justify-center gap-2 rounded-lg border border-espresso/12 bg-white/60 px-3 py-2 text-xs font-semibold text-espresso hover:bg-white transition-colors lg:hidden"
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-espresso/12 bg-white/60 px-3 py-2 text-xs font-semibold text-espresso hover:bg-white transition-colors lg:hidden"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> View site
             </Link>

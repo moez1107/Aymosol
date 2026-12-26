@@ -5,14 +5,17 @@ import { usePortalClient } from "@/lib/use-portal";
 import {
   LayoutDashboard, FolderKanban, ListChecks, ReceiptText, MessagesSquare, Bell,
   FileText, UserRound, LifeBuoy, LogOut, Loader2, Menu, X, ArrowLeft, MessageCircle,
-  Search, Users
+  Search, Users, Gift
 } from "lucide-react";
+import { PWAInstallButton } from "@/components/pwa/PWAControls";
+import { PushNotificationToggle } from "@/components/pwa/PushNotificationToggle";
 
 const nav = [
   { to: "/clients/dashboard", label: "Executive Overview", icon: LayoutDashboard },
   { to: "/clients/projects", label: "Projects & Sprints", icon: FolderKanban },
   { to: "/clients/tasks", label: "Sprint Tasks", icon: ListChecks },
   { to: "/clients/billing", label: "Billing & Invoices", icon: ReceiptText },
+  { to: "/clients/referrals", label: "Referrals & Rewards", icon: Gift },
   { to: "/clients/chat", label: "Live Delivery Room", icon: MessageCircle, badge: "LIVE" },
   { to: "/clients/messages", label: "Official Inbox", icon: MessagesSquare },
   { to: "/clients/notifications", label: "Alerts & Notifications", icon: Bell },
@@ -252,10 +255,16 @@ export function PortalShell({ children }: { children: (client: NonNullable<Retur
             </Link>
           </div>
 
+          {/* PWA Install & Live Push Alerts */}
+          <div className="mt-4 space-y-2">
+            <PushNotificationToggle role="client" />
+            <PWAInstallButton variant="sidebar" label="Install Client App" />
+          </div>
+
           {/* Sign Out Button */}
           <button
             onClick={signOut}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#ECEBE8] bg-white px-3 py-2 text-xs font-medium text-[#85858D] hover:bg-[#FAFAF8] hover:text-[#24262B] transition-colors"
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#ECEBE8] bg-white px-3 py-2 text-xs font-medium text-[#85858D] hover:bg-[#FAFAF8] hover:text-[#24262B] transition-colors"
           >
             <LogOut className="h-3.5 w-3.5" /> Sign out
           </button>

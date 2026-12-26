@@ -3,6 +3,11 @@ import { getSecuritySecret } from "./admin-security-crypto.server.ts";
 import { INTEGRATION_FIELD_CATALOG, type IntegrationFieldDef } from "./integrations-catalog.ts";
 import { classifyDbError } from "./db-errors.ts";
 import {
+  sanitizeAttribution,
+  summarizeAttributionLabel,
+  type AttributionData,
+} from "./drip-attribution.ts";
+import {
   getSupabaseServerConfigIssue,
   isSupabaseServerReady,
 } from "../integrations/supabase/server-env.ts";
@@ -443,6 +448,7 @@ export interface InboundLeadInput {
   budget?: string | undefined;
   timeline?: string | undefined;
   details?: string | undefined;
+  attribution?: AttributionData | undefined;
 }
 
 const LEAD_SOURCE_LABELS: Record<InboundLeadSource, string> = {
@@ -479,8 +485,13 @@ export function buildInboundLeadMessages(input: InboundLeadInput) {
 
   const adminSubject = `New ${sourceLabel}: ${safeName} — ${safeService}`.slice(0, 180);
 
+  const cleanAttr = sanitizeAttribution(input.attribution);
+  const attrLabel = cleanAttr ? summarizeAttributionLabel(cleanAttr) : "";
+
   const summaryLines = [
     `Source: ${sourceLabel}`,
+    attrLabel ? `Traffic Source: ${attrLabel}` : "",
+    cleanAttr?.landing_page ? `Landing Page: ${cleanAttr.landing_page}` : "",
     `Name: ${safeName}`,
     `Email: ${safeEmail}`,
     safePhone ? `Phone: ${safePhone}` : "",
@@ -501,6 +512,8 @@ export function buildInboundLeadMessages(input: InboundLeadInput) {
     `<p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6366f1;">${escapeHtml(sourceLabel)}</p>` +
     `<h2 style="margin:0 0 16px;font-size:20px;">New Lead: ${escapeHtml(safeName)}</h2>` +
     `<table style="width:100%;border-collapse:collapse;margin-bottom:18px;">` +
+    (attrLabel ? rowHtml("Traffic Source", attrLabel) : "") +
+    (cleanAttr?.landing_page ? rowHtml("Landing Page", cleanAttr.landing_page) : "") +
     rowHtml("Email", safeEmail) +
     (safePhone ? rowHtml("Phone", safePhone) : "") +
     (safeCompany ? rowHtml("Company", safeCompany) : "") +
@@ -514,6 +527,7 @@ export function buildInboundLeadMessages(input: InboundLeadInput) {
 
   const whatsappBody = [
     `🔔 New ${sourceLabel}`,
+    attrLabel ? `Channel: ${attrLabel}` : "",
     `Name: ${safeName}`,
     `Service: ${safeService}`,
     safePhone ? `Phone: ${safePhone}` : "",
@@ -620,6 +634,21 @@ export async function triggerInboundLeadNotification(input: InboundLeadInput): P
       ? "skipped"
       : "failed";
   };
+
+  // Fire-and-forget native Web Push to Admin devices (zero API cost)
+  void import("./web-push.server.ts")
+    .then(({ sendPushToRole }) =>
+      sendPushToRole({
+        roles: ["admin"],
+        kind: input.source === "booking" ? "booking" : "new_lead",
+        title: msgs.adminSubject.slice(0, 80),
+        body: `${input.name.trim() || "Visitor"} · ${input.service?.trim() || "Inquiry"}${input.budget ? ` (${input.budget})` : ""}`,
+        url: "/admin/crm",
+        tag: `lead-${input.source}-${Date.now()}`,
+        requireInteraction: true,
+      }),
+    )
+    .catch(() => {});
 
   return {
     adminEmail: classify(adminEmailRes),

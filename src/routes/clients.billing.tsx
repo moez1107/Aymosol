@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PortalShell, PortalHeading } from "@/components/portal/PortalShell";
 import { SecureMediaLink } from "@/components/portal/SecureMediaLink";
 import { usePortalRows } from "@/lib/use-portal";
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { InvoiceModal } from "@/components/portal/InvoiceModal";
 import { type InvoiceData, type InvoiceItem } from "@/components/portal/InvoiceDocument";
+import { stripBankProofMarkers } from "@/lib/payments-helpers";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/clients/billing")({
@@ -52,6 +53,7 @@ interface Invoice {
   items?: InvoiceItem[] | null;
   client_name?: string;
   client_email?: string;
+  share_token?: string | null;
 }
 
 interface PaymentTx {
@@ -500,9 +502,9 @@ function Billing({
                         <span className="text-[11px] font-bold text-muted-foreground shrink-0">{Math.round(pct)}% paid</span>
                       </div>
 
-                      {inv.notes && (
+                      {stripBankProofMarkers(inv.notes) && (
                         <p className="mt-3 text-xs text-muted-foreground italic bg-muted/30 p-2.5 rounded-xl border border-border/50">
-                          {inv.notes}
+                          {stripBankProofMarkers(inv.notes)}
                         </p>
                       )}
 
@@ -523,20 +525,36 @@ function Billing({
                           </button>
                         </div>
 
-                        {balance > 0 && (
-                          <button
-                            onClick={() => {
-                              setRequestPrefill({
-                                title: `Payment for Invoice #${inv.number}`,
-                                amount: String(balance),
-                              });
-                              setShowRequestForm(true);
-                            }}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-colors"
-                          >
-                            <CreditCard className="h-3.5 w-3.5" /> Submit Proof
-                          </button>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {inv.share_token && (
+                            <Link
+                              to="/invoice/$token"
+                              params={{ token: inv.share_token }}
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${
+                                balance > 0
+                                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                                  : "border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                              }`}
+                            >
+                              <CreditCard className="h-3.5 w-3.5" />
+                              {balance > 0 ? "Pay Online" : "PDF Receipt"}
+                            </Link>
+                          )}
+                          {balance > 0 && (
+                            <button
+                              onClick={() => {
+                                setRequestPrefill({
+                                  title: `Payment for Invoice #${inv.number}`,
+                                  amount: String(balance),
+                                });
+                                setShowRequestForm(true);
+                              }}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-colors"
+                            >
+                              <CreditCard className="h-3.5 w-3.5" /> Submit Proof
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
 

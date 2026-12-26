@@ -16,6 +16,9 @@ import { FloatingWhatsApp } from "@/components/site/FloatingWhatsApp";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { TrackingPixels } from "@/components/site/TrackingPixels";
 import { VisitorTracker } from "@/components/site/VisitorTracker";
+import { CookieConsentBanner } from "@/components/site/CookieConsentBanner";
+import { PWAGlobalHost } from "@/components/pwa/PWAControls";
+import { CONSENT_MODE_BOOTSTRAP_SCRIPT } from "@/lib/consent-mode";
 import { Toaster } from "@/components/ui/sonner";
 import { AppDialogHost } from "@/components/ui/confirm-dialog";
 
@@ -175,13 +178,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:locale", content: "en_GB" },
       { property: "og:image", content: "https://aymo.digital/aymo-logo.png" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#6366f1" },
+      { name: "theme-color", content: "#18110e" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-title", content: "AYMO" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -208,6 +217,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_MODE_BOOTSTRAP_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: ASYNC_FONTS_BOOTSTRAP }} />
         <noscript>
           <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
@@ -287,6 +297,8 @@ function RootComponent() {
         <MetaPixel />
         <TrackingPixels />
         <VisitorTracker />
+        <CookieConsentBanner />
+        <PWAGlobalHost />
         <Toaster richColors position="top-right" />
         <AppDialogHost />
       </PricingProvider>

@@ -22,6 +22,9 @@ const KeyEnum = z.enum([
   "WHATSAPP_ADMIN_NOTIFY_NUMBER",
   "WHATSAPP_DEFAULT_COUNTRY_CODE",
   "AUTO_NOTIFY_ENABLED",
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
+  "BANK_TRANSFER_DETAILS",
 ]);
 
 const PostSchema = z.discriminatedUnion("action", [

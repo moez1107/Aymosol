@@ -18,6 +18,7 @@ import { services } from "@/lib/services-data";
 import { trackMetaLead, trackMetaSchedule } from "@/lib/meta-pixel/events";
 import { ANALYTICS_EVENTS } from "@/lib/analytics-config";
 import { track } from "@/lib/track";
+import { appendAttributionNote, getStoredAttribution } from "@/lib/attribution";
 import { buildAbsoluteUrl } from "@/lib/seo-inventory";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/schema-engine";
 import {
@@ -189,7 +190,8 @@ function ContactPage() {
     setSubmitting(true);
     setSubmitError(null);
 
-    const fullMessage = [
+    const attribution = getStoredAttribution();
+    const baseMessage = [
       formData.companyName ? `Company: ${formData.companyName}` : "",
       formData.website ? `Website: ${formData.website}` : "",
       formData.country ? `Country: ${formData.country}` : "",
@@ -201,6 +203,7 @@ function ContactPage() {
     ]
       .filter(Boolean)
       .join("\n");
+    const fullMessage = appendAttributionNote(baseMessage);
 
     try {
       const errors: string[] = [];
@@ -308,6 +311,7 @@ function ContactPage() {
           budget: formData.budget || undefined,
           timeline: formData.timeline || undefined,
           details: fullMessage.slice(0, 3000),
+          attribution: attribution ?? undefined,
         }),
       }).catch(() => {});
 

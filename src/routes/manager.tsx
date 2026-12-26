@@ -53,6 +53,7 @@ import {
   RefreshCw,
   SlidersHorizontal,
 } from "lucide-react";
+import { PWAInstallButton } from "@/components/pwa/PWAControls";
 
 export const Route = createFileRoute("/manager")({
   head: () => ({
@@ -426,6 +427,8 @@ function ManagerPortalPage() {
                 Manage RBAC Roles
               </Link>
             )}
+
+            <PWAInstallButton variant="sidebar" label="Install Manager App" />
 
             <button
               onClick={handleSignOut}

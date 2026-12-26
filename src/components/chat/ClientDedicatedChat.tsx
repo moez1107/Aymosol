@@ -246,6 +246,27 @@ export function ClientDedicatedChat({
         description: `Sent message to Delivery Desk: "${text.slice(0, 45)}..."`,
       }).catch(() => {});
 
+      // 2b. Notify Admin & Staff via native Web Push (non-blocking)
+      void supabase.auth
+        .getSession()
+        .then(({ data }) => {
+          const token = data.session?.access_token;
+          if (!token) return;
+          return fetch("/api/push/notify", {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              event: "chat_message",
+              preview: text.slice(0, 140),
+              clientName,
+            }),
+          });
+        })
+        .catch(() => {});
+
       // 3. AI Copilot if active and configured
       if (copilotActive) {
         setIsTyping(true);

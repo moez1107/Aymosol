@@ -9,6 +9,8 @@ import { isExternalUrl, useSiteSettings } from "@/lib/site-settings";
 import { toast } from "sonner";
 import { ANALYTICS_EVENTS } from "@/lib/analytics-config";
 import { track } from "@/lib/track";
+import { PWAInstallButton } from "@/components/pwa/PWAControls";
+import { openConsentPreferences } from "@/lib/consent-mode";
 
 export function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -425,6 +427,8 @@ export function SiteHeader() {
                 <WhatsAppIcon className="size-[18px]" />
               </a>
             )}
+
+            <PWAInstallButton variant="header" className="hidden sm:inline-flex" />
 
             {renderCtaLink(
               "group/cta header-cta hidden sm:inline-flex items-center gap-1.5 h-9 px-4 xl:px-5 rounded-full bg-espresso text-white text-[13px] font-bold whitespace-nowrap shrink-0 shadow-[0_8px_22px_-10px_rgba(30,27,75,0.65)] hover:bg-cocoa transition-all duration-200",
@@ -848,6 +852,7 @@ export function SiteFooter() {
           <div className="footer-links flex flex-col gap-1.5">
             <Link className="hover:text-footer-foreground transition-colors" to="/about">About Us</Link>
             <Link className="hover:text-footer-foreground transition-colors" to="/work">Our Work</Link>
+            <Link className="hover:text-footer-foreground transition-colors" to="/roi-calculator">ROI Calculator</Link>
             <Link className="hover:text-footer-foreground transition-colors" to="/contact">{settings.nav_cta_label || "Contact"}</Link>
           </div>
         </div>
@@ -864,6 +869,13 @@ export function SiteFooter() {
             <Link className="inline-flex min-h-11 items-center hover:text-footer-foreground transition-colors sm:min-h-0" to="/privacy">Privacy</Link>
             <Link className="inline-flex min-h-11 items-center hover:text-footer-foreground transition-colors sm:min-h-0" to="/terms">Terms</Link>
             <Link className="inline-flex min-h-11 items-center hover:text-footer-foreground transition-colors sm:min-h-0" to="/cookie-policy">Cookies</Link>
+            <button
+              type="button"
+              onClick={openConsentPreferences}
+              className="inline-flex min-h-11 items-center hover:text-footer-foreground transition-colors sm:min-h-0"
+            >
+              Cookie Settings
+            </button>
             <Link className="inline-flex min-h-11 items-center hover:text-footer-foreground transition-colors sm:min-h-0" to="/sitemap">Sitemap</Link>
           </nav>
         </div>
