@@ -932,9 +932,9 @@ test("server-env accepts SUPABASE_SECRET_KEY and legacy SUPABASE_SERVICE_ROLE_KE
   assert.equal(issue.includes("sb_secret_fake_value"), false);
 });
 
-test("meta pixel enforces Pixel ID 1173663635364748, zero-value guard, and internal portal exclusion", () => {
-  assert.equal(DEFAULT_META_PIXEL_ID, "1173663635364748");
-  assert.equal(isValidMetaPixelId("1173663635364748"), true);
+test("meta pixel enforces Pixel ID 2374022546665581, zero-value guard, and internal portal exclusion", () => {
+  assert.equal(DEFAULT_META_PIXEL_ID, "2374022546665581");
+  assert.equal(isValidMetaPixelId("2374022546665581"), true);
   assert.equal(isValidMetaPixelId("abc"), false);
   assert.equal(sanitizeEventValue(0), undefined);
   assert.equal(sanitizeEventValue("0"), undefined);
@@ -1007,8 +1007,8 @@ test("dynamic SSR pixels engine extracts pasted tags, validates IDs, and builds 
     "G-ABC1234567",
   );
   assert.equal(
-    extractCleanPixelValue("meta_pixel", "fbq('init', '1173663635364748');"),
-    "1173663635364748",
+    extractCleanPixelValue("meta_pixel", "fbq('init', '2374022546665581');"),
+    "2374022546665581",
   );
   assert.equal(
     extractCleanPixelValue("bing_site_verification", "<meta name='msvalidate.01' content='BING999' />"),
@@ -1019,7 +1019,7 @@ test("dynamic SSR pixels engine extracts pasted tags, validates IDs, and builds 
   assert.ok(validatePixelValue("google_tag_manager", "invalid"));
   assert.equal(validatePixelValue("google_analytics", "G-ABC1234567"), null);
   assert.equal(validatePixelValue("google_ads", "AW-123456789"), null);
-  assert.equal(validatePixelValue("meta_pixel", "1173663635364748"), null);
+  assert.equal(validatePixelValue("meta_pixel", "2374022546665581"), null);
   assert.ok(validatePixelValue("meta_pixel", "123"));
 
   const artifacts = buildSsrPixelArtifacts(
@@ -1063,21 +1063,21 @@ test("dynamic SSR pixels engine extracts pasted tags, validates IDs, and builds 
       {
         id: "5",
         provider: "meta_pixel",
-        pixel_id: "1173663635364748",
+        pixel_id: "2374022546665581",
         verification_code: null,
         head_code: null,
         body_code: null,
         enabled: true,
       },
     ],
-    "1173663635364748",
+    "2374022546665581",
   );
 
   assert.deepEqual(artifacts.metaTags, [
     { name: "google-site-verification", content: "gsc-live-token", provider: "google_site_verification" },
   ]);
   assert.deepEqual(artifacts.gtmNoscriptIds, ["GTM-TEST123"]);
-  assert.deepEqual(artifacts.metaNoscriptIds, ["1173663635364748"]);
+  assert.deepEqual(artifacts.metaNoscriptIds, ["2374022546665581"]);
   // Exactly one gtag/js script per distinct primary ID and one base init
   assert.equal(artifacts.inlineScripts.filter((s) => s.includes("gtag('js'")).length, 1);
   assert.ok(artifacts.inlineScripts.some((s) => s.includes("GTM-TEST123")));

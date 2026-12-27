@@ -152,7 +152,7 @@ export function validatePixelValue(provider: string, value: string): string | nu
     case "meta_pixel":
       return isValidMetaPixelId(clean)
         ? null
-        : "Meta Pixel ID should be 10–20 digits (e.g. 1173663635364748).";
+        : "Meta Pixel ID should be 10–20 digits (e.g. 2374022546665581).";
     case "hotjar":
     case "linkedin_insight":
     case "pinterest_tag":

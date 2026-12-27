@@ -52,7 +52,7 @@ function parseWhatsAppServiceFromHref(href: string): string | undefined {
 }
 
 /**
- * Mounts Meta Pixel (1173663635364748) once on public routes with:
+ * Mounts Meta Pixel (2374022546665581) once on public routes with:
  * - Zero duplicate init/PageView fires
  * - Strict zero-value guard (never fires value: 0)
  * - Automatic internal portal exclusion (/admin, /staff, /clients, /auth)

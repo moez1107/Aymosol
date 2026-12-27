@@ -4,7 +4,7 @@
  * Meta penalizes campaigns and lowers Event Match Quality for invalid values.
  */
 
-export const DEFAULT_META_PIXEL_ID = "1173663635364748";
+export const DEFAULT_META_PIXEL_ID = "2374022546665581";
 
 export const ALLOWED_CURRENCIES = new Set([
   "PKR",
