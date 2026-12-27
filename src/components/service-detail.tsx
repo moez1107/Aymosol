@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Reveal, SiteFooter, SiteHeader } from "@/components/site";
 import { WhatsAppIcon } from "@/components/site/FloatingWhatsApp";
 import { CustomQuoteModal } from "@/components/pricing/CustomQuoteModal";
+import { ServiceReferralBanner } from "@/components/rewards/ServiceReferralBanner";
 import { type Service } from "@/lib/services-data";
 import { articles } from "@/lib/blog-data";
 import { buildDynamicWhatsAppUrl, useBrandSettings } from "@/lib/seo-store";
@@ -59,6 +60,7 @@ export function ServiceDetailPage({ service }: { service: Service }) {
   return (
     <main className="overflow-x-clip bg-transparent text-foreground">
       <SiteHeader />
+      <ServiceReferralBanner serviceSlug={service.slug} serviceTitle={service.title} />
 
       {/* ── Hero ── */}
       <section className="service-detail-hero">

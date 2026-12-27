@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, ChevronDown, Loader2, Menu, Phone, Send, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Gift, Loader2, Menu, Phone, Send, User, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/FloatingWhatsApp";
@@ -11,6 +11,7 @@ import { ANALYTICS_EVENTS } from "@/lib/analytics-config";
 import { track } from "@/lib/track";
 import { PWAInstallButton } from "@/components/pwa/PWAControls";
 import { openConsentPreferences } from "@/lib/consent-mode";
+import { useMemberRewards } from "@/lib/use-member-rewards";
 
 export function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -144,6 +145,7 @@ export function SiteHeader() {
   const whatsappUrl = buildDynamicWhatsAppUrl(waNumber, waMsg);
   const ctaLabel = settings.nav_cta_label?.trim() || "Let's Talk";
   const ctaUrl = settings.nav_cta_url?.trim() || "/contact";
+  const { user: memberUser, activeDiscountPct } = useMemberRewards();
   const customNavLinks = settings.custom_links.filter(
     (l) => l.label.trim() && l.url.trim() && (l.placement === "navbar" || l.placement === "both"),
   );
@@ -511,6 +513,25 @@ export function SiteHeader() {
 
             <PWAInstallButton variant="header" className="hidden sm:inline-flex" />
 
+            <Link
+              to={memberUser ? "/rewards" : "/login"}
+              aria-label={memberUser ? "Member Rewards" : "Login or Sign Up"}
+              title={memberUser ? "Member Rewards & Spin Wheel" : "Login / Referral Rewards"}
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-primary/25 bg-white/80 text-[12px] font-bold text-espresso whitespace-nowrap shrink-0 hover:border-primary hover:text-primary transition-colors"
+            >
+              {memberUser ? (
+                <>
+                  <Gift className="size-3.5 text-primary shrink-0" />
+                  <span>{activeDiscountPct > 0 ? `${activeDiscountPct}%` : "Rewards"}</span>
+                </>
+              ) : (
+                <>
+                  <User className="size-3.5 text-primary shrink-0" />
+                  <span>Login</span>
+                </>
+              )}
+            </Link>
+
             {renderCtaLink(
               "group/cta header-cta hidden sm:inline-flex items-center gap-1.5 h-9 px-4 xl:px-5 rounded-full bg-espresso text-white text-[13px] font-bold whitespace-nowrap shrink-0 shadow-[0_8px_22px_-10px_rgba(30,27,75,0.65)] hover:bg-cocoa transition-all duration-200",
             )}
@@ -742,6 +763,27 @@ export function SiteHeader() {
             )}
 
             <div className="pt-4 flex flex-col gap-2.5">
+              <Link
+                to={memberUser ? "/rewards" : "/login"}
+                onClick={() => setOpen(false)}
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-violet-50/80 text-sm font-bold text-espresso hover:border-primary hover:text-primary transition-colors"
+              >
+                {memberUser ? (
+                  <>
+                    <Gift className="size-4 text-primary" />
+                    <span>
+                      {activeDiscountPct > 0
+                        ? `Rewards (${activeDiscountPct}% OFF)`
+                        : "My Rewards & Spin Wheel"}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <User className="size-4 text-primary" />
+                    <span>Login / Referral Rewards</span>
+                  </>
+                )}
+              </Link>
               {renderCtaLink(
                 "group/cta w-full inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-espresso text-white text-sm font-bold shadow-md hover:bg-cocoa transition-colors",
                 () => setOpen(false),

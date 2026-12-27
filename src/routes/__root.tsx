@@ -18,6 +18,10 @@ import { TrackingPixels } from "@/components/site/TrackingPixels";
 import { VisitorTracker } from "@/components/site/VisitorTracker";
 import { CookieConsentBanner } from "@/components/site/CookieConsentBanner";
 import { ResumeContinuityBar } from "@/components/site/ResumeContinuityBar";
+import { RewardsGlobalOverlays } from "@/components/rewards/RewardsGlobalOverlays";
+import { FlashOfferBanner } from "@/components/rewards/FlashOfferBanner";
+import { ExitIntentAndRefModal } from "@/components/rewards/ExitIntentAndRefModal";
+import { SocialProofToast } from "@/components/rewards/SocialProofToast";
 import { PWAGlobalHost } from "@/components/pwa/PWAControls";
 import { CONSENT_MODE_BOOTSTRAP_SCRIPT } from "@/lib/consent-mode";
 import { Toaster } from "@/components/ui/sonner";
@@ -27,6 +31,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { useSiteSettings } from "@/lib/site-settings";
 import { PricingProvider } from "@/lib/use-pricing";
+import { MemberRewardsProvider } from "@/lib/use-member-rewards";
 import {
   getActiveMetaPixelId,
   isInternalTrackingPath,
@@ -281,30 +286,38 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <PricingProvider>
-        {/* Announcement banner — controllable from Admin > Home & Site Settings */}
-        {!isStandaloneLanding && settings.announcement_enabled && settings.announcement_text.trim() && (
-          <div
-            className="urgency-banner"
-            role="banner"
-            onClick={() => document.getElementById("problems")?.scrollIntoView({ behavior: "smooth" })}
-          >
-            {settings.announcement_text}
-          </div>
-        )}
+        <MemberRewardsProvider>
+          {/* Flash Offer Countdown Banner — controllable from Admin > Rewards */}
+          {!isStandaloneLanding && <FlashOfferBanner />}
 
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
+          {/* Announcement banner — controllable from Admin > Home & Site Settings */}
+          {!isStandaloneLanding && settings.announcement_enabled && settings.announcement_text.trim() && (
+            <div
+              className="urgency-banner"
+              role="banner"
+              onClick={() => document.getElementById("problems")?.scrollIntoView({ behavior: "smooth" })}
+            >
+              {settings.announcement_text}
+            </div>
+          )}
 
-        {!isStandaloneLanding && <MobileActionBar />}
-        {!isStandaloneLanding && <FloatingWhatsApp />}
-        <MetaPixel />
-        <TrackingPixels />
-        <VisitorTracker />
-        <CookieConsentBanner />
-        {!isStandaloneLanding && <ResumeContinuityBar />}
-        <PWAGlobalHost />
-        <Toaster richColors position="top-right" />
-        <AppDialogHost />
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+
+          {!isStandaloneLanding && <MobileActionBar />}
+          {!isStandaloneLanding && <FloatingWhatsApp />}
+          <MetaPixel />
+          <TrackingPixels />
+          <VisitorTracker />
+          <CookieConsentBanner />
+          {!isStandaloneLanding && <ResumeContinuityBar />}
+          {!isStandaloneLanding && <RewardsGlobalOverlays />}
+          {!isStandaloneLanding && <ExitIntentAndRefModal />}
+          {!isStandaloneLanding && <SocialProofToast />}
+          <PWAGlobalHost />
+          <Toaster richColors position="top-right" />
+          <AppDialogHost />
+        </MemberRewardsProvider>
       </PricingProvider>
     </QueryClientProvider>
   );

@@ -6,6 +6,21 @@ import path from "node:path";
 
 import { BRAND, abs } from "../src/lib/brand.ts";
 import {
+  buildSafeSocialProofEvents,
+  computeBestDiscountPct,
+  computeDiscountedAmount,
+  computeLeaderboard,
+  computeMilestoneProgress,
+  DEFAULT_MILESTONE_TIERS,
+  DEFAULT_REWARDS_CONFIG,
+  extractFirstName,
+  isFlashOfferActive,
+  maskReferralCode,
+  normalizePromoCode,
+  resolveSpinPrize,
+  toPublicRewardsConfig,
+} from "../src/lib/rewards-helpers.ts";
+import {
   DAY_ONE_OWNERSHIP_ASSETS,
   formatTrackMoney,
   GUARANTEE_SPECIMENS,
@@ -2123,6 +2138,273 @@ test("Restaurant 5-in-1 Landing Page Builder: dynamic sections, assets, standalo
   assert.ok(fs.readFileSync(path.resolve("src/lib/admin-nav.ts"), "utf8").includes('"/admin/landing-page"'));
   assert.ok(fs.readFileSync(path.resolve("src/lib/seo-inventory.ts"), "utf8").includes('"/landing-page"'));
 });
+
+test("Rewards, Spin Wheel & Referral System: targeting override, discount math, privacy sanitization, and auth guards", () => {
+  // 1. Promo code normalizer
+  assert.equal(normalizePromoCode("  aymo-10  "), "AYMO-10");
+  assert.equal(normalizePromoCode("ab"), "");
+  assert.equal(normalizePromoCode("bad<>code!"), "BADCODE");
+
+  // 2. Discount calculation with upper clamp
+  const calc = computeDiscountedAmount(1000, 15);
+  assert.equal(calc.discountAmount, 150);
+  assert.equal(calc.finalAmount, 850);
+  assert.equal(computeDiscountedAmount(500, 99).discountPct, 80);
+  assert.equal(computeDiscountedAmount(500, -5).discountPct, 0);
+
+  // 3. Targeted user override wins exact prize regardless of random float
+  const targetedCfg = {
+    ...DEFAULT_REWARDS_CONFIG,
+    targetedAssignments: [
+      {
+        id: "t-1",
+        targetEmail: "vip@restaurant.pk",
+        prizeId: "pz-20",
+        claimed: false,
+        createdAt: "2026-12-27T00:00:00.000Z",
+      },
+    ],
+  };
+  const vipSpin = resolveSpinPrize({
+    config: targetedCfg,
+    userEmail: "VIP@RESTAURANT.PK",
+    unitRandom: 0.01,
+  });
+  assert.equal(vipSpin.prize.id, "pz-20");
+  assert.equal(vipSpin.targetedAssignmentId, "t-1");
+
+  // Claimed assignment falls back to normal weighted random
+  const claimedCfg = {
+    ...targetedCfg,
+    targetedAssignments: [{ ...targetedCfg.targetedAssignments[0], claimed: true }],
+  };
+  const regularSpin = resolveSpinPrize({
+    config: claimedCfg,
+    userEmail: "vip@restaurant.pk",
+    unitRandom: 0.01,
+  });
+  assert.equal(regularSpin.targetedAssignmentId, undefined);
+  assert.equal(regularSpin.prize.id, "pz-5");
+
+  // 4. Best discount picks max across referral, unclaimed spin, and scratch card
+  const best = computeBestDiscountPct({
+    referralDiscountPct: 10,
+    spins: [
+      {
+        id: "s1",
+        userId: "u1",
+        email: "a@b.com",
+        name: "A",
+        prizeId: "pz-20",
+        prizeLabel: "20% Mega",
+        rewardType: "discount_pct",
+        value: 20,
+        couponCode: "MEGA20-AAA",
+        wasTargeted: true,
+        claimed: false,
+        createdAt: "2026-12-27T00:00:00.000Z",
+      },
+    ],
+    scratches: [
+      {
+        id: "sc1",
+        userId: "u1",
+        email: "a@b.com",
+        label: "7% Scratch",
+        discountPct: 7,
+        couponCode: "SCR7-BBB",
+        createdAt: "2026-12-27T00:00:00.000Z",
+      },
+    ],
+  });
+  assert.equal(best.bestDiscountPct, 20);
+  assert.equal(best.bestSource, "spin");
+  assert.equal(best.bestCouponCode, "MEGA20-AAA");
+
+  // 5. Public config MUST NEVER leak targetedAssignments or admin emails
+  const pubCfg = toPublicRewardsConfig(targetedCfg);
+  assert.equal("targetedAssignments" in pubCfg, false);
+  assert.ok(pubCfg.prizes.every((p) => !("weight" in p)));
+
+  // 6. Auth guards & route/component wiring
+  assert.ok(fs.readFileSync(path.resolve("src/routes/api/rewards/member.ts"), "utf8").includes("authorizePushBearer"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/api/admin/rewards.ts"), "utf8").includes("authorizeAdminBearer"));
+  assert.ok(fs.existsSync(path.resolve("src/routes/login.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/rewards.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/_authenticated/admin.rewards.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/components/rewards/ServiceReferralBanner.tsx")));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8").includes("MemberRewardsProvider"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8").includes("RewardsGlobalOverlays"));
+  assert.ok(fs.readFileSync(path.resolve("src/components/service-detail.tsx"), "utf8").includes("ServiceReferralBanner"));
+  assert.ok(fs.readFileSync(path.resolve("src/components/site.tsx"), "utf8").includes("useMemberRewards"));
+  assert.ok(fs.readFileSync(path.resolve("src/lib/admin-nav.ts"), "utf8").includes('"/admin/rewards"'));
+});
+
+test("Popups, Flash Offer Timer, Mystery Gift Box, Social Proof, Milestones & Leaderboard", () => {
+  // 1. Flash Offer active / expired / disabled
+  const now = Date.parse("2026-12-27T12:00:00.000Z");
+  assert.equal(
+    isFlashOfferActive({ ...DEFAULT_REWARDS_CONFIG.flashOffer, enabled: false, endsAt: "2027-01-01T00:00:00.000Z" }, now),
+    false,
+  );
+  assert.equal(
+    isFlashOfferActive({ ...DEFAULT_REWARDS_CONFIG.flashOffer, enabled: true, endsAt: "2026-12-26T00:00:00.000Z" }, now),
+    false,
+  );
+  assert.equal(
+    isFlashOfferActive({ ...DEFAULT_REWARDS_CONFIG.flashOffer, enabled: true, endsAt: "2027-01-01T00:00:00.000Z" }, now),
+    true,
+  );
+
+  // 2. Privacy helpers strip last names and mask codes
+  assert.equal(extractFirstName("Ali Raza Khan"), "Ali");
+  assert.equal(maskReferralCode("AYMO-789A"), "AYMO••••9A");
+
+  // 3. Milestone progress unlocks tiers accurately
+  const mp = computeMilestoneProgress({
+    orderedReferralsCount: 3,
+    tiers: DEFAULT_MILESTONE_TIERS,
+    claimedMilestones: [
+      {
+        tierId: "tier-1",
+        title: "Starter Partner",
+        rewardLabel: "+1 Bonus Spin",
+        bonusSpins: 1,
+        discountPct: 10,
+        claimedAt: "2026-12-27T00:00:00.000Z",
+      },
+    ],
+  });
+  assert.equal(mp.tiers[0]?.unlocked, true);
+  assert.equal(mp.tiers[0]?.claimed, true);
+  assert.equal(mp.tiers[1]?.unlocked, true);
+  assert.equal(mp.tiers[1]?.claimed, false);
+  assert.equal(mp.tiers[2]?.unlocked, false);
+  assert.equal(mp.nextTargetOrders, 5);
+  assert.equal(mp.progressPct, 60);
+
+  // 4. Leaderboard ranks by orders then signups, exposes first names only (no emails)
+  const board = computeLeaderboard(
+    [
+      {
+        id: "c1",
+        code: "ALIR-1111",
+        referrerEmail: "ali@example.com",
+        referrerName: "Ali Raza",
+        referredUserId: "u2",
+        referredEmail: "b@example.com",
+        referredName: "Bilal",
+        discountPct: 10,
+        referrerRewardPct: 10,
+        status: "service_ordered",
+        createdAt: "2026-12-27T00:00:00.000Z",
+      },
+      {
+        id: "c2",
+        code: "SARA-2222",
+        referrerEmail: "sara@example.com",
+        referrerName: "Sara Ahmed",
+        referredUserId: "u3",
+        referredEmail: "c@example.com",
+        referredName: "Zain",
+        discountPct: 10,
+        referrerRewardPct: 10,
+        status: "signed_up",
+        createdAt: "2026-12-27T00:00:00.000Z",
+      },
+    ],
+    5,
+    "ali@example.com",
+  );
+  assert.equal(board.length, 2);
+  assert.equal(board[0]?.firstName, "Ali");
+  assert.equal(board[0]?.isCurrentUser, true);
+  assert.equal(JSON.stringify(board).includes("ali@example.com"), false);
+  assert.equal(JSON.stringify(board).includes("Raza"), false);
+
+  // 5. Real-data social proof events stay empty when no records exist & never leak emails
+  assert.deepEqual(
+    buildSafeSocialProofEvents({ config: DEFAULT_REWARDS_CONFIG.socialProof }),
+    [],
+  );
+  const events = buildSafeSocialProofEvents({
+    config: { ...DEFAULT_REWARDS_CONFIG.socialProof, enabled: true, showOrders: true, showSpins: false },
+    orders: [
+      {
+        id: "ord-1",
+        userId: "u1",
+        email: "secret@example.com",
+        name: "Usman Tariq",
+        serviceSlug: "web-development",
+        serviceTitle: "Web Development",
+        originalAmount: 1000,
+        discountPct: 15,
+        discountAmount: 150,
+        finalAmount: 850,
+        currency: "USD",
+        createdAt: "2026-12-27T08:00:00.000Z",
+      },
+    ],
+    spins: [
+      {
+        id: "sp-1",
+        userId: "u2",
+        email: "spin@example.com",
+        name: "Hina",
+        prizeId: "pz-10",
+        prizeLabel: "10% OFF",
+        rewardType: "discount_pct",
+        value: 10,
+        couponCode: "AYMO10-XYZ",
+        wasTargeted: false,
+        claimed: false,
+        createdAt: "2026-12-27T09:00:00.000Z",
+      },
+    ],
+  });
+  assert.equal(events.length, 1);
+  assert.equal(events[0]?.firstName, "Usman");
+  assert.equal(JSON.stringify(events).includes("secret@example.com"), false);
+  assert.equal(JSON.stringify(events).includes("Tariq"), false);
+
+  // 6. Gift Box & Milestone discounts included in best discount computation
+  const withBox = computeBestDiscountPct({
+    referralDiscountPct: 10,
+    giftBoxes: [
+      {
+        id: "gb-1",
+        userId: "u1",
+        email: "a@b.com",
+        name: "A",
+        boxIndex: 1,
+        prizeId: "pz-15",
+        prizeLabel: "15% Box",
+        rewardType: "discount_pct",
+        value: 15,
+        couponCode: "BOX15-ABC",
+        wasTargeted: false,
+        createdAt: "2026-12-27T00:00:00.000Z",
+      },
+    ],
+  });
+  assert.equal(withBox.bestDiscountPct, 15);
+  assert.equal(withBox.bestSource, "gift_box");
+  assert.equal(withBox.bestCouponCode, "BOX15-ABC");
+
+  // 7. New components & root/rewards/admin wiring
+  assert.ok(fs.existsSync(path.resolve("src/components/rewards/ExitIntentAndRefModal.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/components/rewards/FlashOfferBanner.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/components/rewards/SocialProofToast.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/components/rewards/MysteryGiftBox.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/components/rewards/MilestonesAndLeaderboard.tsx")));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8").includes("FlashOfferBanner"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8").includes("ExitIntentAndRefModal"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8").includes("SocialProofToast"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/rewards.tsx"), "utf8").includes("MysteryGiftBox"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/rewards.tsx"), "utf8").includes("MilestonesAndLeaderboard"));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/_authenticated/admin.rewards.tsx"), "utf8").includes("Popups, Flash & Extras"));
+});
+
 
 
 

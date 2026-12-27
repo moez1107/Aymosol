@@ -38,6 +38,7 @@ import {
   KeyRound,
   Webhook,
   Zap,
+  Gift,
   type LucideIcon,
 } from "lucide-react";
 
@@ -155,6 +156,13 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         label: "Growth, Profit & Referrals",
         description: "Retainers, project net profit, referrals & lead scores",
         icon: TrendingUp,
+      },
+      {
+        to: "/admin/rewards",
+        label: "Rewards & Spin Wheel",
+        description: "Spin wheel ON/OFF, prizes, user targeting & referral orders",
+        icon: Gift,
+        meta: "Live",
       },
       {
         to: "/admin/portal",
