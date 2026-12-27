@@ -20,6 +20,28 @@ export default defineConfig({
     ssr: {
       external: ["@simplewebauthn/server", "@peculiar/x509", "tsyringe", "reflect-metadata", "web-push"],
     },
+    environments: {
+      client: {
+        build: {
+          chunkSizeWarningLimit: 900,
+          rolldownOptions: {
+            output: {
+              manualChunks(id: string) {
+                if (!id.includes("node_modules")) return undefined;
+                if (id.includes("/recharts/") || id.includes("/d3-") || id.includes("/victory-vendor/")) {
+                  return "vendor-charts";
+                }
+                if (id.includes("/@supabase/")) return "vendor-supabase";
+                if (id.includes("/@radix-ui/")) return "vendor-radix";
+                if (id.includes("/lucide-react/")) return "vendor-icons";
+                if (id.includes("/date-fns/")) return "vendor-dates";
+                return undefined;
+              },
+            },
+          },
+        },
+      },
+    },
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).

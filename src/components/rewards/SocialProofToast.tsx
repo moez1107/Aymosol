@@ -36,16 +36,16 @@ function relativeTimeLabel(iso: string): string {
  */
 export function SocialProofToast() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { publicConfig } = useMemberRewards();
+  const { publicConfig, user } = useMemberRewards();
   const [events, setEvents] = useState<SocialProofEvent[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [visible, setVisible] = useState(false);
   const [muted, setMuted] = useState(false);
 
   const cfg = publicConfig?.socialProof;
-  const isHidden = HIDDEN_PREFIXES.some(
-    (p) => pathname === p || pathname.startsWith(`${p}/`),
-  );
+  const isHidden =
+    HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
+    (Boolean(user) && pathname === "/rewards");
 
   useEffect(() => {
     if (isHidden || !cfg?.enabled || muted) return;
@@ -67,19 +67,21 @@ export function SocialProofToast() {
     if (isHidden || !cfg?.enabled || muted || events.length === 0) return;
 
     let shownCount = 0;
-    const maxShows = Math.max(1, Math.min(20, cfg.maxPerSession || 4));
-    const intervalMs = Math.max(6, cfg.intervalSec || 18) * 1000;
+    const maxShows = Math.max(1, Math.min(20, cfg.maxPerSession || 3));
+    const intervalMs = Math.max(8, cfg.intervalSec || 20) * 1000;
     let hideTimer: number | undefined;
 
     const showNext = () => {
       if (shownCount >= maxShows) return;
+      // Restraint rule: never stack a toast while any modal/dialog is open
+      if (document.querySelector('[role="dialog"]')) return;
       setActiveIdx(shownCount % events.length);
       setVisible(true);
       shownCount += 1;
       hideTimer = window.setTimeout(() => setVisible(false), 5500);
     };
 
-    const initialTimer = window.setTimeout(showNext, 5000);
+    const initialTimer = window.setTimeout(showNext, 7000);
     const loopTimer = window.setInterval(showNext, intervalMs);
 
     return () => {

@@ -47,8 +47,10 @@ export function MilestonesAndLeaderboard({
     }
   }
 
+  const showLeaderboard = leaderboardEnabled && leaderboard.length >= 3;
+
   return (
-    <div className={`grid gap-6 ${leaderboardEnabled ? "lg:grid-cols-[1.2fr_0.8fr]" : ""}`}>
+    <div className={`grid gap-6 ${showLeaderboard ? "lg:grid-cols-[1.2fr_0.8fr]" : ""}`}>
       {/* Referral Milestone Progress Bar */}
       <section className="ios-glass-panel rounded-3xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -141,8 +143,8 @@ export function MilestonesAndLeaderboard({
         </div>
       </section>
 
-      {/* Top Referrers Leaderboard */}
-      {leaderboardEnabled && (
+      {/* Top Referrers Leaderboard — auto-hidden until >= 3 real referrers exist */}
+      {showLeaderboard && (
         <section className="ios-glass-card rounded-3xl p-6">
           <div className="flex items-center gap-2.5">
             <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-600">
@@ -158,55 +160,49 @@ export function MilestonesAndLeaderboard({
             </div>
           </div>
 
-          {leaderboard.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-espresso/15 bg-white/50 p-6 text-center text-xs text-muted-foreground">
-              No referral rankings yet. Be the first to share your code and claim #1!
-            </div>
-          ) : (
-            <div className="mt-5 space-y-2.5">
-              {leaderboard.map((entry) => {
-                const RankIcon = entry.rank === 1 ? Crown : entry.rank === 2 ? Medal : Award;
-                return (
-                  <div
-                    key={`${entry.rank}-${entry.maskedCode}`}
-                    className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-xs ${
-                      entry.isCurrentUser
-                        ? "border-primary/40 bg-violet-50/90"
-                        : "border-border bg-white/80"
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`grid size-7 shrink-0 place-items-center rounded-full font-extrabold tabular-nums ${
-                          entry.rank === 1
-                            ? "bg-amber-400 text-amber-950"
-                            : entry.rank === 2
-                              ? "bg-slate-200 text-slate-800"
-                              : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {entry.rank <= 3 ? <RankIcon className="size-3.5" /> : entry.rank}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate font-extrabold text-espresso">
-                          {entry.firstName}
-                          {entry.isCurrentUser ? " (You)" : ""}
-                        </p>
-                        <p className="font-mono text-[10px] text-muted-foreground">
-                          {entry.maskedCode} · {entry.tierBadge}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="shrink-0 text-right tabular-nums">
-                      <p className="font-extrabold text-primary">{entry.totalOrders} orders</p>
-                      <p className="text-[10px] text-muted-foreground">{entry.totalSignups} signups</p>
+          <div className="mt-5 space-y-2.5">
+            {leaderboard.map((entry) => {
+              const RankIcon = entry.rank === 1 ? Crown : entry.rank === 2 ? Medal : Award;
+              return (
+                <div
+                  key={`${entry.rank}-${entry.maskedCode}`}
+                  className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-xs ${
+                    entry.isCurrentUser
+                      ? "border-primary/40 bg-violet-50/90"
+                      : "border-border bg-white/80"
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`grid size-7 shrink-0 place-items-center rounded-full font-extrabold tabular-nums ${
+                        entry.rank === 1
+                          ? "bg-amber-400 text-amber-950"
+                          : entry.rank === 2
+                            ? "bg-slate-200 text-slate-800"
+                            : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {entry.rank <= 3 ? <RankIcon className="size-3.5" /> : entry.rank}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-extrabold text-espresso">
+                        {entry.firstName}
+                        {entry.isCurrentUser ? " (You)" : ""}
+                      </p>
+                      <p className="font-mono text-[10px] text-muted-foreground">
+                        {entry.maskedCode} · {entry.tierBadge}
+                      </p>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
+
+                  <div className="shrink-0 text-right tabular-nums">
+                    <p className="font-extrabold text-primary">{entry.totalOrders} orders</p>
+                    <p className="text-[10px] text-muted-foreground">{entry.totalSignups} signups</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
     </div>

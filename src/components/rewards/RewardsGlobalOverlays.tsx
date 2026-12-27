@@ -35,10 +35,18 @@ export function RewardsGlobalOverlays() {
   const showRefInvite =
     !user && Boolean(storedRefCode) && !dismissedRefBar;
   const showActivePerkBar =
-    Boolean(user) && activeDiscountPct > 0 && pathname !== "/rewards" && !pathname.startsWith("/services/");
+    !showRefInvite &&
+    Boolean(user) &&
+    activeDiscountPct > 0 &&
+    pathname !== "/rewards" &&
+    !pathname.startsWith("/services/");
+  const isCleanHeroPage = pathname === "/";
   const showFloatingWheel =
     Boolean(publicConfig?.enabled && publicConfig?.showFloatingButton) &&
-    pathname !== "/rewards";
+    pathname !== "/rewards" &&
+    !showRefInvite &&
+    !showActivePerkBar &&
+    !isCleanHeroPage;
 
   return (
     <>

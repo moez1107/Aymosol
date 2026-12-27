@@ -37,6 +37,12 @@ import {
   getSupabaseServerConfigIssue,
   isSupabaseServerReady,
 } from "../integrations/supabase/server-env.ts";
+import {
+  checkDistributedRateLimit,
+  isRewardsSqlAvailable,
+  loadRewardsStateFromSql,
+  syncRewardsStateToSql,
+} from "./rewards-db.server.ts";
 
 const REWARDS_CONFIG_KEY = "REWARDS_CONFIG_JSON";
 const REWARDS_STATE_KEY = "REWARDS_STATE_JSON";
@@ -196,11 +202,26 @@ export async function saveRewardsConfig(
 }
 
 export async function loadRewardsState(): Promise<RewardsStoreState> {
+  const db = await getAdminDb();
+  const sqlAvailable = await isRewardsSqlAvailable(db);
+  if (sqlAvailable && db) {
+    const sqlState = await loadRewardsStateFromSql(db);
+    if (sqlState) {
+      const sqlHasRows =
+        sqlState.members.length > 0 ||
+        sqlState.spins.length > 0 ||
+        sqlState.scratches.length > 0 ||
+        sqlState.giftBoxes.length > 0 ||
+        sqlState.conversions.length > 0 ||
+        sqlState.orders.length > 0;
+      if (sqlHasRows) return sqlState;
+    }
+  }
   const stored = await readVaultJson<Partial<RewardsStoreState>>(
     REWARDS_STATE_KEY,
     EMPTY_REWARDS_STATE,
   );
-  return {
+  const vaultState: RewardsStoreState = {
     members: Array.isArray(stored.members) ? stored.members : [],
     spins: Array.isArray(stored.spins) ? stored.spins : [],
     scratches: Array.isArray(stored.scratches) ? stored.scratches : [],
@@ -208,23 +229,34 @@ export async function loadRewardsState(): Promise<RewardsStoreState> {
     conversions: Array.isArray(stored.conversions) ? stored.conversions : [],
     orders: Array.isArray(stored.orders) ? stored.orders : [],
   };
+  if (sqlAvailable && db && (vaultState.members.length > 0 || vaultState.conversions.length > 0)) {
+    void syncRewardsStateToSql(db, vaultState).catch(() => {});
+  }
+  return vaultState;
 }
 
 async function saveRewardsState(state: RewardsStoreState, userId?: string | null): Promise<boolean> {
-  return writeVaultJson({
-    key: REWARDS_STATE_KEY,
-    label: "Member Rewards, Spins & Referral Conversions",
-    value: {
-      members: state.members.slice(0, 2000),
-      spins: state.spins.slice(0, 3000),
-      scratches: state.scratches.slice(0, 3000),
-      giftBoxes: state.giftBoxes.slice(0, 3000),
-      conversions: state.conversions.slice(0, 3000),
-      orders: state.orders.slice(0, 2000),
-    },
-    hint: `${state.members.length} members / ${state.conversions.length} referrals / ${state.spins.length} spins / ${state.giftBoxes.length} boxes`,
-    userId: userId ?? null,
-  });
+  const boundedState: RewardsStoreState = {
+    members: state.members.slice(0, 2000),
+    spins: state.spins.slice(0, 3000),
+    scratches: state.scratches.slice(0, 3000),
+    giftBoxes: state.giftBoxes.slice(0, 3000),
+    conversions: state.conversions.slice(0, 3000),
+    orders: state.orders.slice(0, 2000),
+  };
+  const db = await getAdminDb();
+  const sqlAvailable = await isRewardsSqlAvailable(db);
+  const [vaultOk, sqlOk] = await Promise.all([
+    writeVaultJson({
+      key: REWARDS_STATE_KEY,
+      label: "Member Rewards, Spins & Referral Conversions",
+      value: boundedState,
+      hint: `${state.members.length} members / ${state.conversions.length} referrals / ${state.spins.length} spins / ${state.giftBoxes.length} boxes`,
+      userId: userId ?? null,
+    }),
+    sqlAvailable && db ? syncRewardsStateToSql(db, boundedState) : Promise.resolve(false),
+  ]);
+  return sqlAvailable ? sqlOk || vaultOk : vaultOk;
 }
 
 export async function getPublicRewardsSummary(): Promise<PublicRewardsConfig> {
@@ -1183,8 +1215,6 @@ export async function claimMemberMilestone(params: {
   return { ok: true, claim };
 }
 
-const exitIntentBuckets = new Map<string, number>();
-
 export async function captureExitIntentLead(params: {
   email: string;
   name?: string;
@@ -1192,25 +1222,24 @@ export async function captureExitIntentLead(params: {
   clientIp?: string;
 }): Promise<{ ok: boolean; error?: string; message?: string }> {
   const emailLower = params.email.trim().toLowerCase();
-  const rateKey = `${params.clientIp || "anon"}:${emailLower}`;
-  const lastAt = exitIntentBuckets.get(rateKey) ?? 0;
-  if (Date.now() - lastAt < 60_000) {
+  const db = await getAdminDb();
+  const rate = await checkDistributedRateLimit({
+    db,
+    key: `exit:${params.clientIp || "anon"}:${emailLower}`,
+    windowSec: 60,
+    maxHits: 1,
+  });
+  if (!rate.allowed) {
     return {
       ok: true,
       message: "Your request was already received — check your inbox shortly!",
     };
-  }
-  exitIntentBuckets.set(rateKey, Date.now());
-  if (exitIntentBuckets.size > 500) {
-    const oldestKey = exitIntentBuckets.keys().next().value;
-    if (oldestKey) exitIntentBuckets.delete(oldestKey);
   }
 
   const cfg = await loadRewardsConfig();
   const safeName = params.name?.trim().slice(0, 100) || emailLower.split("@")[0] || "Visitor";
   const safePath = params.sourcePath?.startsWith("/") ? params.sourcePath.slice(0, 120) : "/";
 
-  const db = await getAdminDb();
   if (db) {
     try {
       await db.from("leads").insert({

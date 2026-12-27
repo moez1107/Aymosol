@@ -2405,6 +2405,62 @@ test("Popups, Flash Offer Timer, Mystery Gift Box, Social Proof, Milestones & Le
   assert.ok(fs.readFileSync(path.resolve("src/routes/_authenticated/admin.rewards.tsx"), "utf8").includes("Popups, Flash & Extras"));
 });
 
+test("10/10 audit hardening: normalized SQL schema, distributed rate limiter, overlay restraint, leaderboard guard, and modular admin tab", () => {
+  // 1. PostgreSQL schema migration creates all 7 normalized tables with RLS & revoked rate-limit RPC
+  const sql = fs.readFileSync(path.resolve("supabase/rewards-schema.sql"), "utf8");
+  for (const table of [
+    "reward_members",
+    "reward_spins",
+    "reward_scratches",
+    "reward_gift_boxes",
+    "reward_conversions",
+    "service_orders",
+    "rate_limit_buckets",
+  ]) {
+    assert.ok(
+      sql.includes(`CREATE TABLE IF NOT EXISTS public.${table}`),
+      `Missing table definition for ${table}`,
+    );
+    assert.ok(
+      sql.includes(`ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY`),
+      `Missing RLS enablement for ${table}`,
+    );
+  }
+  assert.ok(sql.includes("increment_rate_limit"));
+  assert.ok(sql.includes("REVOKE ALL"));
+
+  // 2. DB-first adapter exports distributed rate limiter & SQL sync helpers
+  const dbAdapterSrc = fs.readFileSync(path.resolve("src/lib/rewards-db.server.ts"), "utf8");
+  assert.ok(dbAdapterSrc.includes("export async function checkDistributedRateLimit"));
+  assert.ok(dbAdapterSrc.includes("export async function loadRewardsStateFromSql"));
+  assert.ok(dbAdapterSrc.includes("export async function syncRewardsStateToSql"));
+  assert.ok(dbAdapterSrc.includes("export async function isRewardsSqlAvailable"));
+
+  // 3. rewards.server.ts uses distributed rate limiter (no raw exitIntentBuckets map)
+  const rewardsServerSrc = fs.readFileSync(path.resolve("src/lib/rewards.server.ts"), "utf8");
+  assert.ok(rewardsServerSrc.includes("checkDistributedRateLimit"));
+  assert.equal(rewardsServerSrc.includes("exitIntentBuckets"), false);
+  assert.ok(rewardsServerSrc.includes("loadRewardsStateFromSql"));
+  assert.ok(rewardsServerSrc.includes("syncRewardsStateToSql"));
+
+  // 4. Extracted modular AdminRewardsPopupsTab wired into admin.rewards.tsx
+  assert.ok(fs.existsSync(path.resolve("src/components/admin/AdminRewardsPopupsTab.tsx")));
+  const adminRewardsSrc = fs.readFileSync(path.resolve("src/routes/_authenticated/admin.rewards.tsx"), "utf8");
+  assert.ok(adminRewardsSrc.includes("AdminRewardsPopupsTab"));
+  assert.ok(adminRewardsSrc.length < 55000, "admin.rewards.tsx should be shrunk after tab extraction");
+
+  // 5. Leaderboard auto-hides publicly until >= 3 real referrers exist
+  const leaderboardSrc = fs.readFileSync(path.resolve("src/components/rewards/MilestonesAndLeaderboard.tsx"), "utf8");
+  assert.ok(leaderboardSrc.includes("leaderboard.length >= 3"));
+
+  // 6. Overlay restraint: SocialProofToast yields to open dialogs & global overlays avoid stacking
+  const toastSrc = fs.readFileSync(path.resolve("src/components/rewards/SocialProofToast.tsx"), "utf8");
+  assert.ok(toastSrc.includes('[role="dialog"]'));
+  const overlaysSrc = fs.readFileSync(path.resolve("src/components/rewards/RewardsGlobalOverlays.tsx"), "utf8");
+  assert.ok(overlaysSrc.includes("!showRefInvite"));
+  assert.ok(overlaysSrc.includes("!showActivePerkBar"));
+});
+
 
 
 
