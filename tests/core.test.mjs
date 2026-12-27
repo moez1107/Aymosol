@@ -12,6 +12,24 @@ import {
   PORTAL_DEMO_FIXTURES,
 } from "../src/lib/batch1-data.ts";
 import {
+  calculateProjectScope,
+  compareAuditReports,
+} from "../src/lib/batch2-helpers.ts";
+import {
+  buildAdminNewApplicationEmail,
+  buildApplicantConfirmationEmail,
+  buildCandidateStageEmail,
+  DEFAULT_JOB_OPENINGS,
+  MAX_CV_BYTES,
+  slugifyJobTitle,
+  validateCvFile,
+} from "../src/lib/careers-helpers.ts";
+import {
+  createNewSection,
+  DEFAULT_RESTAURANT_LANDING_CONFIG,
+  SECTION_TYPE_LABELS,
+} from "../src/lib/landing-page-helpers.ts";
+import {
   buildAuditReportEmail,
   evaluateHtmlAudit,
   normalizeDomainInput,
@@ -1932,5 +1950,171 @@ test("Batch 1: /portal-demo and /guarantee cleanly separate Pakistan (PKR) vs UK
   assert.ok(seoInv.includes('"/portal-demo"'));
   assert.ok(seoInv.includes('"/guarantee"'));
 });
+
+test("Batches 2–4: /scope roadmap, Competitor Battlecard, /brief/$id, continuity bar, and /proof ops ledger", () => {
+  // 1. Scope builder keeps PK (PKR) and INTL (GBP) completely separated
+  const pkScope = calculateProjectScope({
+    track: "pk",
+    goalId: "website",
+    featureIds: ["seo_schema", "analytics_setup"],
+    timeline: "standard",
+  });
+  const intlScope = calculateProjectScope({
+    track: "intl",
+    goalId: "website",
+    featureIds: ["seo_schema", "analytics_setup"],
+    timeline: "accelerated",
+  });
+  assert.equal(pkScope.currency, "PKR");
+  assert.equal(intlScope.currency, "GBP");
+  assert.equal(pkScope.milestones.reduce((s, m) => s + m.paymentPct, 0), 100);
+  assert.equal(intlScope.milestones.reduce((s, m) => s + m.paymentPct, 0), 100);
+  assert.ok(pkScope.highEstimate > pkScope.lowEstimate);
+  assert.ok(intlScope.highEstimate > intlScope.lowEstimate);
+  assert.ok(intlScope.totalWeeks <= pkScope.totalWeeks);
+
+  // 2. Competitor Battlecard compares scores & extracts gaps
+  const ours = evaluateHtmlAudit({
+    html: `<html lang="en"><head><title>Short</title></head><body><h1>Hi</h1></body></html>`,
+    finalUrl: "https://ours.example.com/",
+    responseMs: 1800,
+    htmlBytes: 5000,
+    isHttps: false,
+  });
+  const comp = evaluateHtmlAudit({
+    html: `<html lang="en"><head><title>Complete SEO Title For Strong Ranking Power</title><meta name="description" content="A thorough, conversion-focused meta description explaining services, cities, trust guarantees, and clear next steps for buyers."><meta name="viewport" content="width=device-width, initial-scale=1"><meta property="og:title" content="Comp"><meta property="og:image" content="https://comp.example.com/og.png"><link rel="canonical" href="https://comp.example.com/"><script type="application/ld+json">{}</script></head><body><h1>Leader</h1><img src="/a.png" alt="Hero" /></body></html>`,
+    finalUrl: "https://comp.example.com/",
+    responseMs: 210,
+    htmlBytes: 12000,
+    isHttps: true,
+  });
+  const card = compareAuditReports(ours, comp);
+  assert.equal(card.winner, "competitor");
+  assert.ok(card.overallDelta < 0);
+  assert.equal(card.categoryDiffs.length, 4);
+  assert.ok(card.gapsToClose.length >= 1);
+
+  // 3. Routes, SSRF protection, continuity mount, and sitemap indexing
+  assert.ok(fs.existsSync(path.resolve("src/routes/scope.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/brief.$id.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/proof.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/api/briefs/index.ts")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/api/briefs/$id.ts")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/api/public/ops-proof.ts")));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/api/free-audit.ts"), "utf8").includes("action === \"compare\""));
+  assert.ok(fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8").includes("<ResumeContinuityBar />"));
+  const seoInv = fs.readFileSync(path.resolve("src/lib/seo-inventory.ts"), "utf8");
+  assert.ok(seoInv.includes('"/scope"'));
+  assert.ok(seoInv.includes('"/proof"'));
+  assert.equal(seoInv.includes('"/brief/$id"'), false, "Client briefs must remain noindex/private");
+});
+
+test("Careers & ATS: CV validation, HTML-escaped emails, slugging, and admin auth guards", () => {
+  // 1. CV file validation
+  assert.equal(
+    validateCvFile({ fileName: "resume.pdf", mimeType: "application/pdf", sizeBytes: 120_000 }).ok,
+    true,
+  );
+  assert.equal(
+    validateCvFile({
+      fileName: "cv.docx",
+      mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      sizeBytes: 450_000,
+    }).ok,
+    true,
+  );
+  assert.equal(
+    validateCvFile({ fileName: "malware.exe", mimeType: "application/x-msdownload", sizeBytes: 1000 }).ok,
+    false,
+  );
+  assert.equal(
+    validateCvFile({ fileName: "huge.pdf", mimeType: "application/pdf", sizeBytes: MAX_CV_BYTES + 1 }).ok,
+    false,
+  );
+  assert.equal(
+    validateCvFile({ fileName: "empty.pdf", mimeType: "application/pdf", sizeBytes: 0 }).ok,
+    false,
+  );
+
+  // 2. HTML escaping in all candidate/admin emails
+  const confirm = buildApplicantConfirmationEmail({
+    candidateName: "<script>alert(1)</script>Ali",
+    jobTitle: "Full-Stack <b>Dev</b>",
+    referenceCode: "AYM-JOB-123ABC",
+    cvFileName: "cv<x>.pdf",
+  });
+  assert.equal(confirm.html.includes("<script>"), false);
+  assert.ok(confirm.html.includes("&lt;script&gt;"));
+
+  const adminMsg = buildAdminNewApplicationEmail({
+    candidateName: "Sara <img src=x onerror=alert(1)>",
+    candidateEmail: "sara@example.com",
+    candidatePhone: "+92 300 1112222",
+    jobTitle: "SEO Specialist",
+    referenceCode: "AYM-JOB-999ZZZ",
+    yearsExperience: "3 years",
+    expectedSalary: "PKR 150,000",
+    cvFileName: "sara.pdf",
+    adminUrl: "https://aymo.digital/admin/careers",
+  });
+  assert.equal(adminMsg.html.includes("<img src=x"), false);
+
+  const stageMsg = buildCandidateStageEmail({
+    candidateName: "Bilal",
+    jobTitle: "Performance Marketer",
+    referenceCode: "AYM-JOB-456DEF",
+    stage: "interview",
+    customMessage: "Meet us <b>Tuesday</b>",
+  });
+  assert.equal(stageMsg.html.includes("<b>Tuesday</b>"), false);
+  assert.ok(stageMsg.subject.includes("Interview"));
+
+  assert.equal(slugifyJobTitle("Senior React & Node.js Engineer!"), "senior-react-node-js-engineer");
+  assert.ok(DEFAULT_JOB_OPENINGS.length >= 3);
+
+  // 3. Files, auth guards, nav & SEO wiring
+  assert.ok(fs.existsSync(path.resolve("src/routes/careers.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/_authenticated/admin.careers.tsx")));
+  const adminApi = fs.readFileSync(path.resolve("src/routes/api/admin/careers.ts"), "utf8");
+  assert.ok(adminApi.includes("authorizeAdminBearer"));
+  const pubApi = fs.readFileSync(path.resolve("src/routes/api/careers/index.ts"), "utf8");
+  assert.ok(pubApi.includes("validateCvFile"));
+  assert.ok(fs.readFileSync(path.resolve("src/lib/admin-nav.ts"), "utf8").includes('"/admin/careers"'));
+  assert.ok(fs.readFileSync(path.resolve("src/lib/seo-inventory.ts"), "utf8").includes('"/careers"'));
+});
+
+test("Restaurant 5-in-1 Landing Page Builder: dynamic sections, assets, standalone isolation, and admin guards", () => {
+  const cfg = DEFAULT_RESTAURANT_LANDING_CONFIG;
+  assert.equal(cfg.slug, "restaurants");
+  assert.ok(cfg.sections.length >= 8);
+  assert.ok(cfg.sections.some((s) => s.type === "hero" && s.imageUrl === "/restaurant-os-hero.jpg"));
+  assert.ok(fs.existsSync(path.resolve("public/restaurant-os-hero.jpg")));
+
+  const modulesSec = cfg.sections.find((s) => s.type === "modules_5in1");
+  assert.ok(modulesSec && modulesSec.items.length >= 6); // 5 core modules + unified command center
+  const moduleText = modulesSec.items.map((i) => `${i.title} ${i.description}`).join(" ").toLowerCase();
+  for (const kw of ["ordering", "pos", "kitchen", "rider", "qr", "dashboard"]) {
+    assert.ok(moduleText.includes(kw), `Missing restaurant module keyword: ${kw}`);
+  }
+
+  // Elementor-style section creator supports all registered block types
+  for (const type of Object.keys(SECTION_TYPE_LABELS)) {
+    const sec = createNewSection(type);
+    assert.equal(sec.type, type);
+    assert.equal(sec.visible, true);
+    assert.ok(sec.id.length > 5);
+  }
+
+  // Standalone isolation in __root.tsx + admin route auth + nav + sitemap
+  const rootSrc = fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8");
+  assert.ok(rootSrc.includes("isStandaloneLanding"));
+  assert.ok(fs.existsSync(path.resolve("src/routes/landing-page.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/_authenticated/admin.landing-page.tsx")));
+  const adminApi = fs.readFileSync(path.resolve("src/routes/api/admin/landing-page.ts"), "utf8");
+  assert.ok(adminApi.includes("authorizeAdminBearer"));
+  assert.ok(fs.readFileSync(path.resolve("src/lib/admin-nav.ts"), "utf8").includes('"/admin/landing-page"'));
+  assert.ok(fs.readFileSync(path.resolve("src/lib/seo-inventory.ts"), "utf8").includes('"/landing-page"'));
+});
+
 
 

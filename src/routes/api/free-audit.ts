@@ -9,6 +9,7 @@ import {
   type LiveAuditReport,
   type PageSpeedMetrics,
 } from "@/lib/free-audit-helpers";
+import { compareAuditReports } from "@/lib/batch2-helpers";
 import {
   calculateLeadScore,
   formatReferralMarker,
@@ -28,6 +29,11 @@ const AuditActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("scan"),
     url: z.string().trim().min(4, "Enter a valid website domain (e.g. yourbrand.com).").max(300),
+  }),
+  z.object({
+    action: z.literal("compare"),
+    url: z.string().trim().min(4, "Enter your website domain.").max(300),
+    competitorUrl: z.string().trim().min(4, "Enter a competitor website domain.").max(300),
   }),
   z.object({
     action: z.literal("send_report"),
@@ -140,6 +146,78 @@ async function fetchPageSpeedQuick(url: string): Promise<PageSpeedMetrics | null
   }
 }
 
+async function scanSingleDomain(
+  rawUrl: string,
+): Promise<{ ok: true; report: LiveAuditReport } | { ok: false; error: string; status: number }> {
+  const targetUrl = normalizeDomainInput(rawUrl);
+  if (!targetUrl) {
+    return {
+      ok: false,
+      error: "Enter a valid public domain like yourbrand.com.",
+      status: 400,
+    };
+  }
+
+  const t0 = Date.now();
+  let html = "";
+  let bytes = 0;
+  let finalUrl = targetUrl.toString();
+  let status = 200;
+
+  try {
+    const resp = await safeFetch(targetUrl, {
+      headers: {
+        "user-agent": "AymoDigitalAuditBot/1.0 (+https://www.aymo.digital/free-audit)",
+        accept: "text/html,application/xhtml+xml",
+      },
+      signal: AbortSignal.timeout(10_000),
+    });
+    status = resp.status;
+    finalUrl = resp.url || targetUrl.toString();
+    const reader = resp.body?.getReader();
+    if (reader) {
+      const dec = new TextDecoder();
+      while (bytes < 1_000_000) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.length;
+        html += dec.decode(value, { stream: true });
+      }
+      await reader.cancel().catch(() => {});
+    } else {
+      html = await resp.text();
+      bytes = Buffer.byteLength(html, "utf8");
+    }
+  } catch {
+    return {
+      ok: false,
+      error: "We could not reach that website (it may be offline, private, or blocking scanners).",
+      status: 422,
+    };
+  }
+
+  if (status >= 400 && html.length < 500) {
+    return {
+      ok: false,
+      error: `That website returned HTTP ${status}. Check the domain and try again.`,
+      status: 422,
+    };
+  }
+
+  const responseMs = Math.max(50, Date.now() - t0);
+  const pageSpeed = await fetchPageSpeedQuick(finalUrl);
+  const report = evaluateHtmlAudit({
+    html,
+    finalUrl,
+    responseMs,
+    htmlBytes: bytes,
+    isHttps: finalUrl.toLowerCase().startsWith("https://"),
+    pageSpeed,
+  });
+
+  return { ok: true, report };
+}
+
 export const Route = createFileRoute("/api/free-audit")({
   server: {
     handlers: {
@@ -165,74 +243,36 @@ export const Route = createFileRoute("/api/free-audit")({
         }
 
         if (parsed.data.action === "scan") {
-          const targetUrl = normalizeDomainInput(parsed.data.url);
-          if (!targetUrl) {
-            return Response.json(
-              { ok: false, error: "Enter a valid public domain like yourbrand.com." },
-              { status: 400 },
-            );
+          const res = await scanSingleDomain(parsed.data.url);
+          if (!res.ok) {
+            return Response.json({ ok: false, error: res.error }, { status: res.status });
           }
-
-          const t0 = Date.now();
-          let html = "";
-          let bytes = 0;
-          let finalUrl = targetUrl.toString();
-          let status = 200;
-
-          try {
-            const resp = await safeFetch(targetUrl, {
-              headers: {
-                "user-agent": "AymoDigitalAuditBot/1.0 (+https://www.aymo.digital/free-audit)",
-                accept: "text/html,application/xhtml+xml",
-              },
-              signal: AbortSignal.timeout(10_000),
-            });
-            status = resp.status;
-            finalUrl = resp.url || targetUrl.toString();
-            const reader = resp.body?.getReader();
-            if (reader) {
-              const dec = new TextDecoder();
-              while (bytes < 1_000_000) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                bytes += value.length;
-                html += dec.decode(value, { stream: true });
-              }
-              await reader.cancel().catch(() => {});
-            } else {
-              html = await resp.text();
-              bytes = Buffer.byteLength(html, "utf8");
-            }
-          } catch {
-            return Response.json(
-              {
-                ok: false,
-                error: "We could not reach that website (it may be offline, private, or blocking scanners).",
-              },
-              { status: 422 },
-            );
-          }
-
-          if (status >= 400 && html.length < 500) {
-            return Response.json(
-              { ok: false, error: `That website returned HTTP ${status}. Check the domain and try again.` },
-              { status: 422 },
-            );
-          }
-
-          const responseMs = Math.max(50, Date.now() - t0);
-          const pageSpeed = await fetchPageSpeedQuick(finalUrl);
-          const report = evaluateHtmlAudit({
-            html,
-            finalUrl,
-            responseMs,
-            htmlBytes: bytes,
-            isHttps: finalUrl.toLowerCase().startsWith("https://"),
-            pageSpeed,
-          });
-
           return Response.json(
-            { ok: true, report },
+            { ok: true, report: res.report },
+            { headers: { "cache-control": "no-store" } },
+          );
+        }
+
+        if (parsed.data.action === "compare") {
+          const [yoursRes, compRes] = await Promise.all([
+            scanSingleDomain(parsed.data.url),
+            scanSingleDomain(parsed.data.competitorUrl),
+          ]);
+          if (!yoursRes.ok) {
+            return Response.json(
+              { ok: false, error: `Your site: ${yoursRes.error}` },
+              { status: yoursRes.status },
+            );
+          }
+          if (!compRes.ok) {
+            return Response.json(
+              { ok: false, error: `Competitor site: ${compRes.error}` },
+              { status: compRes.status },
+            );
+          }
+          const battlecard = compareAuditReports(yoursRes.report, compRes.report);
+          return Response.json(
+            { ok: true, battlecard },
             { headers: { "cache-control": "no-store" } },
           );
         }

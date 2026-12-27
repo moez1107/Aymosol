@@ -225,6 +225,19 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         icon: SlidersHorizontal,
       },
       {
+        to: "/admin/landing-page",
+        label: "Restaurant Landing Builder",
+        description: "Elementor-style live editor for /landing-page (5-in-1 OS ad funnel)",
+        icon: Sparkles,
+        meta: "Live",
+      },
+      {
+        to: "/admin/careers",
+        label: "Careers & Applicants",
+        description: "Job openings CRUD, CV downloads & candidate ATS pipeline",
+        icon: Briefcase,
+      },
+      {
         to: "/admin/about",
         label: "About Page",
         description: "Story blocks, vision, and company intro",

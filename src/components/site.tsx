@@ -352,11 +352,96 @@ export function SiteHeader() {
                       Our engineers, media buyers, and product designers.
                     </p>
                   </Link>
+                  <Link
+                    to="/careers"
+                    className="block rounded-xl p-2.5 hover:bg-primary/10 transition-colors"
+                  >
+                    <div className="text-xs font-bold text-espresso">Careers &amp; Open Roles</div>
+                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                      Apply directly with your portfolio and CV.
+                    </p>
+                  </Link>
                 </div>
               </div>
             </div>
 
-            {/* 6. Blog */}
+            {/* 6. Tools & Proof dropdown */}
+            <div className="service-nav-group">
+              <Link
+                to="/portal-demo"
+                className="nav-link"
+                activeProps={{ className: "nav-link active" }}
+              >
+                <span>Tools</span>
+                <ChevronDown className="size-3.5 opacity-70 transition-transform duration-200" />
+              </Link>
+              <div className="service-nav-menu" style={{ width: "440px" }}>
+                <div className="grid grid-cols-2 gap-3 p-1">
+                  <div className="space-y-1">
+                    <span className="service-nav-group-label">Free Tools</span>
+                    <Link
+                      to="/free-audit"
+                      className="block rounded-xl p-2 hover:bg-primary/10 transition-colors"
+                    >
+                      <div className="text-xs font-bold text-espresso">SEO Audit &amp; Compare</div>
+                      <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                        Single scan or competitor gap battlecard.
+                      </p>
+                    </Link>
+                    <Link
+                      to="/scope"
+                      className="block rounded-xl p-2 hover:bg-primary/10 transition-colors"
+                    >
+                      <div className="text-xs font-bold text-espresso">Scope &amp; Roadmap</div>
+                      <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                        PKR / GBP milestones &amp; shareable brief.
+                      </p>
+                    </Link>
+                    <Link
+                      to="/roi-calculator"
+                      className="block rounded-xl p-2 hover:bg-primary/10 transition-colors"
+                    >
+                      <div className="text-xs font-bold text-espresso">ROI Calculator</div>
+                      <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                        Estimate leads, revenue &amp; ROAS.
+                      </p>
+                    </Link>
+                  </div>
+                  <div className="space-y-1 border-l border-espresso/10 pl-3">
+                    <span className="service-nav-group-label">Trust &amp; Proof</span>
+                    <Link
+                      to="/portal-demo"
+                      className="block rounded-xl p-2 hover:bg-primary/10 transition-colors"
+                    >
+                      <div className="text-xs font-bold text-espresso">Portal Sandbox</div>
+                      <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                        Try our client portal with zero login.
+                      </p>
+                    </Link>
+                    <Link
+                      to="/guarantee"
+                      className="block rounded-xl p-2 hover:bg-primary/10 transition-colors"
+                    >
+                      <div className="text-xs font-bold text-espresso">Ownership Guarantee</div>
+                      <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                        Day-1 IP &amp; Kill-Switch exit terms.
+                      </p>
+                    </Link>
+                    <Link
+                      to="/proof"
+                      className="block rounded-xl p-2 hover:bg-primary/10 transition-colors"
+                    >
+                      <div className="text-xs font-bold text-espresso">Live Delivery Proof</div>
+                      <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                        Real capacity, SLA &amp; shipped builds.
+                      </p>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 7. Blog */}
             <Link to="/blog" className="nav-link" activeProps={{ className: "nav-link active" }}>
               Blog
             </Link>
@@ -567,6 +652,10 @@ export function SiteHeader() {
                 <Link to="/team" onClick={() => setOpen(false)} className="py-1.5 text-sm font-bold text-espresso hover:text-primary flex items-center justify-between">
                   <span>Specialist Team</span>
                   <span className="text-xs font-medium text-muted-foreground">7 Specialists</span>
+                </Link>
+                <Link to="/careers" onClick={() => setOpen(false)} className="py-1.5 text-sm font-bold text-espresso hover:text-primary flex items-center justify-between">
+                  <span>Careers &amp; Open Roles</span>
+                  <span className="text-xs font-medium text-primary">Hiring</span>
                 </Link>
               </div>
             </div>

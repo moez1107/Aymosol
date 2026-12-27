@@ -10,6 +10,7 @@ import {
   Mail,
   MessageCircle,
   Search,
+  Share2,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -22,6 +23,8 @@ import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/schema-engine";
 import { getStoredAttribution, getStoredReferralCode } from "@/lib/attribution";
 import { useBrandSettings } from "@/lib/seo-store";
 import type { LiveAuditReport } from "@/lib/free-audit-helpers";
+import type { CompetitorBattlecard } from "@/lib/batch2-helpers";
+import { saveJourneyItem } from "@/lib/continuity";
 
 export const Route = createFileRoute("/free-audit")({
   head: () => ({
@@ -58,10 +61,15 @@ function barColor(score: number) {
 
 function FreeAuditPage() {
   const { brand } = useBrandSettings();
+  const [mode, setMode] = useState<"scan" | "compare">("scan");
   const [domainInput, setDomainInput] = useState("");
+  const [competitorInput, setCompetitorInput] = useState("");
   const [scanning, setScanning] = useState(false);
   const [report, setReport] = useState<LiveAuditReport | null>(null);
+  const [battlecard, setBattlecard] = useState<CompetitorBattlecard | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [sharingBrief, setSharingBrief] = useState(false);
+  const [briefUrl, setBriefUrl] = useState<string | null>(null);
 
   const [leadName, setLeadName] = useState("");
   const [leadEmail, setLeadEmail] = useState("");
@@ -77,10 +85,48 @@ function FreeAuditPage() {
       toast.error("Enter your website domain (e.g. yourbrand.com).");
       return;
     }
+    if (mode === "compare" && !competitorInput.trim()) {
+      toast.error("Enter a competitor domain to compare side-by-side.");
+      return;
+    }
     setScanning(true);
     setScanError(null);
     setReportSent(false);
+    setBriefUrl(null);
     try {
+      if (mode === "compare") {
+        const resp = await fetch("/api/free-audit", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            action: "compare",
+            url: cleaned,
+            competitorUrl: competitorInput.trim(),
+          }),
+        });
+        const data = (await resp.json().catch(() => ({}))) as {
+          ok?: boolean;
+          battlecard?: CompetitorBattlecard;
+          error?: string;
+        };
+        if (!resp.ok || !data.ok || !data.battlecard) {
+          const msg = data.error || "Could not compare those domains.";
+          setScanError(msg);
+          toast.error(msg);
+          return;
+        }
+        setBattlecard(data.battlecard);
+        setReport(data.battlecard.yours);
+        saveJourneyItem({
+          kind: "compare",
+          label: `${data.battlecard.yours.hostname} vs ${data.battlecard.competitor.hostname}`,
+          href: "/free-audit",
+          summary: `${data.battlecard.yours.overallScore} vs ${data.battlecard.competitor.overallScore}`,
+        });
+        toast.success("Head-to-head battlecard ready!");
+        return;
+      }
+
       const resp = await fetch("/api/free-audit", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -97,12 +143,69 @@ function FreeAuditPage() {
         toast.error(msg);
         return;
       }
+      setBattlecard(null);
       setReport(data.report);
+      saveJourneyItem({
+        kind: "audit",
+        label: `Audit: ${data.report.hostname} (${data.report.overallScore}/100)`,
+        href: "/free-audit",
+        summary: `Grade ${data.report.grade} — open report & fixes`,
+      });
       toast.success(`Scan complete — ${data.report.hostname} scored ${data.report.overallScore}/100`);
     } catch {
       setScanError("Network error running website audit.");
     } finally {
       setScanning(false);
+    }
+  }
+
+  async function createShareableBrief() {
+    if (!report && !battlecard) return;
+    setSharingBrief(true);
+    try {
+      const isCompare = Boolean(battlecard);
+      const resp = await fetch("/api/briefs", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: isCompare ? "compare" : "audit",
+          title: isCompare
+            ? `${battlecard!.yours.hostname} vs ${battlecard!.competitor.hostname} — Gap Audit`
+            : `Live SEO & Speed Audit — ${report!.hostname}`,
+          preparedFor: leadCompany.trim() || report?.hostname || "Executive Review",
+          summary: isCompare ? battlecard!.headline : report!.summary,
+          payload: isCompare ? battlecard! : report!,
+        }),
+      });
+      const data = (await resp.json().catch(() => ({}))) as {
+        ok?: boolean;
+        shareUrl?: string;
+        sharePath?: string;
+        error?: string;
+      };
+      if (!resp.ok || !data.ok || !data.shareUrl) {
+        toast.error(data.error || "Could not generate shareable link.");
+        return;
+      }
+      setBriefUrl(data.shareUrl);
+      if (data.sharePath) {
+        saveJourneyItem({
+          kind: "brief",
+          label: isCompare
+            ? `Brief: ${battlecard!.yours.hostname} vs ${battlecard!.competitor.hostname}`
+            : `Brief: ${report!.hostname}`,
+          href: data.sharePath,
+          summary: "Shareable boardroom brief ready",
+        });
+      }
+      try {
+        await navigator.clipboard.writeText(data.shareUrl);
+        toast.success("Shareable Boardroom Brief copied to clipboard!");
+      } catch {
+        toast.success("Shareable Boardroom Brief created!");
+      }
+    } finally {
+      setSharingBrief(false);
     }
   }
 
@@ -188,9 +291,37 @@ function FreeAuditPage() {
           </p>
         </div>
 
+        {/* Mode Switcher */}
+        <div className="mx-auto mt-7 flex w-fit rounded-xl border border-espresso/15 bg-white p-1 shadow-xs">
+          {(
+            [
+              { id: "scan", label: "Single Site Audit" },
+              { id: "compare", label: "Compare vs Competitor" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setMode(item.id);
+                setScanError(null);
+              }}
+              className={`rounded-lg px-4 py-2 text-xs font-bold transition-colors ${
+                mode === item.id
+                  ? "bg-espresso text-white"
+                  : "text-espresso/65 hover:text-espresso"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
         <form
           onSubmit={runScan}
-          className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 rounded-2xl border border-espresso/15 bg-white p-2.5 shadow-lg sm:flex-row"
+          className={`mx-auto mt-4 flex flex-col gap-3 rounded-2xl border border-espresso/15 bg-white p-2.5 shadow-lg sm:flex-row ${
+            mode === "compare" ? "max-w-3xl" : "max-w-2xl"
+          }`}
         >
           <div className="flex flex-1 items-center gap-2.5 px-3">
             <Globe className="h-5 w-5 shrink-0 text-espresso/45" />
@@ -199,10 +330,23 @@ function FreeAuditPage() {
               value={domainInput}
               onChange={(e) => setDomainInput(e.target.value)}
               placeholder="yourbrand.com"
-              aria-label="Website domain"
-              className="w-full bg-transparent py-2.5 text-base font-medium text-espresso outline-none placeholder:text-espresso/35"
+              aria-label="Your website domain"
+              className="w-full bg-transparent py-2.5 text-sm font-medium text-espresso outline-none placeholder:text-espresso/35"
             />
           </div>
+          {mode === "compare" && (
+            <div className="flex flex-1 items-center gap-2.5 border-t border-espresso/10 px-3 pt-2 sm:border-t-0 sm:border-l sm:pt-0">
+              <Search className="h-4 w-4 shrink-0 text-cocoa" />
+              <input
+                type="text"
+                value={competitorInput}
+                onChange={(e) => setCompetitorInput(e.target.value)}
+                placeholder="competitor.com"
+                aria-label="Competitor website domain"
+                className="w-full bg-transparent py-2.5 text-sm font-medium text-espresso outline-none placeholder:text-espresso/35"
+              />
+            </div>
+          )}
           <button
             type="submit"
             disabled={scanning}
@@ -210,11 +354,11 @@ function FreeAuditPage() {
           >
             {scanning ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Scanning…
+                <Loader2 className="h-4 w-4 animate-spin" /> {mode === "compare" ? "Comparing…" : "Scanning…"}
               </>
             ) : (
               <>
-                Run Free Audit <ArrowRight className="h-4 w-4" />
+                {mode === "compare" ? "Compare Live" : "Run Free Audit"} <ArrowRight className="h-4 w-4" />
               </>
             )}
           </button>
@@ -226,6 +370,93 @@ function FreeAuditPage() {
           </div>
         )}
       </section>
+
+      {/* Competitor Battlecard Comparison */}
+      {battlecard && (
+        <section className="mx-auto max-w-5xl px-5 pb-6">
+          <div className="rounded-3xl border border-espresso/15 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-espresso/10 pb-5">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-cocoa">
+                  Head-to-Head Battlecard
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-bold text-espresso">
+                  {battlecard.yours.hostname} vs {battlecard.competitor.hostname}
+                </h2>
+                <p className="mt-1 text-sm text-espresso/75">{battlecard.headline}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void createShareableBrief()}
+                disabled={sharingBrief}
+                className="inline-flex items-center gap-2 rounded-xl border border-espresso/15 bg-[#faf8f5] px-4 py-2 text-xs font-bold text-espresso hover:border-espresso/40 disabled:opacity-60"
+              >
+                {sharingBrief ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+                Share Boardroom Brief
+              </button>
+            </div>
+
+            {briefUrl && (
+              <p className="mt-3 rounded-xl bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-800">
+                Brief link copied:{" "}
+                <a href={briefUrl} className="underline">
+                  {briefUrl}
+                </a>
+              </p>
+            )}
+
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <div className="rounded-2xl border border-espresso/10 bg-[#faf8f5] p-5">
+                <p className="text-xs font-bold uppercase text-espresso/55">Your Website</p>
+                <p className="mt-1 truncate font-display text-lg font-bold text-espresso">
+                  {battlecard.yours.hostname}
+                </p>
+                <p className={`mt-2 font-display text-4xl font-black ${scoreColor(battlecard.yours.overallScore)}`}>
+                  {battlecard.yours.overallScore}/100
+                </p>
+              </div>
+              <div className="rounded-2xl border border-espresso/10 bg-[#faf8f5] p-5">
+                <p className="text-xs font-bold uppercase text-espresso/55">Competitor</p>
+                <p className="mt-1 truncate font-display text-lg font-bold text-espresso">
+                  {battlecard.competitor.hostname}
+                </p>
+                <p className={`mt-2 font-display text-4xl font-black ${scoreColor(battlecard.competitor.overallScore)}`}>
+                  {battlecard.competitor.overallScore}/100
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-espresso/10 uppercase text-espresso/55">
+                    <th className="py-2 pr-4">Category</th>
+                    <th className="py-2 pr-4">Yours</th>
+                    <th className="py-2 pr-4">Competitor</th>
+                    <th className="py-2 text-right">Gap</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-espresso/10">
+                  {battlecard.categoryDiffs.map((d) => (
+                    <tr key={d.key}>
+                      <td className="py-2.5 pr-4 font-semibold text-espresso">{d.label}</td>
+                      <td className="py-2.5 pr-4 font-mono">{d.yours}/100</td>
+                      <td className="py-2.5 pr-4 font-mono text-espresso/70">{d.competitor}/100</td>
+                      <td
+                        className={`py-2.5 text-right font-mono font-bold ${
+                          d.delta > 0 ? "text-emerald-700" : d.delta < 0 ? "text-rose-700" : "text-espresso/60"
+                        }`}
+                      >
+                        {d.delta > 0 ? `+${d.delta}` : d.delta}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Results Section */}
       {report && (
@@ -410,6 +641,31 @@ function FreeAuditPage() {
                   </a>
                 )}
               </div>
+
+              {!battlecard && (
+                <div className="rounded-2xl border border-espresso/10 bg-white p-5 text-xs text-espresso/70">
+                  <p className="font-bold text-espresso">Sharing with a partner or boss?</p>
+                  <p className="mt-1">
+                    Generate a clean read-only Boardroom Brief link for {report.hostname}.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void createShareableBrief()}
+                    disabled={sharingBrief}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-espresso/15 bg-[#faf8f5] px-3.5 py-2 text-xs font-bold text-espresso hover:border-espresso/40 disabled:opacity-60"
+                  >
+                    {sharingBrief ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+                    Create Shareable Brief Link
+                  </button>
+                  {briefUrl && (
+                    <p className="mt-2 truncate text-[11px] font-medium text-emerald-700">
+                      <a href={briefUrl} className="underline">
+                        {briefUrl}
+                      </a>
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="rounded-2xl border border-espresso/10 bg-white p-5 text-xs text-espresso/70">
                 <p className="font-bold text-espresso">Want projected ad &amp; SEO revenue?</p>

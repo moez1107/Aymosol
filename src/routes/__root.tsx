@@ -17,6 +17,7 @@ import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { TrackingPixels } from "@/components/site/TrackingPixels";
 import { VisitorTracker } from "@/components/site/VisitorTracker";
 import { CookieConsentBanner } from "@/components/site/CookieConsentBanner";
+import { ResumeContinuityBar } from "@/components/site/ResumeContinuityBar";
 import { PWAGlobalHost } from "@/components/pwa/PWAControls";
 import { CONSENT_MODE_BOOTSTRAP_SCRIPT } from "@/lib/consent-mode";
 import { Toaster } from "@/components/ui/sonner";
@@ -274,12 +275,14 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const { settings } = useSiteSettings();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isStandaloneLanding = pathname === "/landing-page" || pathname.startsWith("/landing-page/");
 
   return (
     <QueryClientProvider client={queryClient}>
       <PricingProvider>
         {/* Announcement banner — controllable from Admin > Home & Site Settings */}
-        {settings.announcement_enabled && settings.announcement_text.trim() && (
+        {!isStandaloneLanding && settings.announcement_enabled && settings.announcement_text.trim() && (
           <div
             className="urgency-banner"
             role="banner"
@@ -292,12 +295,13 @@ function RootComponent() {
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
 
-        <MobileActionBar />
-        <FloatingWhatsApp />
+        {!isStandaloneLanding && <MobileActionBar />}
+        {!isStandaloneLanding && <FloatingWhatsApp />}
         <MetaPixel />
         <TrackingPixels />
         <VisitorTracker />
         <CookieConsentBanner />
+        {!isStandaloneLanding && <ResumeContinuityBar />}
         <PWAGlobalHost />
         <Toaster richColors position="top-right" />
         <AppDialogHost />
