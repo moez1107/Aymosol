@@ -60,6 +60,13 @@ function renderHighlightedHeading(heading: string, highlight: string, accentHex:
   );
 }
 
+/**
+ * Maps section background tones directly to the AYMO Digital site theme:
+ * - "cream"      → Luminous frosted site mesh background + iOS Liquid Glass cards
+ * - "amber_tint" → Soft violet/lavender tint (--sand) + crisp white glass cards
+ * - "charcoal"   → Signature deep indigo contrast band (--espresso #1e1b4b)
+ * - "dark"       → Deep midnight indigo band (#17153b)
+ */
 function getToneClasses(tone: SectionBgTone): {
   wrapper: string;
   heading: string;
@@ -67,48 +74,53 @@ function getToneClasses(tone: SectionBgTone): {
   muted: string;
   card: string;
   border: string;
+  divider: string;
   isDark: boolean;
 } {
-  if (tone === "dark") {
+  if (tone === "charcoal") {
     return {
-      wrapper: "bg-[#12100e] text-[#faf6f0]",
-      heading: "text-[#faf6f0]",
-      body: "text-[#d6cec4]",
-      muted: "text-[#9f958a]",
-      card: "bg-[#1b1815] border-[#2e2924]",
-      border: "border-[#2e2924]",
+      wrapper: "bg-[#1e1b4b] text-white",
+      heading: "text-white",
+      body: "text-indigo-100/90",
+      muted: "text-indigo-200/75",
+      card: "bg-white/[0.08] border-white/15 backdrop-blur-xl",
+      border: "border-white/15",
+      divider: "border-white/12",
       isDark: true,
     };
   }
-  if (tone === "charcoal") {
+  if (tone === "dark") {
     return {
-      wrapper: "bg-[#1b1815] text-[#faf6f0]",
-      heading: "text-[#faf6f0]",
-      body: "text-[#d6cec4]",
-      muted: "text-[#a49a8e]",
-      card: "bg-[#12100e] border-[#312b25]",
-      border: "border-[#312b25]",
+      wrapper: "bg-[#17153b] text-white",
+      heading: "text-white",
+      body: "text-indigo-100/90",
+      muted: "text-indigo-200/75",
+      card: "bg-white/[0.08] border-white/15 backdrop-blur-xl",
+      border: "border-white/15",
+      divider: "border-white/12",
       isDark: true,
     };
   }
   if (tone === "amber_tint") {
     return {
-      wrapper: "bg-[#fff7ea] text-[#1a1512]",
-      heading: "text-[#1a1512]",
-      body: "text-[#4a3e34]",
-      muted: "text-[#716154]",
-      card: "bg-white border-[#ebd8b8]",
-      border: "border-[#ebd8b8]",
+      wrapper: "bg-gradient-to-b from-[#f5f3ff]/90 via-[#f2f4fd]/90 to-[#f5f3ff]/90 text-foreground",
+      heading: "text-espresso",
+      body: "text-muted-foreground",
+      muted: "text-muted-foreground/85",
+      card: "ios-glass-card",
+      border: "border-espresso/10",
+      divider: "border-espresso/10",
       isDark: false,
     };
   }
   return {
-    wrapper: "bg-[#f9f5ef] text-[#1a1512]",
-    heading: "text-[#1a1512]",
-    body: "text-[#4a423a]",
-    muted: "text-[#73685d]",
-    card: "bg-white border-[#e6ddd2]",
-    border: "border-[#e6ddd2]",
+    wrapper: "bg-transparent text-foreground",
+    heading: "text-espresso",
+    body: "text-muted-foreground",
+    muted: "text-muted-foreground/85",
+    card: "ios-glass-card",
+    border: "border-espresso/10",
+    divider: "border-espresso/10",
     isDark: false,
   };
 }
@@ -143,25 +155,26 @@ function CommissionCalculator({ accentHex }: { accentHex: string }) {
   }, [monthlyOrders, avgOrderValue, commissionPct]);
 
   return (
-    <div className="mt-12 rounded-3xl border border-[#3a322b] bg-[#12100e] p-6 sm:p-8 shadow-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#2e2924] pb-5">
+    <div className="mt-10 rounded-3xl border border-white/15 bg-white/[0.07] p-5 sm:p-8 backdrop-blur-xl shadow-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-5">
         <div className="flex items-center gap-3">
           <div
-            className="flex size-11 items-center justify-center rounded-xl text-white"
+            className="flex size-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-lg"
             style={{ backgroundColor: accentHex }}
           >
             <Calculator className="size-5" />
           </div>
           <div>
-            <h3 className="text-lg font-extrabold text-[#faf6f0]">
+            <h3 className="font-display text-lg font-extrabold text-white">
               Live Commission Savings Calculator
             </h3>
-            <p className="text-xs text-[#a49a8e]">
-              Move the sliders to see how much cash stays in your restaurant.
+            <p className="text-xs text-indigo-200/80">
+              Slide to match your branch volume and see exact profit you keep.
             </p>
           </div>
         </div>
-        <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 border border-emerald-400/25">
+          <Check className="size-3.5" />
           Your System = 0% Cut
         </span>
       </div>
@@ -169,9 +182,11 @@ function CommissionCalculator({ accentHex }: { accentHex: string }) {
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div className="space-y-6">
           <div>
-            <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-semibold text-[#e6dfd6]">Monthly Delivery Orders</span>
-              <span className="font-extrabold text-[#faf6f0]">{monthlyOrders.toLocaleString()} orders</span>
+            <div className="mb-2 flex items-center justify-between text-xs sm:text-sm">
+              <span className="font-semibold text-indigo-100">Monthly Delivery Orders</span>
+              <span className="font-extrabold text-white">
+                {monthlyOrders.toLocaleString()} orders
+              </span>
             </div>
             <input
               type="range"
@@ -180,15 +195,15 @@ function CommissionCalculator({ accentHex }: { accentHex: string }) {
               step={50}
               value={monthlyOrders}
               onChange={(e) => setMonthlyOrders(Number(e.target.value))}
-              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-[#2e2924]"
+              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-white/15"
               style={{ accentColor: accentHex }}
             />
           </div>
 
           <div>
-            <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-semibold text-[#e6dfd6]">Average Order Bill</span>
-              <span className="font-extrabold text-[#faf6f0]">{formatPkr(avgOrderValue)}</span>
+            <div className="mb-2 flex items-center justify-between text-xs sm:text-sm">
+              <span className="font-semibold text-indigo-100">Average Order Bill</span>
+              <span className="font-extrabold text-white">{formatPkr(avgOrderValue)}</span>
             </div>
             <input
               type="range"
@@ -197,15 +212,15 @@ function CommissionCalculator({ accentHex }: { accentHex: string }) {
               step={50}
               value={avgOrderValue}
               onChange={(e) => setAvgOrderValue(Number(e.target.value))}
-              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-[#2e2924]"
+              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-white/15"
               style={{ accentColor: accentHex }}
             />
           </div>
 
           <div>
-            <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-semibold text-[#e6dfd6]">Current App Commission %</span>
-              <span className="font-extrabold text-rose-400">{commissionPct}% per order</span>
+            <div className="mb-2 flex items-center justify-between text-xs sm:text-sm">
+              <span className="font-semibold text-indigo-100">Current App Commission %</span>
+              <span className="font-extrabold text-rose-300">{commissionPct}% per order</span>
             </div>
             <input
               type="range"
@@ -214,34 +229,35 @@ function CommissionCalculator({ accentHex }: { accentHex: string }) {
               step={1}
               value={commissionPct}
               onChange={(e) => setCommissionPct(Number(e.target.value))}
-              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-[#2e2924]"
+              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-white/15"
               style={{ accentColor: accentHex }}
             />
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#2e2924] bg-[#1a1613] p-6 text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#a49a8e]">
+        <div className="rounded-2xl border border-white/15 bg-white text-espresso p-5 sm:p-6 text-center shadow-xl">
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-muted-foreground">
             Estimated Direct Order Sales
           </p>
-          <p className="mt-1 text-lg font-bold text-[#e6dfd6]">
+          <p className="mt-1 font-display text-lg font-extrabold text-espresso">
             {formatPkr(stats.monthlyGmv)} / mo
           </p>
 
-          <div className="my-5 h-px bg-[#2e2924]" />
+          <div className="my-4 h-px bg-border" />
 
-          <p className="text-xs font-bold uppercase tracking-widest text-rose-400">
-            Money Lost to Commission Apps
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-rose-600">
+            Lost to Commission Apps Every Month
           </p>
-          <p className="mt-2 text-3xl sm:text-4xl font-black tracking-tight text-white">
+          <p className="mt-1.5 font-display text-3xl sm:text-4xl font-black tracking-tight text-espresso">
             {formatPkr(stats.monthlyLost)}
-            <span className="text-sm font-semibold text-[#a49a8e]"> /mo</span>
+            <span className="text-sm font-semibold text-muted-foreground"> /mo</span>
           </p>
-          <div className="mt-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-4 py-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-              You Keep Every Year With Your Own OS
+
+          <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
+              Annual Profit You Keep With Your OS
             </p>
-            <p className="mt-1 text-2xl font-black text-emerald-400">
+            <p className="mt-1 font-display text-2xl font-black text-emerald-700">
               {formatPkr(stats.yearlyLost)}
             </p>
           </div>
@@ -318,24 +334,26 @@ function DemoLeadForm({
 
   if (submitted) {
     return (
-      <div className="rounded-3xl border border-emerald-500/30 bg-[#171c19] p-8 text-center">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400">
+      <div className="rounded-3xl border border-emerald-200 bg-white p-7 sm:p-8 text-center text-espresso shadow-2xl">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
           <CheckCircle2 className="size-8" />
         </div>
-        <h3 className="mt-4 text-2xl font-extrabold text-white">
+        <h3 className="mt-4 font-display text-2xl font-extrabold text-espresso">
           Demo Request Confirmed!
         </h3>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#c9d3cc]">
-          Thank you, <strong className="text-white">{ownerName}</strong>. Our restaurant systems
-          team has received the details for <strong className="text-white">{restaurantName}</strong>{" "}
-          and will reach out on <strong className="text-white">{phone}</strong> with your 15-minute live walkthrough link.
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+          Thank you, <strong className="text-espresso">{ownerName}</strong>. Our restaurant systems
+          team has received the details for{" "}
+          <strong className="text-espresso">{restaurantName}</strong> and will reach out on{" "}
+          <strong className="text-espresso">{phone}</strong> with your 15-minute live walkthrough
+          link.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-extrabold text-white hover:bg-emerald-600 transition-colors"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-6 text-xs font-extrabold text-white shadow-md transition hover:bg-[#1fb858]"
           >
             <MessageCircle className="size-4" />
             Fast-Track on WhatsApp
@@ -346,7 +364,7 @@ function DemoLeadForm({
               setSubmitted(false);
               setNotes("");
             }}
-            className="rounded-xl border border-[#3a322b] px-5 py-3 text-sm font-bold text-[#d6cec4] hover:border-white/40 transition-colors"
+            className="h-11 rounded-full border border-espresso/15 bg-white px-5 text-xs font-bold text-espresso transition hover:border-primary/40"
           >
             Submit Another Branch
           </button>
@@ -358,11 +376,11 @@ function DemoLeadForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-3xl border border-[#312b25] bg-[#1a1613] p-6 sm:p-8 shadow-2xl space-y-4"
+      className="rounded-3xl border border-white/80 bg-white/95 p-5 sm:p-8 text-espresso shadow-2xl backdrop-blur-xl space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#b6aba0]">
+          <label className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-espresso/75">
             Your Full Name *
           </label>
           <input
@@ -371,11 +389,11 @@ function DemoLeadForm({
             value={ownerName}
             onChange={(e) => setOwnerName(e.target.value)}
             placeholder="e.g. Usman Tariq"
-            className="h-11 w-full rounded-xl border border-[#38312a] bg-[#12100e] px-3.5 text-sm text-white placeholder:text-[#6f665d] focus:border-amber-500 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-input bg-[#f8fafc] px-3.5 text-sm text-espresso placeholder:text-muted-foreground/70 focus:border-primary focus:bg-white focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#b6aba0]">
+          <label className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-espresso/75">
             Restaurant / Brand Name *
           </label>
           <input
@@ -384,14 +402,14 @@ function DemoLeadForm({
             value={restaurantName}
             onChange={(e) => setRestaurantName(e.target.value)}
             placeholder="e.g. Flame & Crust Grill"
-            className="h-11 w-full rounded-xl border border-[#38312a] bg-[#12100e] px-3.5 text-sm text-white placeholder:text-[#6f665d] focus:border-amber-500 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-input bg-[#f8fafc] px-3.5 text-sm text-espresso placeholder:text-muted-foreground/70 focus:border-primary focus:bg-white focus:outline-none"
           />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#b6aba0]">
+          <label className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-espresso/75">
             WhatsApp / Phone Number *
           </label>
           <input
@@ -400,11 +418,11 @@ function DemoLeadForm({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+92 300 1234567"
-            className="h-11 w-full rounded-xl border border-[#38312a] bg-[#12100e] px-3.5 text-sm text-white placeholder:text-[#6f665d] focus:border-amber-500 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-input bg-[#f8fafc] px-3.5 text-sm text-espresso placeholder:text-muted-foreground/70 focus:border-primary focus:bg-white focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#b6aba0]">
+          <label className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-espresso/75">
             City *
           </label>
           <input
@@ -413,20 +431,20 @@ function DemoLeadForm({
             value={city}
             onChange={(e) => setCity(e.target.value)}
             placeholder="Lahore / Islamabad / Karachi"
-            className="h-11 w-full rounded-xl border border-[#38312a] bg-[#12100e] px-3.5 text-sm text-white placeholder:text-[#6f665d] focus:border-amber-500 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-input bg-[#f8fafc] px-3.5 text-sm text-espresso placeholder:text-muted-foreground/70 focus:border-primary focus:bg-white focus:outline-none"
           />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#b6aba0]">
+          <label className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-espresso/75">
             Branches
           </label>
           <select
             value={branches}
             onChange={(e) => setBranches(e.target.value)}
-            className="h-11 w-full rounded-xl border border-[#38312a] bg-[#12100e] px-3 text-sm text-white focus:border-amber-500 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-input bg-[#f8fafc] px-3 text-sm text-espresso focus:border-primary focus:bg-white focus:outline-none"
           >
             <option>1 Branch</option>
             <option>2–3 Branches</option>
@@ -435,13 +453,13 @@ function DemoLeadForm({
           </select>
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#b6aba0]">
+          <label className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-espresso/75">
             Monthly Orders
           </label>
           <select
             value={monthlyOrders}
             onChange={(e) => setMonthlyOrders(e.target.value)}
-            className="h-11 w-full rounded-xl border border-[#38312a] bg-[#12100e] px-3 text-sm text-white focus:border-amber-500 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-input bg-[#f8fafc] px-3 text-sm text-espresso focus:border-primary focus:bg-white focus:outline-none"
           >
             <option>Under 500 orders / mo</option>
             <option>500–1,500 orders / mo</option>
@@ -450,7 +468,7 @@ function DemoLeadForm({
           </select>
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#b6aba0]">
+          <label className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-espresso/75">
             Email (Optional)
           </label>
           <input
@@ -458,21 +476,21 @@ function DemoLeadForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="owner@brand.com"
-            className="h-11 w-full rounded-xl border border-[#38312a] bg-[#12100e] px-3.5 text-sm text-white placeholder:text-[#6f665d] focus:border-amber-500 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-input bg-[#f8fafc] px-3.5 text-sm text-espresso placeholder:text-muted-foreground/70 focus:border-primary focus:bg-white focus:outline-none"
           />
         </div>
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#b6aba0]">
+        <label className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-wider text-espresso/75">
           Current Challenge or Setup Goal (Optional)
         </label>
         <textarea
           rows={2}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="e.g. Want to replace foodpanda dependency, launch QR ordering, or sync kitchen printers..."
-          className="w-full rounded-xl border border-[#38312a] bg-[#12100e] px-3.5 py-2.5 text-sm text-white placeholder:text-[#6f665d] focus:border-amber-500 focus:outline-none"
+          placeholder="e.g. Want to stop commission apps, launch QR table ordering, or sync kitchen printers..."
+          className="w-full rounded-xl border border-input bg-[#f8fafc] px-3.5 py-2.5 text-sm text-espresso placeholder:text-muted-foreground/70 focus:border-primary focus:bg-white focus:outline-none"
         />
       </div>
 
@@ -480,7 +498,7 @@ function DemoLeadForm({
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-6 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-6 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60"
           style={{ backgroundColor: accentHex }}
         >
           {submitting ? (
@@ -499,15 +517,15 @@ function DemoLeadForm({
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-6 text-sm font-bold text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-sm font-extrabold text-white shadow-md transition hover:bg-[#1fb858]"
         >
           <MessageCircle className="size-4" />
-          {section.secondaryCtaLabel || "Chat on WhatsApp"}
+          {section.secondaryCtaLabel || "WhatsApp"}
         </a>
       </div>
 
-      <p className="text-center text-[11px] text-[#8d8278]">
-        No obligation · 100% private · We show the live 5-in-1 dashboard on a quick 15-min call.
+      <p className="text-center text-[11px] font-medium text-muted-foreground">
+        No obligation · 100% private · Quick 15-minute live walkthrough on your phone or laptop.
       </p>
     </form>
   );
@@ -523,7 +541,7 @@ export function RestaurantLandingView({
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
 
   const g = config.global;
-  const accentHex = /^#[0-9a-fA-F]{6}$/.test(g.accentHex) ? g.accentHex : "#D97706";
+  const accentHex = /^#[0-9a-fA-F]{6}$/.test(g.accentHex) ? g.accentHex : "#7C3AED";
   const cleanWaDigits = g.whatsappNumber.replace(/\D/g, "") || "923001234567";
   const whatsappHref = `https://wa.me/${cleanWaDigits}?text=${encodeURIComponent(
     g.whatsappPrefill || "Hi! I want a live demo of the 5-in-1 Restaurant OS.",
@@ -539,7 +557,8 @@ export function RestaurantLandingView({
 
   const navLinks = [
     { label: "5-in-1 System", href: "#modules" },
-    { label: "Savings Calculator", href: "#comparison" },
+    { label: "Savings", href: "#comparison" },
+    { label: "How It Works", href: "#how-it-works" },
     { label: "Pricing", href: "#pricing" },
     { label: "FAQ", href: "#faq" },
   ];
@@ -548,102 +567,117 @@ export function RestaurantLandingView({
     const isActive = previewMode && activeSectionId === section.id;
     return {
       onClick: previewMode && onSelectSection ? () => onSelectSection(section.id) : undefined,
-      className: `relative scroll-mt-20 transition-all ${
+      className: `relative scroll-mt-24 transition-all ${
         previewMode ? "cursor-pointer" : ""
-      } ${isActive ? "ring-2 ring-inset ring-amber-400" : ""}`,
+      } ${isActive ? "ring-2 ring-inset ring-primary" : ""}`,
     };
   };
 
   const rootStyle = {
     "--restro-accent": accentHex,
+    backgroundImage:
+      "radial-gradient(62rem 42rem at 8% -6%, rgba(124, 58, 237, 0.13), transparent 62%), radial-gradient(56rem 38rem at 92% 4%, rgba(56, 189, 248, 0.14), transparent 60%), radial-gradient(50rem 40rem at 52% 48%, rgba(196, 181, 253, 0.12), transparent 68%), linear-gradient(180deg, #f4f6fc 0%, #eef2fb 45%, #f5f3ff 100%)",
   } as CSSProperties;
 
   return (
-    <div style={rootStyle} className="min-h-screen bg-[#12100e] font-sans text-[#faf6f0] antialiased selection:bg-amber-500/30">
-      {/* Announcement Bar */}
+    <div style={rootStyle} className="min-h-screen font-sans text-foreground antialiased">
+      {/* Announcement Bar matching site's top urgency banner aesthetic */}
       {g.announcementEnabled && g.announcementText.trim() && (
         <div
           className="px-4 py-2 text-center text-[11px] font-extrabold tracking-wide text-white sm:text-xs"
-          style={{ backgroundColor: accentHex }}
+          style={{
+            background: `linear-gradient(90deg, #1e1b4b 0%, ${accentHex} 50%, #1e1b4b 100%)`,
+          }}
         >
           {g.announcementText}
         </div>
       )}
 
-      {/* Standalone Restaurant Header */}
-      <header className="sticky top-0 z-40 border-b border-[#2b2620] bg-[#12100e]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <a href="#top" className="flex items-center gap-2.5 shrink-0">
-            <div
-              className="flex size-9 items-center justify-center rounded-xl text-white shadow-md"
-              style={{ backgroundColor: accentHex }}
-            >
-              <UtensilsCrossed className="size-4.5" />
-            </div>
-            <div className="leading-none">
-              <div className="text-sm font-black tracking-tight text-white sm:text-base">
-                {g.brandName}
-              </div>
-              <div className="mt-0.5 hidden text-[10px] font-semibold uppercase tracking-widest text-[#a69b90] sm:block">
-                {g.brandTagline}
-              </div>
-            </div>
-          </a>
-
-          <nav className="hidden items-center gap-6 md:flex">
-            {navLinks.map((lnk) => (
-              <a
-                key={lnk.href}
-                href={lnk.href}
-                className="text-xs font-bold uppercase tracking-wider text-[#cfc6bc] transition-colors hover:text-white"
+      {/* Standalone Floating Pill Capsule Header matching site theme */}
+      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+        <div className="mx-auto max-w-7xl rounded-full border border-white/85 bg-white/75 px-3.5 shadow-[0_16px_42px_-18px_rgba(30,27,75,0.22),0_0_0_1px_rgba(30,27,75,0.06)] backdrop-blur-2xl sm:px-5">
+          <div className="flex h-15 items-center justify-between gap-3 sm:h-16">
+            <a href="#top" className="flex min-w-0 items-center gap-2.5 shrink-0">
+              <div
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md"
+                style={{ backgroundColor: accentHex }}
               >
-                {lnk.label}
-              </a>
-            ))}
-          </nav>
+                <UtensilsCrossed className="size-4.5" />
+              </div>
+              <div className="min-w-0 leading-none">
+                <div className="truncate font-display text-sm font-extrabold tracking-tight text-espresso sm:text-base">
+                  {g.brandName}
+                </div>
+                <div className="mt-0.5 hidden truncate text-[10px] font-bold uppercase tracking-widest text-muted-foreground sm:block">
+                  {g.brandTagline}
+                </div>
+              </div>
+            </a>
 
-          <div className="flex items-center gap-2.5">
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden h-9 items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20 sm:inline-flex"
-            >
-              <MessageCircle className="size-3.5" />
-              WhatsApp
-            </a>
-            <a
-              href={resolveHref(g.headerCtaHref)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-extrabold text-white shadow-md transition hover:brightness-110"
-              style={{ backgroundColor: accentHex }}
-            >
-              {g.headerCtaLabel || "Book Free Demo"}
-              <ArrowRight className="size-3.5" />
-            </a>
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen((v) => !v)}
-              className="inline-flex size-9 items-center justify-center rounded-xl border border-[#312b25] text-[#d6cec4] md:hidden"
-              aria-label="Toggle navigation"
-            >
-              {mobileNavOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-            </button>
+            <nav className="hidden items-center gap-1 lg:flex" aria-label="Landing navigation">
+              {navLinks.map((lnk) => (
+                <a
+                  key={lnk.href}
+                  href={lnk.href}
+                  className="rounded-full px-3 py-1.5 text-[13px] font-bold text-espresso/85 transition hover:bg-primary/10 hover:text-primary whitespace-nowrap"
+                >
+                  {lnk.label}
+                </a>
+              ))}
+            </nav>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_6px_16px_-6px_rgba(37,211,102,0.85)] transition hover:scale-105 hover:bg-[#1fb858] sm:inline-flex sm:w-auto sm:gap-1.5 sm:px-3.5 sm:text-xs sm:font-bold"
+              >
+                <MessageCircle className="size-4" />
+                <span className="hidden sm:inline">WhatsApp</span>
+              </a>
+              <a
+                href={resolveHref(g.headerCtaHref)}
+                className="hidden h-9 items-center gap-1.5 rounded-full bg-espresso px-4 text-xs font-bold text-white shadow-[0_8px_22px_-10px_rgba(30,27,75,0.65)] transition hover:bg-cocoa sm:inline-flex sm:px-5 whitespace-nowrap"
+              >
+                <span>{g.headerCtaLabel || "Book Free Demo"}</span>
+                <ArrowRight className="size-3.5" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen((v) => !v)}
+                className="grid size-9 place-items-center rounded-full border border-espresso/12 bg-white/70 text-espresso lg:hidden"
+                aria-label="Toggle navigation"
+              >
+                {mobileNavOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+              </button>
+            </div>
           </div>
         </div>
 
+        {/* Mobile Drawer */}
         {mobileNavOpen && (
-          <div className="border-t border-[#2b2620] bg-[#161310] px-4 py-3 md:hidden">
-            <div className="flex flex-col gap-1">
+          <div className="mx-auto mt-2 max-w-7xl rounded-2xl border border-white/85 bg-white/95 p-3 shadow-xl backdrop-blur-2xl lg:hidden">
+            <div className="flex flex-col gap-0.5">
               {navLinks.map((lnk) => (
                 <a
                   key={lnk.href}
                   href={lnk.href}
                   onClick={() => setMobileNavOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-bold text-[#e6dfd6] hover:bg-white/5"
+                  className="rounded-xl px-3.5 py-2.5 text-sm font-bold text-espresso transition hover:bg-primary/8 hover:text-primary"
                 >
                   {lnk.label}
                 </a>
               ))}
+              <a
+                href={resolveHref(g.headerCtaHref)}
+                onClick={() => setMobileNavOpen(false)}
+                className="mt-2 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-espresso px-5 text-xs font-extrabold text-white"
+              >
+                {g.headerCtaLabel || "Book Free Demo"}
+                <ArrowRight className="size-3.5" />
+              </a>
             </div>
           </div>
         )}
@@ -657,13 +691,15 @@ export function RestaurantLandingView({
               ? "modules"
               : section.type === "comparison"
                 ? "comparison"
-                : section.type === "pricing"
-                  ? "pricing"
-                  : section.type === "faq"
-                    ? "faq"
-                    : section.type === "cta_form"
-                      ? "demo-form"
-                      : section.id;
+                : section.type === "how_it_works"
+                  ? "how-it-works"
+                  : section.type === "pricing"
+                    ? "pricing"
+                    : section.type === "faq"
+                      ? "faq"
+                      : section.type === "cta_form"
+                        ? "demo-form"
+                        : section.id;
 
           const attrs = sectionWrapperAttrs(section);
 
@@ -673,44 +709,40 @@ export function RestaurantLandingView({
                 key={section.id}
                 id={anchorId}
                 onClick={attrs.onClick}
-                className={`${attrs.className} ${tone.wrapper} overflow-hidden py-14 sm:py-20 lg:py-24`}
+                className={`${attrs.className} ${tone.wrapper} overflow-x-clip py-12 sm:py-18 lg:py-22`}
               >
-                <div
-                  className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[760px] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
-                  style={{ backgroundColor: accentHex }}
-                />
-                <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12 lg:px-8">
+                <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12 lg:px-8">
                   <div>
                     {section.badge && (
                       <p
-                        className="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                        className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.13em] shadow-xs"
                         style={{
-                          borderColor: `${accentHex}55`,
-                          backgroundColor: `${accentHex}18`,
-                          color: accentHex,
+                          borderColor: `${accentHex}30`,
+                          backgroundColor: tone.isDark ? `${accentHex}24` : `${accentHex}10`,
+                          color: tone.isDark ? "#ddd6fe" : accentHex,
                         }}
                       >
-                        <Sparkles className="size-3.5" />
+                        <Sparkles className="size-3.5 shrink-0" />
                         {section.badge}
                       </p>
                     )}
 
                     <h1
-                      className={`mt-5 text-3xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-[54px] ${tone.heading}`}
+                      className={`mt-5 font-display text-3xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-[52px] ${tone.heading}`}
                     >
-                      {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                      {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                     </h1>
 
                     {section.subheading && (
-                      <p className={`mt-5 max-w-xl text-base leading-relaxed sm:text-lg ${tone.body}`}>
+                      <p className={`mt-5 max-w-xl text-[15px] leading-relaxed sm:text-lg ${tone.body}`}>
                         {section.subheading}
                       </p>
                     )}
 
-                    <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                       <a
                         href={resolveHref(section.primaryCtaHref)}
-                        className="inline-flex h-12 items-center gap-2 rounded-xl px-7 text-sm font-extrabold text-white shadow-xl transition hover:brightness-110"
+                        className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-extrabold text-white shadow-[0_12px_28px_-10px_rgba(30,27,75,0.45)] transition hover:brightness-110"
                         style={{ backgroundColor: accentHex }}
                       >
                         {section.primaryCtaLabel || "Get Free Live Demo"}
@@ -719,10 +751,10 @@ export function RestaurantLandingView({
                       {section.secondaryCtaLabel && (
                         <a
                           href={resolveHref(section.secondaryCtaHref)}
-                          className={`inline-flex h-12 items-center gap-2 rounded-xl border px-6 text-sm font-bold transition ${
+                          className={`inline-flex h-12 items-center justify-center gap-2 rounded-full border px-6 text-sm font-bold transition ${
                             tone.isDark
-                              ? "border-[#3c342c] bg-white/5 text-white hover:bg-white/10"
-                              : "border-[#d8cec2] bg-white text-[#1a1512] hover:bg-[#f2ece4]"
+                              ? "border-white/25 bg-white/10 text-white hover:bg-white/15"
+                              : "border-espresso/15 bg-white/80 text-espresso hover:border-primary/40 hover:bg-white"
                           }`}
                         >
                           {section.secondaryCtaLabel}
@@ -732,16 +764,18 @@ export function RestaurantLandingView({
 
                     {section.body && (
                       <p className={`mt-4 flex items-center gap-2 text-xs font-semibold ${tone.muted}`}>
-                        <ShieldCheck className="size-4 text-emerald-400 shrink-0" />
+                        <ShieldCheck className="size-4 shrink-0 text-emerald-600" />
                         {section.body}
                       </p>
                     )}
 
                     {section.items.length > 0 && (
-                      <div className="mt-8 grid grid-cols-1 gap-3 border-t border-white/10 pt-6 sm:grid-cols-3">
+                      <div className={`mt-8 grid grid-cols-1 gap-4 border-t pt-6 sm:grid-cols-3 ${tone.divider}`}>
                         {section.items.map((item) => (
                           <div key={item.id}>
-                            <div className={`text-sm font-extrabold ${tone.heading}`}>{item.title}</div>
+                            <div className={`font-display text-sm font-extrabold ${tone.heading}`}>
+                              {item.title}
+                            </div>
                             <div className={`mt-0.5 text-xs ${tone.muted}`}>{item.description}</div>
                           </div>
                         ))}
@@ -749,39 +783,42 @@ export function RestaurantLandingView({
                     )}
                   </div>
 
+                  {/* Hero Visual Card styled with iOS Liquid Glass frame */}
                   <div className="relative">
-                    <div
-                      className="overflow-hidden rounded-3xl border shadow-2xl"
-                      style={{ borderColor: `${accentHex}38` }}
-                    >
-                      <img
-                        src={section.imageUrl?.trim() || "/restaurant-os-hero.jpg"}
-                        alt={section.heading}
-                        className="aspect-[16/11] w-full object-cover"
-                      />
-                      <div className="grid grid-cols-3 divide-x divide-[#2d2722] border-t border-[#2d2722] bg-[#161310] px-3 py-3.5 text-center">
-                        <div>
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-[#9d9286]">
-                            Web Orders
+                    <div className="ios-glass-panel overflow-hidden rounded-3xl p-2 sm:p-2.5 shadow-[0_28px_70px_-28px_rgba(30,27,75,0.28)]">
+                      <div className="overflow-hidden rounded-2xl border border-espresso/8">
+                        <img
+                          src={section.imageUrl?.trim() || "/restaurant-os-hero.jpg"}
+                          alt={section.heading}
+                          className="aspect-[16/11] w-full object-cover"
+                        />
+                        <div className="grid grid-cols-3 divide-x divide-espresso/8 border-t border-espresso/8 bg-white/95 px-2 py-3.5 text-center sm:px-3">
+                          <div>
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground sm:text-[11px]">
+                              Web Orders
+                            </div>
+                            <div className="mt-0.5 font-display text-xs font-extrabold text-emerald-600 sm:text-sm">
+                              0% Cut
+                            </div>
                           </div>
-                          <div className="mt-0.5 text-sm font-extrabold text-emerald-400">
-                            0% Cut
+                          <div>
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground sm:text-[11px]">
+                              POS + KDS
+                            </div>
+                            <div className="mt-0.5 font-display text-xs font-extrabold text-espresso sm:text-sm">
+                              Live Sync
+                            </div>
                           </div>
-                        </div>
-                        <div>
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-[#9d9286]">
-                            POS + KDS
-                          </div>
-                          <div className="mt-0.5 text-sm font-extrabold text-white">
-                            Live Sync
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-[#9d9286]">
-                            Rider &amp; QR
-                          </div>
-                          <div className="mt-0.5 text-sm font-extrabold" style={{ color: accentHex }}>
-                            Built-In
+                          <div>
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground sm:text-[11px]">
+                              Rider &amp; QR
+                            </div>
+                            <div
+                              className="mt-0.5 font-display text-xs font-extrabold sm:text-sm"
+                              style={{ color: accentHex }}
+                            >
+                              Built-In
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -804,26 +841,36 @@ export function RestaurantLandingView({
                   {(section.badge || section.heading) && (
                     <div className="mb-8 text-center">
                       {section.badge && (
-                        <p className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accentHex }}>
+                        <p
+                          className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                          style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
+                        >
                           {section.badge}
                         </p>
                       )}
                       {section.heading && (
-                        <h2 className={`mt-2 text-2xl font-black tracking-tight sm:text-3xl ${tone.heading}`}>
-                          {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                        <h2 className={`mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl ${tone.heading}`}>
+                          {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                         </h2>
                       )}
                     </div>
                   )}
-                  <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
                     {section.items.map((item) => (
-                      <div key={item.id} className={`rounded-2xl border p-5 text-center ${tone.card}`}>
-                        <div className="text-2xl font-black sm:text-3xl" style={{ color: accentHex }}>
+                      <div key={item.id} className={`rounded-2xl border p-4 sm:p-6 text-center ${tone.card}`}>
+                        <div
+                          className="font-display text-2xl font-black sm:text-3xl"
+                          style={{ color: tone.isDark ? "#ddd6fe" : accentHex }}
+                        >
                           {item.metric || item.title}
                         </div>
-                        <div className={`mt-1 text-sm font-bold ${tone.heading}`}>{item.title}</div>
+                        <div className={`mt-1.5 text-xs font-extrabold sm:text-sm ${tone.heading}`}>
+                          {item.title}
+                        </div>
                         {item.description && (
-                          <div className={`mt-1 text-xs ${tone.muted}`}>{item.description}</div>
+                          <div className={`mt-1 text-[11px] sm:text-xs ${tone.muted}`}>
+                            {item.description}
+                          </div>
                         )}
                       </div>
                     ))}
@@ -844,31 +891,40 @@ export function RestaurantLandingView({
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                   <div className="mx-auto max-w-2xl text-center">
                     {section.badge && (
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accentHex }}>
+                      <p
+                        className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                        style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
+                      >
                         {section.badge}
                       </p>
                     )}
-                    <h2 className={`mt-2 text-2xl font-black tracking-tight sm:text-4xl ${tone.heading}`}>
-                      {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                    <h2 className={`mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-4xl ${tone.heading}`}>
+                      {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                     </h2>
                     {section.subheading && (
-                      <p className={`mt-3 text-base leading-relaxed ${tone.body}`}>{section.subheading}</p>
+                      <p className={`mt-3 text-sm leading-relaxed sm:text-base ${tone.body}`}>
+                        {section.subheading}
+                      </p>
                     )}
                   </div>
 
-                  <div className="mt-10 grid gap-5 sm:grid-cols-2">
+                  <div className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5">
                     {section.items.map((item) => (
-                      <div key={item.id} className={`rounded-2xl border p-6 shadow-sm ${tone.card}`}>
+                      <div key={item.id} className={`rounded-2xl border p-6 ${tone.card}`}>
                         <div className="flex items-center justify-between gap-2">
                           {item.tag && (
                             <span className="text-[11px] font-extrabold uppercase tracking-widest text-rose-600">
                               {item.tag}
                             </span>
                           )}
-                          <TrendingDown className="size-4 text-rose-500" />
+                          <TrendingDown className="size-4 text-rose-500 shrink-0" />
                         </div>
-                        <h3 className={`mt-2 text-lg font-extrabold ${tone.heading}`}>{item.title}</h3>
-                        <p className={`mt-2 text-sm leading-relaxed ${tone.body}`}>{item.description}</p>
+                        <h3 className={`mt-2.5 font-display text-lg font-extrabold ${tone.heading}`}>
+                          {item.title}
+                        </h3>
+                        <p className={`mt-2 text-sm leading-relaxed ${tone.body}`}>
+                          {item.description}
+                        </p>
                       </div>
                     ))}
                   </div>
@@ -883,20 +939,25 @@ export function RestaurantLandingView({
                 key={section.id}
                 id={anchorId}
                 onClick={attrs.onClick}
-                className={`${attrs.className} ${tone.wrapper} py-16 sm:py-24`}
+                className={`${attrs.className} ${tone.wrapper} border-y ${tone.border} py-16 sm:py-24`}
               >
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                   <div className="mx-auto max-w-3xl text-center">
                     {section.badge && (
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accentHex }}>
+                      <p
+                        className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                        style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
+                      >
                         {section.badge}
                       </p>
                     )}
-                    <h2 className={`mt-2 text-3xl font-black tracking-tight sm:text-4xl ${tone.heading}`}>
-                      {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                    <h2 className={`mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl ${tone.heading}`}>
+                      {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                     </h2>
                     {section.subheading && (
-                      <p className={`mt-3 text-base leading-relaxed ${tone.body}`}>{section.subheading}</p>
+                      <p className={`mt-3 text-sm leading-relaxed sm:text-base ${tone.body}`}>
+                        {section.subheading}
+                      </p>
                     )}
                   </div>
 
@@ -907,39 +968,70 @@ export function RestaurantLandingView({
                       return (
                         <div
                           key={item.id}
-                          className={`flex flex-col rounded-2xl border p-6 transition ${
+                          className={`flex flex-col rounded-2xl border p-6 transition hover:-translate-y-0.5 ${
                             isHi
-                              ? "border-amber-500/50 bg-[#1f1a15] shadow-xl"
+                              ? "border-espresso bg-[#1e1b4b] text-white shadow-xl"
                               : tone.card
                           }`}
                         >
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-2">
                             <div
-                              className="flex size-11 items-center justify-center rounded-xl text-white"
-                              style={{ backgroundColor: isHi ? accentHex : "#2c251f" }}
+                              className="flex size-11 shrink-0 items-center justify-center rounded-xl shadow-sm"
+                              style={{
+                                backgroundColor: isHi ? accentHex : `${accentHex}14`,
+                                color: isHi ? "#ffffff" : accentHex,
+                              }}
                             >
                               <Icon className="size-5" />
                             </div>
                             {item.tag && (
                               <span
                                 className="text-[10px] font-extrabold uppercase tracking-[0.14em]"
-                                style={{ color: accentHex }}
+                                style={{ color: isHi ? "#c4b5fd" : accentHex }}
                               >
                                 {item.tag}
                               </span>
                             )}
                           </div>
-                          <h3 className={`mt-4 text-xl font-extrabold ${tone.heading}`}>{item.title}</h3>
+                          <h3
+                            className={`mt-4 font-display text-xl font-extrabold ${
+                              isHi ? "text-white" : tone.heading
+                            }`}
+                          >
+                            {item.title}
+                          </h3>
                           {item.subtitle && (
-                            <p className={`mt-0.5 text-xs font-bold ${tone.muted}`}>{item.subtitle}</p>
+                            <p
+                              className={`mt-0.5 text-xs font-bold ${
+                                isHi ? "text-indigo-200" : "text-primary"
+                              }`}
+                            >
+                              {item.subtitle}
+                            </p>
                           )}
-                          <p className={`mt-3 text-sm leading-relaxed ${tone.body}`}>{item.description}</p>
+                          <p
+                            className={`mt-3 text-sm leading-relaxed ${
+                              isHi ? "text-indigo-100/90" : tone.body
+                            }`}
+                          >
+                            {item.description}
+                          </p>
                           {item.bullets && item.bullets.length > 0 && (
-                            <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs font-semibold">
+                            <ul
+                              className={`mt-5 space-y-2 border-t pt-4 text-xs font-semibold ${
+                                isHi ? "border-white/15" : "border-espresso/10"
+                              }`}
+                            >
                               {item.bullets.map((b, bi) => (
                                 <li key={`${item.id}-b-${bi}`} className="flex items-start gap-2">
-                                  <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-400" />
-                                  <span className={tone.body}>{b}</span>
+                                  <Check
+                                    className={`mt-0.5 size-3.5 shrink-0 ${
+                                      isHi ? "text-emerald-300" : "text-emerald-600"
+                                    }`}
+                                  />
+                                  <span className={isHi ? "text-indigo-50" : "text-foreground/85"}>
+                                    {b}
+                                  </span>
                                 </li>
                               ))}
                             </ul>
@@ -960,43 +1052,87 @@ export function RestaurantLandingView({
                 key={section.id}
                 id={anchorId}
                 onClick={attrs.onClick}
-                className={`${attrs.className} ${tone.wrapper} border-y ${tone.border} py-16 sm:py-22`}
+                className={`${attrs.className} ${tone.wrapper} py-16 sm:py-22`}
               >
                 <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                   <div className="mx-auto max-w-2xl text-center">
                     {section.badge && (
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accentHex }}>
+                      <p
+                        className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                        style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
+                      >
                         {section.badge}
                       </p>
                     )}
-                    <h2 className={`mt-2 text-2xl font-black tracking-tight sm:text-4xl ${tone.heading}`}>
-                      {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                    <h2 className={`mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-4xl ${tone.heading}`}>
+                      {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                     </h2>
                     {section.subheading && (
-                      <p className={`mt-3 text-base ${tone.body}`}>{section.subheading}</p>
+                      <p className={`mt-3 text-sm sm:text-base ${tone.body}`}>{section.subheading}</p>
                     )}
                   </div>
 
                   {rows.length > 0 && (
-                    <div className={`mt-10 overflow-hidden rounded-3xl border ${tone.border}`}>
-                      <div className="grid grid-cols-3 bg-[#100e0c] px-4 py-4 text-xs font-extrabold uppercase tracking-wider sm:px-6">
-                        <div className="text-[#a49a8e]">What Matters</div>
-                        <div className="text-center text-rose-400">3rd-Party Apps</div>
-                        <div className="text-center text-emerald-400">{g.brandName}</div>
+                    <>
+                      {/* Desktop / Tablet comparison table */}
+                      <div className={`mt-10 hidden overflow-hidden rounded-3xl border sm:block ${tone.border} shadow-xl`}>
+                        <div
+                          className={`grid grid-cols-3 px-6 py-4 text-xs font-extrabold uppercase tracking-wider ${
+                            tone.isDark ? "bg-white/10" : "bg-espresso text-white"
+                          }`}
+                        >
+                          <div className="text-indigo-200">What Matters</div>
+                          <div className="text-center text-rose-300">3rd-Party Apps</div>
+                          <div className="text-center text-emerald-300">{g.brandName}</div>
+                        </div>
+                        <div className={`divide-y ${tone.isDark ? "divide-white/10 bg-white/[0.04]" : "divide-border bg-white"}`}>
+                          {rows.map((r) => (
+                            <div
+                              key={r.id}
+                              className="grid grid-cols-3 items-center gap-3 px-6 py-4 text-sm"
+                            >
+                              <div className={`font-bold ${tone.heading}`}>{r.feature}</div>
+                              <div className={`text-center font-medium ${tone.isDark ? "text-rose-200/90" : "text-rose-600"}`}>
+                                {r.others}
+                              </div>
+                              <div className={`text-center font-extrabold ${tone.isDark ? "text-emerald-300" : "text-emerald-600"}`}>
+                                {r.ours}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                      <div className="divide-y divide-[#2d2722]">
+
+                      {/* Mobile stacked comparison cards for crisp legibility */}
+                      <div className="mt-8 space-y-3 sm:hidden">
                         {rows.map((r) => (
                           <div
                             key={r.id}
-                            className="grid grid-cols-3 items-center gap-2 bg-[#161310] px-4 py-4 text-xs sm:px-6 sm:text-sm"
+                            className={`rounded-2xl border p-4 space-y-2.5 ${tone.card}`}
                           >
-                            <div className="font-bold text-[#f2ece4]">{r.feature}</div>
-                            <div className="text-center font-medium text-rose-300/90">{r.others}</div>
-                            <div className="text-center font-extrabold text-emerald-400">{r.ours}</div>
+                            <div className={`text-sm font-extrabold ${tone.heading}`}>{r.feature}</div>
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div className={`rounded-xl p-2.5 ${tone.isDark ? "bg-rose-500/10" : "bg-rose-50"}`}>
+                                <div className={`text-[10px] font-bold uppercase ${tone.isDark ? "text-rose-300" : "text-rose-600"}`}>
+                                  3rd-Party Apps
+                                </div>
+                                <div className={`mt-0.5 font-semibold ${tone.isDark ? "text-rose-100" : "text-rose-700"}`}>
+                                  {r.others}
+                                </div>
+                              </div>
+                              <div className={`rounded-xl p-2.5 ${tone.isDark ? "bg-emerald-500/10" : "bg-emerald-50"}`}>
+                                <div className={`text-[10px] font-bold uppercase ${tone.isDark ? "text-emerald-300" : "text-emerald-700"}`}>
+                                  {g.brandName}
+                                </div>
+                                <div className={`mt-0.5 font-extrabold ${tone.isDark ? "text-emerald-200" : "text-emerald-700"}`}>
+                                  {r.ours}
+                                </div>
+                              </div>
+                            </div>
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </>
                   )}
 
                   <CommissionCalculator accentHex={accentHex} />
@@ -1016,29 +1152,36 @@ export function RestaurantLandingView({
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                   <div className="mx-auto max-w-2xl text-center">
                     {section.badge && (
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accentHex }}>
+                      <p
+                        className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                        style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
+                      >
                         {section.badge}
                       </p>
                     )}
-                    <h2 className={`mt-2 text-2xl font-black tracking-tight sm:text-4xl ${tone.heading}`}>
-                      {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                    <h2 className={`mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-4xl ${tone.heading}`}>
+                      {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                     </h2>
                     {section.subheading && (
-                      <p className={`mt-3 text-base ${tone.body}`}>{section.subheading}</p>
+                      <p className={`mt-3 text-sm sm:text-base ${tone.body}`}>{section.subheading}</p>
                     )}
                   </div>
 
-                  <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
                     {section.items.map((item, idx) => (
-                      <div key={item.id} className={`rounded-2xl border p-6 shadow-sm ${tone.card}`}>
+                      <div key={item.id} className={`rounded-2xl border p-6 ${tone.card}`}>
                         <span
                           className="text-xs font-black uppercase tracking-widest"
-                          style={{ color: accentHex }}
+                          style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
                         >
                           {item.tag || `STEP 0${idx + 1}`}
                         </span>
-                        <h3 className={`mt-3 text-lg font-extrabold ${tone.heading}`}>{item.title}</h3>
-                        <p className={`mt-2 text-sm leading-relaxed ${tone.body}`}>{item.description}</p>
+                        <h3 className={`mt-3 font-display text-lg font-extrabold ${tone.heading}`}>
+                          {item.title}
+                        </h3>
+                        <p className={`mt-2 text-sm leading-relaxed ${tone.body}`}>
+                          {item.description}
+                        </p>
                       </div>
                     ))}
                   </div>
@@ -1053,20 +1196,23 @@ export function RestaurantLandingView({
                 key={section.id}
                 id={anchorId}
                 onClick={attrs.onClick}
-                className={`${attrs.className} ${tone.wrapper} py-16 sm:py-24`}
+                className={`${attrs.className} ${tone.wrapper} border-y ${tone.border} py-16 sm:py-24`}
               >
                 <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                   <div className="mx-auto max-w-2xl text-center">
                     {section.badge && (
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accentHex }}>
+                      <p
+                        className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                        style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
+                      >
                         {section.badge}
                       </p>
                     )}
-                    <h2 className={`mt-2 text-2xl font-black tracking-tight sm:text-4xl ${tone.heading}`}>
-                      {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                    <h2 className={`mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-4xl ${tone.heading}`}>
+                      {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                     </h2>
                     {section.subheading && (
-                      <p className={`mt-3 text-base ${tone.body}`}>{section.subheading}</p>
+                      <p className={`mt-3 text-sm sm:text-base ${tone.body}`}>{section.subheading}</p>
                     )}
                   </div>
 
@@ -1076,13 +1222,13 @@ export function RestaurantLandingView({
                       return (
                         <div
                           key={item.id}
-                          className={`flex flex-col rounded-3xl border p-7 sm:p-8 ${
+                          className={`flex flex-col rounded-3xl border p-6 sm:p-8 ${
                             isHi
-                              ? "border-amber-500/60 bg-[#1e1914] shadow-2xl"
+                              ? "border-primary/40 bg-white shadow-[0_24px_60px_-24px_rgba(124,58,237,0.28)] ring-1 ring-primary/20"
                               : tone.card
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <span
                               className="text-xs font-extrabold uppercase tracking-widest"
                               style={{ color: accentHex }}
@@ -1090,35 +1236,44 @@ export function RestaurantLandingView({
                               {item.tag || "PLAN"}
                             </span>
                             {isHi && (
-                              <span className="rounded-md bg-emerald-500/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+                              <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-primary">
                                 Most Popular
                               </span>
                             )}
                           </div>
-                          <h3 className={`mt-3 text-2xl font-black ${tone.heading}`}>{item.title}</h3>
+                          <h3 className={`mt-3 font-display text-2xl font-extrabold ${isHi ? "text-espresso" : tone.heading}`}>
+                            {item.title}
+                          </h3>
                           {item.metric && (
-                            <p className="mt-2 text-3xl font-black" style={{ color: accentHex }}>
+                            <p
+                              className="mt-2 font-display text-3xl font-black"
+                              style={{ color: accentHex }}
+                            >
                               {item.metric}
                             </p>
                           )}
                           {item.subtitle && (
-                            <p className={`mt-1 text-xs font-semibold ${tone.muted}`}>{item.subtitle}</p>
+                            <p className={`mt-1 text-xs font-semibold ${isHi ? "text-muted-foreground" : tone.muted}`}>
+                              {item.subtitle}
+                            </p>
                           )}
-                          <p className={`mt-4 text-sm leading-relaxed ${tone.body}`}>{item.description}</p>
+                          <p className={`mt-4 text-sm leading-relaxed ${isHi ? "text-muted-foreground" : tone.body}`}>
+                            {item.description}
+                          </p>
                           {item.bullets && item.bullets.length > 0 && (
-                            <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-5 text-sm">
+                            <ul className={`mt-6 space-y-2.5 border-t pt-5 text-sm ${isHi ? "border-border" : tone.divider}`}>
                               {item.bullets.map((b, bi) => (
                                 <li key={`${item.id}-pb-${bi}`} className="flex items-start gap-2.5">
-                                  <Check className="mt-0.5 size-4 shrink-0 text-emerald-400" />
-                                  <span className={tone.body}>{b}</span>
+                                  <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                                  <span className={isHi ? "text-foreground/85" : tone.body}>{b}</span>
                                 </li>
                               ))}
                             </ul>
                           )}
                           <a
                             href="#demo-form"
-                            className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-extrabold text-white transition hover:brightness-110"
-                            style={{ backgroundColor: isHi ? accentHex : "#2d2620" }}
+                            className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-extrabold text-white shadow-md transition hover:brightness-110"
+                            style={{ backgroundColor: isHi ? accentHex : "#1e1b4b" }}
                           >
                             Get Exact Quote &amp; Demo
                             <ArrowRight className="size-4" />
@@ -1143,19 +1298,22 @@ export function RestaurantLandingView({
                 <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                   <div className="mx-auto max-w-2xl text-center">
                     {section.badge && (
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accentHex }}>
+                      <p
+                        className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                        style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
+                      >
                         {section.badge}
                       </p>
                     )}
-                    <h2 className={`mt-2 text-2xl font-black tracking-tight sm:text-4xl ${tone.heading}`}>
-                      {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                    <h2 className={`mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-4xl ${tone.heading}`}>
+                      {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                     </h2>
                   </div>
                   <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {section.items.map((item) => (
                       <div key={item.id} className={`rounded-2xl border p-6 ${tone.card}`}>
                         {item.metric && (
-                          <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                          <p className={`text-xs font-extrabold uppercase tracking-wider ${tone.isDark ? "text-emerald-300" : "text-emerald-600"}`}>
                             {item.metric}
                           </p>
                         )}
@@ -1163,11 +1321,16 @@ export function RestaurantLandingView({
                           &ldquo;{item.description}&rdquo;
                         </p>
                         <div className="mt-5 flex items-center gap-2.5">
-                          <div className="flex size-9 items-center justify-center rounded-full bg-amber-500/15 text-amber-400">
+                          <div
+                            className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                            style={{ backgroundColor: `${accentHex}18`, color: tone.isDark ? "#c4b5fd" : accentHex }}
+                          >
                             <Store className="size-4" />
                           </div>
                           <div>
-                            <div className={`text-xs font-extrabold ${tone.heading}`}>{item.title}</div>
+                            <div className={`text-xs font-extrabold ${tone.heading}`}>
+                              {item.title}
+                            </div>
                             {item.subtitle && (
                               <div className={`text-[11px] ${tone.muted}`}>{item.subtitle}</div>
                             )}
@@ -1192,19 +1355,22 @@ export function RestaurantLandingView({
                 <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
                   <div className="text-center">
                     {section.badge && (
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accentHex }}>
+                      <p
+                        className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                        style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
+                      >
                         {section.badge}
                       </p>
                     )}
-                    <h2 className={`mt-2 text-2xl font-black tracking-tight sm:text-4xl ${tone.heading}`}>
-                      {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                    <h2 className={`mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-4xl ${tone.heading}`}>
+                      {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                     </h2>
                   </div>
                   <div className="mt-10 space-y-3">
                     {section.items.map((item) => {
                       const isOpen = openFaqId === item.id;
                       return (
-                        <div key={item.id} className={`rounded-2xl border overflow-hidden ${tone.card}`}>
+                        <div key={item.id} className={`overflow-hidden rounded-2xl border ${tone.card}`}>
                           <button
                             type="button"
                             onClick={(e) => {
@@ -1215,11 +1381,15 @@ export function RestaurantLandingView({
                           >
                             <span>{item.title}</span>
                             <ChevronDown
-                              className={`size-4 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                              className={`size-4 shrink-0 transition-transform ${
+                                isOpen ? "rotate-180 text-primary" : ""
+                              }`}
                             />
                           </button>
                           {isOpen && (
-                            <div className={`border-t px-5 py-4 text-sm leading-relaxed ${tone.border} ${tone.body}`}>
+                            <div
+                              className={`border-t px-5 py-4 text-sm leading-relaxed ${tone.divider} ${tone.body}`}
+                            >
                               {item.description}
                             </div>
                           )}
@@ -1243,30 +1413,35 @@ export function RestaurantLandingView({
                 <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
                   <div>
                     {section.badge && (
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accentHex }}>
+                      <p
+                        className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                        style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
+                      >
                         {section.badge}
                       </p>
                     )}
-                    <h2 className={`mt-2 text-3xl font-black tracking-tight sm:text-4xl ${tone.heading}`}>
-                      {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                    <h2 className={`mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl ${tone.heading}`}>
+                      {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                     </h2>
                     {section.subheading && (
-                      <p className={`mt-4 text-base leading-relaxed ${tone.body}`}>{section.subheading}</p>
+                      <p className={`mt-4 text-sm leading-relaxed sm:text-base ${tone.body}`}>
+                        {section.subheading}
+                      </p>
                     )}
                     {section.body && (
-                      <p className={`mt-4 text-sm font-semibold ${tone.muted}`}>{section.body}</p>
+                      <p className={`mt-3 text-sm font-semibold ${tone.muted}`}>{section.body}</p>
                     )}
-                    <div className="mt-6 space-y-2.5 text-sm font-semibold text-[#e6dfd6]">
+                    <div className={`mt-6 space-y-2.5 text-sm font-semibold ${tone.isDark ? "text-indigo-100" : "text-espresso"}`}>
                       <div className="flex items-center gap-2.5">
-                        <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />
+                        <CheckCircle2 className={`size-4 shrink-0 ${tone.isDark ? "text-emerald-300" : "text-emerald-600"}`} />
                         Live demo with POS, KDS, Website, Rider &amp; QR screens
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />
+                        <CheckCircle2 className={`size-4 shrink-0 ${tone.isDark ? "text-emerald-300" : "text-emerald-600"}`} />
                         Custom savings estimate for your exact branch orders
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />
+                        <CheckCircle2 className={`size-4 shrink-0 ${tone.isDark ? "text-emerald-300" : "text-emerald-600"}`} />
                         Zero commission · Launch in 7 days
                       </div>
                     </div>
@@ -1291,24 +1466,25 @@ export function RestaurantLandingView({
             >
               <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
                 {section.badge && (
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accentHex }}>
+                  <p
+                    className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                    style={{ color: tone.isDark ? "#c4b5fd" : accentHex }}
+                  >
                     {section.badge}
                   </p>
                 )}
-                <h2 className={`mt-2 text-2xl font-black tracking-tight sm:text-4xl ${tone.heading}`}>
-                  {renderHighlightedHeading(section.heading, section.highlight, accentHex)}
+                <h2 className={`mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-4xl ${tone.heading}`}>
+                  {renderHighlightedHeading(section.heading, section.highlight, tone.isDark ? "#c4b5fd" : accentHex)}
                 </h2>
                 {section.subheading && (
                   <p className={`mt-3 text-base font-medium ${tone.body}`}>{section.subheading}</p>
                 )}
-                {section.body && (
-                  <p className={`mt-2 text-sm ${tone.muted}`}>{section.body}</p>
-                )}
+                {section.body && <p className={`mt-2 text-sm ${tone.muted}`}>{section.body}</p>}
                 {section.primaryCtaLabel && (
                   <div className="mt-6">
                     <a
                       href={resolveHref(section.primaryCtaHref)}
-                      className="inline-flex h-12 items-center gap-2 rounded-xl px-7 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110"
+                      className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110"
                       style={{ backgroundColor: accentHex }}
                     >
                       {section.primaryCtaLabel}
@@ -1322,43 +1498,51 @@ export function RestaurantLandingView({
         })}
       </main>
 
-      {/* Standalone Restaurant Footer */}
-      <footer className="border-t border-[#2b2620] bg-[#0c0a09] py-12 text-[#b8ada2]">
+      {/* Standalone Frosted Glass Footer matching main website theme */}
+      <footer className="border-t border-white/80 bg-white/65 py-12 text-foreground backdrop-blur-2xl">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-[1.3fr_1fr_1fr]">
             <div>
               <div className="flex items-center gap-2.5">
                 <div
-                  className="flex size-9 items-center justify-center rounded-xl text-white"
+                  className="flex size-9 items-center justify-center rounded-xl text-white shadow-sm"
                   style={{ backgroundColor: accentHex }}
                 >
                   <UtensilsCrossed className="size-4.5" />
                 </div>
-                <span className="text-base font-black tracking-tight text-white">
+                <span className="font-display text-base font-extrabold tracking-tight text-espresso">
                   {g.brandName}
                 </span>
               </div>
-              <p className="mt-3 max-w-md text-xs leading-relaxed text-[#9f958a]">
+              <p className="mt-3 max-w-md text-xs leading-relaxed text-muted-foreground">
                 {g.footerNote}
               </p>
             </div>
 
             <div className="space-y-2 text-xs">
-              <div className="font-extrabold uppercase tracking-wider text-white">Quick Links</div>
-              <div className="flex flex-col gap-1.5 pt-1">
+              <div className="font-extrabold uppercase tracking-wider text-espresso">
+                Quick Links
+              </div>
+              <div className="flex flex-col gap-1.5 pt-1 text-muted-foreground">
                 {navLinks.map((lnk) => (
-                  <a key={lnk.href} href={lnk.href} className="hover:text-white transition-colors">
+                  <a
+                    key={lnk.href}
+                    href={lnk.href}
+                    className="font-semibold transition-colors hover:text-primary"
+                  >
                     {lnk.label}
                   </a>
                 ))}
-                <a href="#demo-form" className="hover:text-white transition-colors">
+                <a href="#demo-form" className="font-semibold transition-colors hover:text-primary">
                   Book Live Demo
                 </a>
               </div>
             </div>
 
-            <div className="space-y-2 text-xs">
-              <div className="font-extrabold uppercase tracking-wider text-white">Direct Contact</div>
+            <div className="space-y-2 text-xs text-muted-foreground">
+              <div className="font-extrabold uppercase tracking-wider text-espresso">
+                Direct Contact
+              </div>
               {g.footerAddress && (
                 <p className="flex items-start gap-2 pt-1">
                   <MapPin className="mt-0.5 size-3.5 shrink-0" style={{ color: accentHex }} />
@@ -1368,7 +1552,10 @@ export function RestaurantLandingView({
               {g.footerPhone && (
                 <p className="flex items-center gap-2">
                   <Phone className="size-3.5 shrink-0" style={{ color: accentHex }} />
-                  <a href={`tel:${g.footerPhone.replace(/\s+/g, "")}`} className="hover:text-white">
+                  <a
+                    href={`tel:${g.footerPhone.replace(/\s+/g, "")}`}
+                    className="font-semibold hover:text-primary"
+                  >
                     {g.footerPhone}
                   </a>
                 </p>
@@ -1376,7 +1563,7 @@ export function RestaurantLandingView({
               {g.footerEmail && (
                 <p className="flex items-center gap-2">
                   <Mail className="size-3.5 shrink-0" style={{ color: accentHex }} />
-                  <a href={`mailto:${g.footerEmail}`} className="hover:text-white">
+                  <a href={`mailto:${g.footerEmail}`} className="font-semibold hover:text-primary">
                     {g.footerEmail}
                   </a>
                 </p>
@@ -1384,13 +1571,13 @@ export function RestaurantLandingView({
             </div>
           </div>
 
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[#221e1a] pt-6 text-[11px] text-[#7f756b]">
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-espresso/10 pt-6 text-[11px] text-muted-foreground">
             <p>{g.footerCopyright}</p>
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-emerald-400 hover:underline"
+              className="font-bold text-emerald-600 hover:underline"
             >
               WhatsApp Restaurant Team →
             </a>
@@ -1405,7 +1592,7 @@ export function RestaurantLandingView({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp for 5-in-1 Restaurant OS"
-          className="fixed bottom-5 right-5 z-50 inline-flex h-13 items-center gap-2 rounded-full bg-emerald-500 px-5 text-sm font-extrabold text-white shadow-2xl transition hover:scale-105 hover:bg-emerald-600"
+          className="fixed bottom-4 right-4 z-50 inline-flex h-12 items-center gap-2 rounded-full bg-[#25D366] px-4 text-xs font-extrabold text-white shadow-[0_14px_30px_-8px_rgba(37,211,102,0.75)] transition hover:scale-105 hover:bg-[#1fb858] sm:bottom-5 sm:right-5 sm:h-13 sm:px-5 sm:text-sm"
         >
           <MessageCircle className="size-5" />
           <span className="hidden sm:inline">WhatsApp Demo</span>

@@ -404,7 +404,7 @@ function AdminLandingPageBuilder() {
                     <label className="mb-1 block font-bold">Pick</label>
                     <input
                       type="color"
-                      value={/^#[0-9a-fA-F]{6}$/.test(draft.global.accentHex) ? draft.global.accentHex : "#D97706"}
+                      value={/^#[0-9a-fA-F]{6}$/.test(draft.global.accentHex) ? draft.global.accentHex : "#7C3AED"}
                       onChange={(e) => updateGlobal("accentHex", e.target.value)}
                       className="h-9 w-full cursor-pointer rounded-lg border border-border"
                     />
@@ -641,10 +641,10 @@ function AdminLandingPageBuilder() {
                         }
                         className="h-7 rounded border border-border bg-background px-2 text-[11px] font-bold"
                       >
-                        <option value="dark">Dark Espresso</option>
-                        <option value="charcoal">Charcoal</option>
-                        <option value="cream">Warm Cream</option>
-                        <option value="amber_tint">Amber Tint</option>
+                        <option value="cream">Glass Light (Site Theme)</option>
+                        <option value="amber_tint">Soft Lavender Tint</option>
+                        <option value="charcoal">Deep Indigo Band</option>
+                        <option value="dark">Midnight Indigo</option>
                       </select>
                     </div>
 
@@ -923,9 +923,9 @@ function AdminLandingPageBuilder() {
         </aside>
 
         {/* Right Live Split-Screen Preview */}
-        <section className="max-h-[calc(100vh-190px)] overflow-auto rounded-xl border border-border bg-[#0c0a09] p-2">
+        <section className="max-h-[calc(100vh-190px)] overflow-auto rounded-xl border border-border bg-[#eef2fb] p-2">
           <div
-            className={`mx-auto overflow-hidden rounded-lg border border-[#2d2620] shadow-2xl transition-all ${
+            className={`mx-auto overflow-hidden rounded-xl border border-border bg-white shadow-xl transition-all ${
               previewDevice === "mobile" ? "max-w-[390px]" : "w-full"
             }`}
           >

@@ -312,60 +312,7 @@ export function SiteHeader() {
               </div>
             </div>
 
-            {/* 5. About dropdown */}
-            <div className="service-nav-group">
-              <Link
-                to="/about"
-                className="nav-link"
-                activeProps={{ className: "nav-link active" }}
-              >
-                <span>About</span>
-                <ChevronDown className="size-3.5 opacity-70 transition-transform duration-200" />
-              </Link>
-              <div className="service-nav-menu" style={{ width: "330px" }}>
-                <div className="p-1 space-y-1">
-                  <span className="service-nav-group-label">About AYMO DIGITAL</span>
-                  <Link
-                    to="/about"
-                    className="block rounded-xl p-2.5 hover:bg-primary/10 transition-colors"
-                  >
-                    <div className="text-xs font-bold text-espresso">About Us &amp; Standards</div>
-                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
-                      Our mission, operating principles, and global presence.
-                    </p>
-                  </Link>
-                  <Link
-                    to="/directors"
-                    className="block rounded-xl p-2.5 hover:bg-primary/10 transition-colors"
-                  >
-                    <div className="text-xs font-bold text-espresso">Leadership &amp; Directors</div>
-                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
-                      Meet Founder Moez Rehman &amp; Partner Malaika Jahangir.
-                    </p>
-                  </Link>
-                  <Link
-                    to="/team"
-                    className="block rounded-xl p-2.5 hover:bg-primary/10 transition-colors"
-                  >
-                    <div className="text-xs font-bold text-espresso">Specialist Team</div>
-                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
-                      Our engineers, media buyers, and product designers.
-                    </p>
-                  </Link>
-                  <Link
-                    to="/careers"
-                    className="block rounded-xl p-2.5 hover:bg-primary/10 transition-colors"
-                  >
-                    <div className="text-xs font-bold text-espresso">Careers &amp; Open Roles</div>
-                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
-                      Apply directly with your portfolio and CV.
-                    </p>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            {/* 6. Tools & Proof dropdown */}
+            {/* 5. Tools & Proof dropdown */}
             <div className="service-nav-group">
               <Link
                 to="/portal-demo"
@@ -441,12 +388,61 @@ export function SiteHeader() {
               </div>
             </div>
 
-            {/* 7. Blog */}
+            {/* 6. Blog */}
             <Link to="/blog" className="nav-link" activeProps={{ className: "nav-link active" }}>
               Blog
             </Link>
 
-            {/* 7. Contact */}
+            {/* 7. About dropdown */}
+            <div className="service-nav-group">
+              <Link
+                to="/about"
+                className="nav-link"
+                activeProps={{ className: "nav-link active" }}
+              >
+                <span>About</span>
+                <ChevronDown className="size-3.5 opacity-70 transition-transform duration-200" />
+              </Link>
+              <div className="service-nav-menu" style={{ width: "330px" }}>
+                <div className="p-1 space-y-1">
+                  <span className="service-nav-group-label">About AYMO DIGITAL</span>
+                  <Link
+                    to="/about"
+                    className="block rounded-xl p-2.5 hover:bg-primary/10 transition-colors"
+                  >
+                    <div className="text-xs font-bold text-espresso">About Us &amp; Standards</div>
+                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                      Our mission, operating principles, and global presence.
+                    </p>
+                  </Link>
+                  <Link
+                    to="/directors"
+                    className="block rounded-xl p-2.5 hover:bg-primary/10 transition-colors"
+                  >
+                    <div className="text-xs font-bold text-espresso">Leadership &amp; Directors</div>
+                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                      Meet Founder Moez Rehman &amp; Partner Malaika Jahangir.
+                    </p>
+                  </Link>
+                  <Link
+                    to="/team"
+                    className="block rounded-xl p-2.5 hover:bg-primary/10 transition-colors"
+                  >
+                    <div className="text-xs font-bold text-espresso">Specialist Team</div>
+                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                      Our engineers, media buyers, and product designers.
+                    </p>
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* 8. Careers */}
+            <Link to="/careers" className="nav-link" activeProps={{ className: "nav-link active" }}>
+              Careers
+            </Link>
+
+            {/* 9. Contact */}
             <Link to="/contact" className="nav-link" activeProps={{ className: "nav-link active" }}>
               Contact
             </Link>
@@ -636,7 +632,44 @@ export function SiteHeader() {
               </div>
             </div>
 
-            {/* 5. About */}
+            {/* 5. Tools & Proof */}
+            <div className="border-b border-espresso/10 py-2.5">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-primary mb-1">
+                Tools &amp; Proof
+              </div>
+              <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 pl-2">
+                <Link to="/free-audit" onClick={() => setOpen(false)} className="py-1 text-xs font-semibold text-espresso hover:text-primary">
+                  • SEO Audit &amp; Compare
+                </Link>
+                <Link to="/portal-demo" onClick={() => setOpen(false)} className="py-1 text-xs font-semibold text-espresso hover:text-primary">
+                  • Portal Sandbox
+                </Link>
+                <Link to="/scope" onClick={() => setOpen(false)} className="py-1 text-xs font-semibold text-espresso hover:text-primary">
+                  • Scope &amp; Roadmap
+                </Link>
+                <Link to="/guarantee" onClick={() => setOpen(false)} className="py-1 text-xs font-semibold text-espresso hover:text-primary">
+                  • Ownership Guarantee
+                </Link>
+                <Link to="/roi-calculator" onClick={() => setOpen(false)} className="py-1 text-xs font-semibold text-espresso hover:text-primary">
+                  • ROI Calculator
+                </Link>
+                <Link to="/proof" onClick={() => setOpen(false)} className="py-1 text-xs font-semibold text-espresso hover:text-primary">
+                  • Live Delivery Proof
+                </Link>
+              </div>
+            </div>
+
+            {/* 6. Blog */}
+            <Link
+              to="/blog"
+              onClick={() => setOpen(false)}
+              className="border-b border-espresso/10 py-3 text-[15px] font-bold text-espresso hover:text-primary flex items-center justify-between"
+            >
+              <span>Blog &amp; Insights</span>
+              <ArrowRight className="size-4 opacity-50" />
+            </Link>
+
+            {/* 7. About */}
             <div className="border-b border-espresso/10 py-2.5">
               <div className="text-[11px] font-extrabold uppercase tracking-wider text-primary mb-1">
                 About
@@ -653,24 +686,25 @@ export function SiteHeader() {
                   <span>Specialist Team</span>
                   <span className="text-xs font-medium text-muted-foreground">7 Specialists</span>
                 </Link>
-                <Link to="/careers" onClick={() => setOpen(false)} className="py-1.5 text-sm font-bold text-espresso hover:text-primary flex items-center justify-between">
-                  <span>Careers &amp; Open Roles</span>
-                  <span className="text-xs font-medium text-primary">Hiring</span>
-                </Link>
               </div>
             </div>
 
-            {/* 6. Blog */}
+            {/* 8. Careers */}
             <Link
-              to="/blog"
+              to="/careers"
               onClick={() => setOpen(false)}
               className="border-b border-espresso/10 py-3 text-[15px] font-bold text-espresso hover:text-primary flex items-center justify-between"
             >
-              <span>Blog &amp; Insights</span>
+              <span className="flex items-center gap-2">
+                Careers
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary">
+                  Hiring
+                </span>
+              </span>
               <ArrowRight className="size-4 opacity-50" />
             </Link>
 
-            {/* 7. Contact */}
+            {/* 9. Contact */}
             <Link
               to="/contact"
               onClick={() => setOpen(false)}

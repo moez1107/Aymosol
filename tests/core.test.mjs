@@ -2072,9 +2072,17 @@ test("Careers & ATS: CV validation, HTML-escaped emails, slugging, and admin aut
   assert.equal(slugifyJobTitle("Senior React & Node.js Engineer!"), "senior-react-node-js-engineer");
   assert.ok(DEFAULT_JOB_OPENINGS.length >= 3);
 
-  // 3. Files, auth guards, nav & SEO wiring
-  assert.ok(fs.existsSync(path.resolve("src/routes/careers.tsx")));
+  // 3. Files, dedicated job detail routes, navbar order, auth guards, nav & SEO wiring
+  assert.ok(fs.existsSync(path.resolve("src/routes/careers.index.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/careers.$slug.tsx")));
+  assert.ok(fs.existsSync(path.resolve("src/routes/api/careers/$slug.ts")));
+  assert.ok(fs.existsSync(path.resolve("src/components/careers/JobApplicationForm.tsx")));
+  assert.equal(fs.existsSync(path.resolve("src/routes/careers.tsx")), false, "Old careers.tsx must be replaced by careers.index.tsx");
   assert.ok(fs.existsSync(path.resolve("src/routes/_authenticated/admin.careers.tsx")));
+  const siteSrc = fs.readFileSync(path.resolve("src/components/site.tsx"), "utf8");
+  assert.ok(siteSrc.includes('/* 8. Careers */'));
+  assert.ok(siteSrc.indexOf('/* 7. About dropdown */') < siteSrc.indexOf('/* 8. Careers */'));
+  assert.ok(siteSrc.indexOf('/* 8. Careers */') < siteSrc.indexOf('/* 9. Contact */'));
   const adminApi = fs.readFileSync(path.resolve("src/routes/api/admin/careers.ts"), "utf8");
   assert.ok(adminApi.includes("authorizeAdminBearer"));
   const pubApi = fs.readFileSync(path.resolve("src/routes/api/careers/index.ts"), "utf8");

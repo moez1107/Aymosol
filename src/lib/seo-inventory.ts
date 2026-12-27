@@ -2,6 +2,7 @@ import { services } from "./services-data";
 import { articles, getBlogCategories } from "./blog-data";
 import { directors } from "./company-data";
 import { portfolioProjects } from "./case-studies";
+import { DEFAULT_JOB_OPENINGS } from "./careers-helpers";
 
 export const SITE_ORIGIN = "https://aymo.digital";
 
@@ -838,6 +839,25 @@ export function getFullPublicUrlInventory(
     },
   ];
 
+  const careerJobUrls: InventoryUrl[] = DEFAULT_JOB_OPENINGS.filter((j) => j.status === "open").map((j) => ({
+    url: `/careers/${j.slug}`,
+    title: `${j.title} — Careers | AYMO Digital`,
+    description: j.summary,
+    pageType: "about",
+    parentPath: "/careers",
+    canonical: buildAbsoluteUrl(`/careers/${j.slug}`),
+    indexable: true,
+    includeInSitemap: true,
+    changefreq: "weekly",
+    priority: 0.75,
+    searchIntent: "informational",
+    primaryKeyword: j.title.toLowerCase(),
+    h1Count: 1,
+    internalLinksCount: 3,
+    hasSchema: true,
+    lastModified: toSitemapIsoDate(j.updatedAt),
+  }));
+
   return [
     ...STATIC_PUBLIC_INVENTORY,
     ...toolUrls,
@@ -847,6 +867,7 @@ export function getFullPublicUrlInventory(
     ...blogCategoryUrls,
     ...blogUrls,
     ...locationUrls,
+    ...careerJobUrls,
   ];
 }
 
