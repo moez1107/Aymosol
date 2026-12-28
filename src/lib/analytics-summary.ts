@@ -93,6 +93,7 @@ export interface AnalyticsSummaryPayload {
     whatsappClicks: number;
     bookingClicks: number;
     bookingSubmits: number;
+    dbBookingsCount: number;
     quoteClicks: number;
     quoteSubmits: number;
     callClicks: number;
@@ -503,6 +504,7 @@ export function buildAnalyticsSummary(params: {
       whatsappClicks,
       bookingClicks,
       bookingSubmits,
+      dbBookingsCount: leads.filter((l) => l.kind === "Booking").length,
       quoteClicks,
       quoteSubmits,
       callClicks,

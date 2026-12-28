@@ -8,6 +8,8 @@ import { directorBySlug, directors, slugifyName, type Director } from "@/lib/com
 import { buildAbsoluteUrl } from "@/lib/seo-inventory";
 import { buildBreadcrumbSchema, buildPersonSchema, buildWebPageSchema } from "@/lib/schema-engine";
 import { dbSelect } from "@/lib/rest";
+import { buildDynamicWhatsAppUrl, useBrandSettings } from "@/lib/seo-store";
+import { useSiteSettings } from "@/lib/site-settings";
 
 interface CmsDirectorRow extends Record<string, unknown> {
   slug?: string;
@@ -37,7 +39,7 @@ function rowToDirector(r: CmsDirectorRow, fallback?: Director): Director {
     .join("")
     .slice(0, 2)
     .toUpperCase();
-  const phoneDigits = r.phone ? String(r.phone).replace(/[^\d]/g, "") : "923173712950";
+  const phoneDigits = r.phone ? String(r.phone).replace(/[^\d]/g, "") : "";
   const shortBio = r.bio ? String(r.bio) : fallback?.shortBio || "";
   const overview = r.long_bio ? String(r.long_bio) : fallback?.overview || shortBio;
   return {
@@ -63,7 +65,9 @@ function rowToDirector(r: CmsDirectorRow, fallback?: Director): Director {
       : fallback?.personalMessage || "",
     whatsapp:
       fallback?.whatsapp ||
-      `https://wa.me/${phoneDigits}?text=${encodeURIComponent(`Hi ${name.split(" ")[0]}, I'd like to discuss a project.`)}`,
+      (phoneDigits
+        ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(`Hi ${name.split(" ")[0]}, I'd like to discuss a project.`)}`
+        : ""),
     ...(r.email ? { email: String(r.email) } : fallback?.email ? { email: fallback.email } : {}),
     ...(r.linkedin_url
       ? { linkedin: String(r.linkedin_url) }
@@ -110,6 +114,8 @@ export const Route = createFileRoute("/directors/$slug")({
 
 function DirectorProfilePage() {
   const { slug, staticDirector } = Route.useLoaderData();
+  const { brand } = useBrandSettings();
+  const { settings } = useSiteSettings();
   const [person, setPerson] = useState<Director | null>(staticDirector);
   const [loading, setLoading] = useState(!staticDirector);
   const [otherDirectors, setOtherDirectors] = useState<Director[]>(() =>
@@ -179,6 +185,10 @@ function DirectorProfilePage() {
   }
 
   const firstName = person.name.split(" ")[0];
+  const dynamicWaNumber = brand.whatsapp_number?.trim() || settings.whatsapp_number?.trim() || "";
+  const directorWhatsAppUrl =
+    person.whatsapp ||
+    buildDynamicWhatsAppUrl(dynamicWaNumber, `Hi ${firstName}, I'd like to discuss a project.`);
 
   const schemas = [
     buildWebPageSchema({
@@ -262,12 +272,14 @@ function DirectorProfilePage() {
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Button asChild variant="hero" size="lg" className="rounded-full px-6">
-                    <a href={person.whatsapp} target="_blank" rel="noopener noreferrer">
-                      <MessageCircle className="size-4" />
-                      Message {firstName} on WhatsApp
-                    </a>
-                  </Button>
+                  {directorWhatsAppUrl && (
+                    <Button asChild variant="hero" size="lg" className="rounded-full px-6">
+                      <a href={directorWhatsAppUrl} target="_blank" rel="noopener noreferrer">
+                        <MessageCircle className="size-4" />
+                        Message {firstName} on WhatsApp
+                      </a>
+                    </Button>
+                  )}
                   {person.email && (
                     <Button asChild variant="outline" size="lg" className="ios-glass-clear rounded-full px-6">
                       <a href={`mailto:${person.email}`}>

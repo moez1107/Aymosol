@@ -391,7 +391,7 @@ function AnalyticsPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <KpiCard icon={Users} label="Unique Visitors" value={k.uniqueVisitors} sub={`${k.pageViews.toLocaleString()} total page views`} accent="indigo" />
             <KpiCard icon={MessageCircle} label="WhatsApp Clicks" value={k.whatsappClicks} sub="Floating + mobile bar + links" accent="emerald" />
-            <KpiCard icon={CalendarCheck} label="Contact & Booking Visits" value={k.contactVisits} sub={`${k.bookingClicks} booking CTA · ${k.bookingSubmits} booked`} accent="amber" />
+            <KpiCard icon={CalendarCheck} label="Contact & Booking Visits" value={k.contactVisits} sub={`${k.bookingClicks} booking CTA · ${k.dbBookingsCount} saved booking${k.dbBookingsCount === 1 ? "" : "s"}`} accent="amber" />
             <KpiCard icon={Target} label="Total Leads & Submits" value={k.totalLeads} sub={`${k.conversionRate}% intent+lead rate`} accent="violet" />
           </div>
 

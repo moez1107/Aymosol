@@ -504,6 +504,41 @@ export function useBrandSettings() {
         return { savedToDb: false, error: error.message };
       }
       emitBrand({ dbMissing: false });
+
+      // Best-effort DB sync to site_settings so both Admin panels stay identical.
+      try {
+        const waDigits = (normalized.whatsapp_number || "").trim();
+        const primaryPhone = (normalized.business_phone || "").trim();
+        const secondaryPhone = String(normalized.organization_schema?.["secondary_phone"] ?? "").trim();
+        const waMsg = String(normalized.organization_schema?.["whatsapp_message"] ?? "").trim();
+        const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+        if (waDigits) patch["whatsapp_number"] = waDigits;
+        if (primaryPhone) patch["phone_primary"] = primaryPhone;
+        if (secondaryPhone) patch["phone_secondary"] = secondaryPhone;
+        if (waMsg) patch["whatsapp_message"] = waMsg;
+        if (Object.keys(patch).length > 1) {
+          const { data: existingSite } = await table("site_settings")
+            .select("id")
+            .eq("id", "default")
+            .maybeSingle();
+          if (existingSite) {
+            await table("site_settings").update(patch).eq("id", "default");
+          }
+          if (typeof window !== "undefined") {
+            const rawSite = window.localStorage.getItem("aymo_site_settings_v1");
+            if (rawSite) {
+              const parsedSite = JSON.parse(rawSite) as Record<string, unknown>;
+              window.localStorage.setItem(
+                "aymo_site_settings_v1",
+                JSON.stringify({ ...parsedSite, ...patch }),
+              );
+            }
+          }
+        }
+      } catch {
+        // Non-blocking: brand_settings already saved cleanly.
+      }
+
       void logSeoAuditEvent({
         action: "brand_settings.update",
         entityType: "brand_settings",

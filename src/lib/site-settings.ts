@@ -356,12 +356,53 @@ export function useSiteSettings(): SettingsSnapshot {
   return snapshot;
 }
 
+export function resolvePrimaryWhatsApp(
+  settings: Pick<SiteSettings, "whatsapp_number">,
+  brand?: { whatsapp_number?: string | null } | null,
+): string {
+  return settings.whatsapp_number?.trim() || brand?.whatsapp_number?.trim() || "";
+}
+
+export function resolvePrimaryPhone(
+  settings: Pick<SiteSettings, "phone_primary">,
+  brand?: { business_phone?: string | null } | null,
+): string {
+  return settings.phone_primary?.trim() || brand?.business_phone?.trim() || "";
+}
+
 export async function saveSiteSettings(
   next: SiteSettings,
 ): Promise<{ ok: boolean; savedToDb: boolean; error?: string }> {
   const normalized = normalizeSettings(next);
   // Always update local cache & live listeners instantly
   writeCachedSettings(normalized);
+
+  // Sync live WhatsApp / Phone contact numbers into Brand Settings local cache + listeners
+  // so components reading useBrandSettings() immediately switch to the newly saved Admin CTA number.
+  if (typeof window !== "undefined") {
+    try {
+      const rawBrand = window.localStorage.getItem("aymo_brand_settings_v1");
+      const parsedBrand = rawBrand ? (JSON.parse(rawBrand) as Record<string, unknown>) : {};
+      const existingOrg =
+        parsedBrand["organization_schema"] && typeof parsedBrand["organization_schema"] === "object"
+          ? (parsedBrand["organization_schema"] as Record<string, unknown>)
+          : {};
+      const patchedBrand: Record<string, unknown> = {
+        ...parsedBrand,
+        business_phone: normalized.phone_primary.trim(),
+        whatsapp_number: normalized.whatsapp_number.trim(),
+        organization_schema: {
+          ...existingOrg,
+          secondary_phone: normalized.phone_secondary.trim(),
+          whatsapp_message: normalized.whatsapp_message.trim(),
+        },
+      };
+      window.localStorage.setItem("aymo_brand_settings_v1", JSON.stringify(patchedBrand));
+      window.dispatchEvent(new CustomEvent("aymo:brand-settings-updated", { detail: patchedBrand }));
+    } catch {
+      // ignore localStorage errors
+    }
+  }
 
   try {
     const { error } = await settingsTable().upsert(
@@ -379,6 +420,36 @@ export async function saveSiteSettings(
         savedToDb: false,
         error: error.message,
       };
+    }
+
+    // Best-effort DB sync to brand_settings so an older brand_settings.whatsapp_number never overrides Admin Settings.
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const brandTable = (supabase.from as any)("brand_settings");
+      const { data: existingRow } = await brandTable
+        .select("id, organization_schema")
+        .eq("id", "default")
+        .maybeSingle();
+      if (existingRow) {
+        const existingOrg =
+          existingRow.organization_schema && typeof existingRow.organization_schema === "object"
+            ? (existingRow.organization_schema as Record<string, unknown>)
+            : {};
+        await brandTable
+          .update({
+            business_phone: normalized.phone_primary.trim(),
+            whatsapp_number: normalized.whatsapp_number.trim(),
+            organization_schema: {
+              ...existingOrg,
+              secondary_phone: normalized.phone_secondary.trim(),
+              whatsapp_message: normalized.whatsapp_message.trim(),
+            },
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", "default");
+      }
+    } catch {
+      // Non-blocking: site_settings itself already saved cleanly.
     }
 
     return { ok: true, savedToDb: true };

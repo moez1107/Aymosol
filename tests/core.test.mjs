@@ -2461,6 +2461,43 @@ test("10/10 audit hardening: normalized SQL schema, distributed rate limiter, ov
   assert.ok(overlaysSrc.includes("!showActivePerkBar"));
 });
 
+test("55) Bookings RLS compliance, real DB booking count, and dynamic Admin CTA numbers", () => {
+  const contactSrc = fs.readFileSync(path.resolve("src/routes/contact.tsx"), "utf8");
+  const rlsSql = fs.readFileSync(path.resolve("supabase/full-setup.sql"), "utf8");
+  assert.ok(rlsSql.includes("status = 'new'::text"));
+  assert.ok(contactSrc.includes('status: "new"'));
+  assert.ok(contactSrc.includes("is_read: false"));
+  assert.equal(contactSrc.includes('status: "pending"'), false);
+  assert.ok(contactSrc.includes("isBooking && bookingSaved"));
+
+  const analyticsSumSrc = fs.readFileSync(path.resolve("src/lib/analytics-summary.ts"), "utf8");
+  assert.ok(analyticsSumSrc.includes("dbBookingsCount"));
+  const adminAnalyticsSrc = fs.readFileSync(path.resolve("src/routes/_authenticated/admin.analytics.tsx"), "utf8");
+  assert.ok(adminAnalyticsSrc.includes("k.dbBookingsCount"));
+
+  const landingHelpersSrc = fs.readFileSync(path.resolve("src/lib/landing-page-helpers.ts"), "utf8");
+  assert.equal(landingHelpersSrc.includes('"923001234567"'), false);
+  assert.equal(landingHelpersSrc.includes('"+92 300 1234567"'), false);
+
+  const landingViewSrc = fs.readFileSync(path.resolve("src/components/landing/RestaurantLandingView.tsx"), "utf8");
+  assert.ok(landingViewSrc.includes("useSiteSettings"));
+  assert.ok(landingViewSrc.includes("useBrandSettings"));
+
+  const directorSlugSrc = fs.readFileSync(path.resolve("src/routes/directors.$slug.tsx"), "utf8");
+  assert.equal(directorSlugSrc.includes('"923173712950"'), false);
+  assert.ok(directorSlugSrc.includes("useSiteSettings"));
+
+  const freeAuditSrc = fs.readFileSync(path.resolve("src/routes/free-audit.tsx"), "utf8");
+  assert.ok(freeAuditSrc.includes("settings.whatsapp_number"));
+
+  const siteSettingsSrc = fs.readFileSync(path.resolve("src/lib/site-settings.ts"), "utf8");
+  assert.ok(siteSettingsSrc.includes("aymo:brand-settings-updated"));
+  assert.ok(siteSettingsSrc.includes('("brand_settings")'));
+
+  const seoStoreSrc = fs.readFileSync(path.resolve("src/lib/seo-store.ts"), "utf8");
+  assert.ok(seoStoreSrc.includes('table("site_settings").update(patch)'));
+});
+
 
 
 

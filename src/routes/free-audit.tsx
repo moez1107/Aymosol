@@ -22,6 +22,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/schema-engine";
 import { getStoredAttribution, getStoredReferralCode } from "@/lib/attribution";
 import { useBrandSettings } from "@/lib/seo-store";
+import { useSiteSettings } from "@/lib/site-settings";
 import type { LiveAuditReport } from "@/lib/free-audit-helpers";
 import type { CompetitorBattlecard } from "@/lib/batch2-helpers";
 import { saveJourneyItem } from "@/lib/continuity";
@@ -61,6 +62,7 @@ function barColor(score: number) {
 
 function FreeAuditPage() {
   const { brand } = useBrandSettings();
+  const { settings } = useSiteSettings();
   const [mode, setMode] = useState<"scan" | "compare">("scan");
   const [domainInput, setDomainInput] = useState("");
   const [competitorInput, setCompetitorInput] = useState("");
@@ -245,7 +247,7 @@ function FreeAuditPage() {
     }
   }
 
-  const waClean = (brand.whatsapp_number || "").replace(/\D/g, "");
+  const waClean = (brand.whatsapp_number?.trim() || settings.whatsapp_number?.trim() || "").replace(/\D/g, "");
   const waHref =
     report && waClean
       ? `https://wa.me/${waClean}?text=${encodeURIComponent(

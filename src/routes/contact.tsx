@@ -207,55 +207,69 @@ function ContactPage() {
 
     try {
       const errors: string[] = [];
+      const cleanName = formData.name.trim().slice(0, 200);
+      const cleanEmail = formData.businessEmail.trim().toLowerCase().slice(0, 320);
+      const cleanPhone = formData.phone.trim().slice(0, 50) || null;
+      const cleanCompany = formData.companyName.trim().slice(0, 200) || null;
+      const cleanService = (formData.selectedChallenge ?? "").trim().slice(0, 200);
+      const cleanMessage = (fullMessage || cleanService || "Consultation request").slice(0, 5000);
+      let bookingSaved = false;
 
       // 1. If booking mode, save directly into bookings table so Admin → Bookings shows it
+      // Must satisfy public.bookings RLS: status = 'new', is_read = false, valid length bounds.
       if (isBooking) {
         const { error: bookErr } = await supabase.from("bookings").insert({
-          name: formData.name.trim(),
-          email: formData.businessEmail.trim().toLowerCase(),
-          phone: formData.phone.trim() || null,
-          company: formData.companyName.trim() || null,
-          service: formData.selectedChallenge,
-          notes: fullMessage,
-          status: "pending",
+          name: cleanName,
+          email: cleanEmail,
+          phone: cleanPhone,
+          company: cleanCompany,
+          service: cleanService,
+          notes: cleanMessage,
+          status: "new",
+          is_read: false,
         });
-        if (bookErr) errors.push(`bookings: ${bookErr.message}`);
+        if (bookErr) {
+          errors.push(`bookings: ${bookErr.message}`);
+        } else {
+          bookingSaved = true;
+        }
       }
 
       // 2. Inbound messages table
       const { error: msgErr } = await supabase.from("contact_messages").insert({
-        name: formData.name.trim(),
-        email: formData.businessEmail.trim().toLowerCase(),
-        subject: `${isBooking ? "Booking" : isQuote ? "Quote" : "Consultation"}: ${formData.selectedChallenge}`,
-        message: fullMessage,
+        name: cleanName,
+        email: cleanEmail,
+        subject: `${isBooking ? "Booking" : isQuote ? "Quote" : "Consultation"}: ${cleanService}`.slice(0, 300),
+        message: cleanMessage,
       });
       if (msgErr) errors.push(`messages: ${msgErr.message}`);
 
       // 3. Quote requests table
       const { error: quoteErr } = await supabase.from("quote_requests").insert({
-        name: formData.name.trim(),
-        email: formData.businessEmail.trim().toLowerCase(),
-        phone: formData.phone.trim() || null,
-        company: formData.companyName.trim() || null,
-        service: formData.selectedChallenge,
-        budget: formData.budget || null,
-        timeline: formData.timeline || null,
-        message: fullMessage,
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        company: cleanCompany,
+        service: cleanService,
+        budget: formData.budget ? formData.budget.slice(0, 100) : null,
+        timeline: formData.timeline ? formData.timeline.slice(0, 100) : null,
+        message: cleanMessage,
         status: "new",
+        is_read: false,
       });
       if (quoteErr) errors.push(`quotes: ${quoteErr.message}`);
 
       // 4. Leads CRM table
       const { error: leadErr } = await supabase.from("leads").insert({
-        name: formData.name.trim(),
-        email: formData.businessEmail.trim().toLowerCase(),
-        phone: formData.phone.trim() || null,
-        company: formData.companyName.trim() || null,
-        service: formData.selectedChallenge,
+        name: cleanName.slice(0, 120),
+        email: cleanEmail.slice(0, 160),
+        phone: cleanPhone,
+        company: cleanCompany,
+        service: cleanService,
         source: isBooking ? "website_booking_form" : "website_contact_form",
         stage: "new",
         priority: isBooking ? "high" : "medium",
-        notes: fullMessage,
+        notes: cleanMessage.slice(0, 4000),
       });
       if (leadErr) errors.push(`leads: ${leadErr.message}`);
 
@@ -268,11 +282,11 @@ function ContactPage() {
       }
 
       const userData = {
-        email: formData.businessEmail.trim().toLowerCase(),
-        phone: formData.phone.trim() || undefined,
-        name: formData.name.trim() || undefined,
+        email: cleanEmail,
+        phone: cleanPhone || undefined,
+        name: cleanName || undefined,
       };
-      if (isBooking) {
+      if (isBooking && bookingSaved) {
         track(
           ANALYTICS_EVENTS.BOOKING_SUBMIT,
           { service: formData.selectedChallenge, mode: "booking" },
@@ -290,7 +304,7 @@ function ContactPage() {
           { beacon: true },
         );
         trackMetaLead({
-          leadSource: "website_contact_form",
+          leadSource: isBooking ? "website_booking_fallback" : "website_contact_form",
           serviceName: formData.selectedChallenge,
           userData,
         });

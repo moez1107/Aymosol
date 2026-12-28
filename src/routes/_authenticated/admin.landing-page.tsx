@@ -446,10 +446,11 @@ function AdminLandingPageBuilder() {
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block font-bold">WhatsApp Number (digits only)</label>
+                  <label className="mb-1 block font-bold">WhatsApp Number (optional override)</label>
                   <input
                     value={draft.global.whatsappNumber}
                     onChange={(e) => updateGlobal("whatsappNumber", e.target.value)}
+                    placeholder="Blank = auto uses Admin Site Settings number"
                     className="h-9 w-full rounded-lg border border-border bg-background px-2.5 text-sm"
                   />
                 </div>

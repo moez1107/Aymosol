@@ -329,8 +329,11 @@ function AdminSiteSettingsPage() {
               value={form.whatsapp_number}
               onChange={(e) => setForm({ ...form, whatsapp_number: e.target.value })}
               className={inputCls}
-              placeholder="923173712950"
+              placeholder="e.g. 923173712950"
             />
+            <p className="mt-1 text-[11px] text-foreground/55">
+              Controls every WhatsApp button, floating widget, mobile bar, contact page, free audit, directors &amp; landing page CTA site-wide (auto-syncs with Brand Settings).
+            </p>
           </div>
           <div>
             <label className={labelCls}>Default WhatsApp Pre-filled Message</label>

@@ -43,6 +43,8 @@ import {
   type SectionBgTone,
 } from "@/lib/landing-page-helpers";
 import { getStoredAttribution } from "@/lib/attribution";
+import { useBrandSettings } from "@/lib/seo-store";
+import { useSiteSettings } from "@/lib/site-settings";
 import { toast } from "sonner";
 
 interface RestaurantLandingViewProps {
@@ -873,12 +875,25 @@ export function RestaurantLandingView({
   const announcementRef = useRef<HTMLDivElement | null>(null);
   const [announcementHeight, setAnnouncementHeight] = useState(0);
 
+  const { settings } = useSiteSettings();
+  const { brand } = useBrandSettings();
   const g = config.global;
   const accentHex = /^#[0-9a-fA-F]{6}$/.test(g.accentHex) ? g.accentHex : "#7C3AED";
-  const cleanWaDigits = g.whatsappNumber.replace(/\D/g, "") || "923001234567";
-  const whatsappHref = `https://wa.me/${cleanWaDigits}?text=${encodeURIComponent(
-    g.whatsappPrefill || "Hi! I want a live demo of the 5-in-1 Restaurant OS.",
-  )}`;
+  const rawOverrideWa = g.whatsappNumber.replace(/\D/g, "");
+  const effectiveWaRaw =
+    rawOverrideWa && rawOverrideWa !== "923001234567"
+      ? rawOverrideWa
+      : (settings.whatsapp_number?.trim() || brand.whatsapp_number?.trim() || "").replace(/\D/g, "");
+  const whatsappHref = effectiveWaRaw
+    ? `https://wa.me/${effectiveWaRaw}?text=${encodeURIComponent(
+        g.whatsappPrefill || "Hi! I want a live demo of the 5-in-1 Restaurant OS.",
+      )}`
+    : "#demo-form";
+  const rawOverridePhone = g.footerPhone.trim();
+  const displayFooterPhone =
+    rawOverridePhone && rawOverridePhone.replace(/\D/g, "") !== "923001234567"
+      ? rawOverridePhone
+      : settings.phone_primary?.trim() || brand.business_phone?.trim() || "";
 
   const hasAnnouncement = Boolean(g.announcementEnabled && g.announcementText.trim());
 
@@ -2154,14 +2169,14 @@ export function RestaurantLandingView({
                   <span>{g.footerAddress}</span>
                 </p>
               )}
-              {g.footerPhone && (
+              {displayFooterPhone && (
                 <p className="flex items-center gap-2">
                   <Phone className="size-3.5 shrink-0" style={{ color: accentHex }} />
                   <a
-                    href={`tel:${g.footerPhone.replace(/\s+/g, "")}`}
+                    href={`tel:${displayFooterPhone.replace(/[^\d+]/g, "")}`}
                     className="font-semibold hover:text-primary"
                   >
-                    {g.footerPhone}
+                    {displayFooterPhone}
                   </a>
                 </p>
               )}
