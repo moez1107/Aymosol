@@ -199,16 +199,6 @@ export function SiteHeader() {
             className="hidden lg:flex items-center gap-0.5 xl:gap-1"
             aria-label="Primary navigation"
           >
-            {/* 1. Home */}
-            <Link
-              to="/"
-              activeOptions={{ exact: true }}
-              className="nav-link"
-              activeProps={{ className: "nav-link active" }}
-            >
-              Home
-            </Link>
-
             {/* 2. Services dropdown */}
             <div className="service-nav-group">
               <Link
@@ -556,16 +546,6 @@ export function SiteHeader() {
           aria-label="Mobile navigation"
         >
           <div className="flex flex-col p-4 max-h-[76dvh] overflow-y-auto space-y-0.5">
-            {/* 1. Home */}
-            <Link
-              to="/"
-              onClick={() => setOpen(false)}
-              className="border-b border-espresso/10 py-3 text-[15px] font-bold text-espresso hover:text-primary flex items-center justify-between"
-            >
-              <span>Home</span>
-              <ArrowRight className="size-4 opacity-50" />
-            </Link>
-
             {/* 2. Services */}
             <div className="border-b border-espresso/10 py-2.5">
               <div className="text-[11px] font-extrabold uppercase tracking-wider text-primary mb-1">
