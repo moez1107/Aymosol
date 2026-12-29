@@ -13,6 +13,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { PageHero, Reveal, SiteFooter, SiteHeader } from "@/components/site";
 import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  ClientVideoTestimonialsSection,
+  FounderIntroVideoSection,
+  VerifiedProfilesStrip,
+} from "@/components/proof/ProofMediaSections";
 import { directors, team } from "@/lib/company-data";
 import { buildAbsoluteUrl } from "@/lib/seo-inventory";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/schema-engine";
@@ -167,6 +172,9 @@ function AboutPage() {
       </section>
 
       {/* ── Directors Spotlight ── */}
+      <FounderIntroVideoSection />
+      <VerifiedProfilesStrip />
+
       <section className="border-y border-border bg-muted/40 py-20">
         <div className="page-shell">
           <Reveal className="mx-auto max-w-2xl text-center">
@@ -299,6 +307,8 @@ function AboutPage() {
           </div>
         </div>
       </section>
+
+      <ClientVideoTestimonialsSection />
 
       {/* ── Final Callout ── */}
       <section className="bg-results text-results-foreground">

@@ -14,6 +14,10 @@ import { Button } from "@/components/ui/button";
 import { PageHero, Reveal, SiteFooter, SiteHeader } from "@/components/site";
 import { WhatsAppIcon } from "@/components/site/FloatingWhatsApp";
 import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  FounderIntroVideoSection,
+  VerifiedProfilesStrip,
+} from "@/components/proof/ProofMediaSections";
 import { services } from "@/lib/services-data";
 import { trackMetaLead, trackMetaSchedule } from "@/lib/meta-pixel/events";
 import { ANALYTICS_EVENTS } from "@/lib/analytics-config";
@@ -746,6 +750,9 @@ function ContactPage() {
           </div>
         </Reveal>
       </section>
+
+      <FounderIntroVideoSection />
+      <VerifiedProfilesStrip />
 
       <SiteFooter />
     </main>

@@ -3,6 +3,7 @@ import { articles, getBlogCategories } from "./blog-data";
 import { directors } from "./company-data";
 import { portfolioProjects } from "./case-studies";
 import { DEFAULT_JOB_OPENINGS } from "./careers-helpers";
+import { CITY_SEO_PAGE_LIST } from "./city-seo-pages";
 
 export const SITE_ORIGIN = "https://www.aymo.digital";
 
@@ -946,6 +947,43 @@ export function getFullPublicUrlInventory(
       hasSchema: true,
       lastModified: "2026-12-27",
     },
+    {
+      url: "/offer",
+      title: "Get More Leads With AYMO Digital | Free Strategy Call",
+      description:
+        "Distraction-free project planning for Websites, Shopify, SEO, and Meta Ads in Islamabad, Pakistan, UK & UAE. Transparent timelines and full ownership.",
+      pageType: "service",
+      parentPath: "/",
+      canonical: buildAbsoluteUrl("/offer"),
+      indexable: true,
+      includeInSitemap: true,
+      changefreq: "weekly",
+      priority: 0.9,
+      searchIntent: "transactional",
+      primaryKeyword: "digital marketing agency islamabad quote",
+      h1Count: 1,
+      internalLinksCount: 6,
+      hasSchema: true,
+      lastModified: "2026-12-29",
+    },
+    ...CITY_SEO_PAGE_LIST.map((p) => ({
+      url: `/${p.slug}`,
+      title: p.title,
+      description: clampMetaDescription(p.description, 155),
+      pageType: "service" as const,
+      parentPath: "/services",
+      canonical: buildAbsoluteUrl(`/${p.slug}`),
+      indexable: true,
+      includeInSitemap: true,
+      changefreq: "weekly" as const,
+      priority: 0.92,
+      searchIntent: "commercial" as const,
+      primaryKeyword: p.primaryKeyword,
+      h1Count: 1,
+      internalLinksCount: 6,
+      hasSchema: true,
+      lastModified: "2026-12-29",
+    })),
   ];
 
   const careerJobUrls: InventoryUrl[] = DEFAULT_JOB_OPENINGS.filter((j) => j.status === "open").map((j) => ({

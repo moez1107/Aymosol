@@ -1033,6 +1033,18 @@ export function SiteFooter() {
         </div>
       </div>
 
+      <div className="border-t border-footer-line bg-footer/40">
+        <div className="page-shell flex flex-wrap items-center justify-center gap-x-5 gap-y-2 py-3 text-[11px] font-medium text-footer-muted sm:justify-start">
+          <span className="font-bold uppercase tracking-wider text-footer-foreground/80">Explore:</span>
+          <Link to="/digital-marketing-agency-islamabad" className="hover:text-footer-foreground transition-colors">Digital Marketing Islamabad</Link>
+          <Link to="/seo-services-islamabad" className="hover:text-footer-foreground transition-colors">SEO Services Islamabad</Link>
+          <Link to="/web-development-company-islamabad" className="hover:text-footer-foreground transition-colors">Web Development Islamabad</Link>
+          <Link to="/shopify-developer-pakistan" className="hover:text-footer-foreground transition-colors">Shopify Developer Pakistan</Link>
+          <Link to="/custom-crm-development-pakistan" className="hover:text-footer-foreground transition-colors">Custom CRM Pakistan</Link>
+          <Link to="/offer" className="font-semibold text-primary hover:underline">Get Free Audit</Link>
+        </div>
+      </div>
+
       <div className="border-t border-footer-line">
         <div className="page-shell flex flex-col items-center justify-between gap-3 py-4 text-xs text-footer-muted sm:flex-row">
           <p>

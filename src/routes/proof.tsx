@@ -15,6 +15,12 @@ import {
 import { buildAbsoluteUrl } from "@/lib/seo-inventory";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/schema-engine";
+import {
+  BeforeAfterProofSection,
+  ClientVideoTestimonialsSection,
+  FounderIntroVideoSection,
+  VerifiedProfilesStrip,
+} from "@/components/proof/ProofMediaSections";
 
 export const Route = createFileRoute("/proof")({
   head: () => {
@@ -228,6 +234,14 @@ function OperationalProofPage() {
             </ul>
           </div>
         </section>
+
+        {/* Live Admin-managed Founder Video, Client Videos, Before/After Proof & GBP */}
+        <div className="space-y-2 [&>.page-shell]:px-0">
+          <VerifiedProfilesStrip />
+          <FounderIntroVideoSection />
+          <BeforeAfterProofSection />
+          <ClientVideoTestimonialsSection />
+        </div>
 
         {/* Next Step Rooms */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">

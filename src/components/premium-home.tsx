@@ -1,5 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import {
+  BeforeAfterProofSection,
+  ClientVideoTestimonialsSection,
+  FounderIntroVideoSection,
+  VerifiedProfilesStrip,
+} from "@/components/proof/ProofMediaSections";
+import {
   ArrowRight,
   Bookmark,
   Check,
@@ -870,7 +876,11 @@ export function PremiumHome({
       <IndustriesSection />
       <AnalyticsSection />
       <WhySection />
+      <FounderIntroVideoSection />
+      <BeforeAfterProofSection />
+      <ClientVideoTestimonialsSection />
       <TestimonialSection />
+      <VerifiedProfilesStrip />
       <FinalCta />
       <SiteFooter />
       <ConsultationWidget />

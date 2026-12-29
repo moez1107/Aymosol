@@ -2547,3 +2547,60 @@ test("56) SEO Audit fixes: www canonical consistency, geo titles, <=155 meta cla
   const indexSrc = fs.readFileSync(path.resolve("src/routes/index.tsx"), "utf8");
   assert.ok(indexSrc.includes("socialProfiles"));
 });
+
+test("57) Proof & Videos Studio, upload security, 5 Islamabad/Pakistan SEO landing pages, and distraction-free /offer page", () => {
+  // 1. All 5 SEO landing routes exist + /offer + Admin Proof Studio + API endpoints
+  for (const filePath of [
+    "src/lib/proof-media-helpers.ts",
+    "src/lib/proof-media.server.ts",
+    "src/routes/api/public/proof-media.ts",
+    "src/routes/api/public/proof-file.$name.ts",
+    "src/routes/api/admin/proof-media.ts",
+    "src/routes/api/admin/proof-upload.ts",
+    "src/routes/_authenticated/admin.proof-media.tsx",
+    "src/components/proof/ProofMediaSections.tsx",
+    "src/lib/city-seo-pages.ts",
+    "src/components/seo/CityServiceLanding.tsx",
+    "src/routes/digital-marketing-agency-islamabad.tsx",
+    "src/routes/seo-services-islamabad.tsx",
+    "src/routes/web-development-company-islamabad.tsx",
+    "src/routes/shopify-developer-pakistan.tsx",
+    "src/routes/custom-crm-development-pakistan.tsx",
+    "src/routes/offer.tsx",
+  ]) {
+    assert.ok(fs.existsSync(path.resolve(filePath)), `Missing expected file: ${filePath}`);
+  }
+
+  // 2. Admin routes strictly use authorizeAdminBearer & local file route blocks traversal
+  assert.ok(
+    fs.readFileSync(path.resolve("src/routes/api/admin/proof-media.ts"), "utf8").includes("authorizeAdminBearer"),
+  );
+  assert.ok(
+    fs.readFileSync(path.resolve("src/routes/api/admin/proof-upload.ts"), "utf8").includes("authorizeAdminBearer"),
+  );
+  assert.ok(
+    fs.readFileSync(path.resolve("src/routes/api/public/proof-file.$name.ts"), "utf8").includes("SAFE_NAME_RE"),
+  );
+
+  // 3. Every city SEO landing description <= 155 chars
+  const citySrc = fs.readFileSync(path.resolve("src/lib/city-seo-pages.ts"), "utf8");
+  const descMatches = [...citySrc.matchAll(/description:\s*\n?\s*"([^"]+)"/g)];
+  assert.equal(descMatches.length, 5, "Expected 5 city SEO page meta descriptions");
+  for (const m of descMatches) {
+    assert.ok(
+      (m[1]?.length ?? 0) <= 155,
+      `City SEO meta description exceeds 155 chars (${m[1]?.length}): ${m[1]}`,
+    );
+  }
+
+  // 4. Standalone isolation for /offer, sitemap registration, footer links, admin nav
+  const rootSrc = fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8");
+  assert.ok(rootSrc.includes('pathname === "/offer"'));
+  assert.ok(fs.readFileSync(path.resolve("src/lib/seo-inventory.ts"), "utf8").includes("CITY_SEO_PAGE_LIST"));
+  assert.ok(fs.readFileSync(path.resolve("src/lib/seo-inventory.ts"), "utf8").includes('url: "/offer"'));
+  assert.ok(fs.readFileSync(path.resolve("src/lib/admin-nav.ts"), "utf8").includes('"/admin/proof-media"'));
+  const siteSrc = fs.readFileSync(path.resolve("src/components/site.tsx"), "utf8");
+  assert.ok(siteSrc.includes('to="/digital-marketing-agency-islamabad"'));
+  assert.ok(siteSrc.includes('to="/offer"'));
+});
+

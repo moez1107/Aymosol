@@ -282,7 +282,11 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const { settings } = useSiteSettings();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isStandaloneLanding = pathname === "/landing-page" || pathname.startsWith("/landing-page/");
+  const isStandaloneLanding =
+    pathname === "/landing-page" ||
+    pathname.startsWith("/landing-page/") ||
+    pathname === "/offer" ||
+    pathname.startsWith("/offer/");
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -240,6 +240,13 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         meta: "Live",
       },
       {
+        to: "/admin/proof-media",
+        label: "Proof, Videos & Reviews",
+        description: "Upload founder video, client testimonials, before/after proofs & GBP link",
+        icon: Star,
+        meta: "Live",
+      },
+      {
         to: "/admin/careers",
         label: "Careers & Applicants",
         description: "Job openings CRUD, CV downloads & candidate ATS pipeline",
