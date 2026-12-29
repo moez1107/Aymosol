@@ -195,7 +195,7 @@ function AdminBrandSettingsPage() {
               value={form.website_url}
               onChange={(e) => setForm({ ...form, website_url: e.target.value })}
               className={inputCls}
-              placeholder="https://aymo.digital"
+              placeholder="https://www.aymo.digital"
             />
           </div>
           <div className="md:col-span-2">

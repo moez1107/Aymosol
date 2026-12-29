@@ -57,8 +57,13 @@ export function VisitorTracker() {
     const params = new URLSearchParams(searchStr || "");
     const mode = (params.get("mode") || "").toLowerCase();
 
-    // Small defer so document.title updates after route navigation
-    const timer = window.setTimeout(() => {
+    // Defer until idle / 1500ms so document.title updates and initial paint stays unblocked
+    let cancelled = false;
+    let timer: number | undefined;
+    let idleId: number | undefined;
+
+    const dispatchPageView = () => {
+      if (cancelled) return;
       track(ANALYTICS_EVENTS.PAGE_VIEW, {
         title: (document.title || "").slice(0, 120),
         viewport: `${window.innerWidth}x${window.innerHeight}`,
@@ -79,9 +84,25 @@ export function VisitorTracker() {
           slug: path.replace("/blog/", ""),
         });
       }
-    }, 120);
+    };
 
-    return () => window.clearTimeout(timer);
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(dispatchPageView, { timeout: 1500 });
+    } else {
+      timer = window.setTimeout(dispatchPageView, 1500);
+    }
+
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+      if (idleId !== undefined && typeof w.cancelIdleCallback === "function") {
+        w.cancelIdleCallback(idleId);
+      }
+    };
   }, [pathname, searchStr]);
 
   // 2. Heartbeat every 20s while tab is visible (+ instant ping when returning to tab on mobile)

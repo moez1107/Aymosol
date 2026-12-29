@@ -5,8 +5,8 @@ export const Route = createFileRoute("/.well-known/security.txt")({
     handlers: {
       GET: async () => {
         const text = [
-          "Contact: https://aymo.digital/contact",
-          "Canonical: https://aymo.digital/.well-known/security.txt",
+          "Contact: https://www.aymo.digital/contact",
+          "Canonical: https://www.aymo.digital/.well-known/security.txt",
           "Preferred-Languages: en",
           "Expires: 2027-12-20T00:00:00.000Z",
           "",

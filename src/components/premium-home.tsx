@@ -119,6 +119,8 @@ function useTypewriter(words: string[]) {
   const [text, setText] = useState(safeWords[0] ?? "");
   const [deleting, setDeleting] = useState(false);
 
+  const [started, setStarted] = useState(false);
+
   useEffect(() => {
     setWordIndex(0);
     setText(safeWords[0] ?? "");
@@ -126,7 +128,14 @@ function useTypewriter(words: string[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
+  // Defer typing animation until after initial paint & TBT window (~2.5s)
   useEffect(() => {
+    const startTimer = window.setTimeout(() => setStarted(true), 2500);
+    return () => window.clearTimeout(startTimer);
+  }, []);
+
+  useEffect(() => {
+    if (!started) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) return;
     const word = safeWords[wordIndex % safeWords.length] ?? "";
@@ -142,7 +151,7 @@ function useTypewriter(words: string[]) {
     }, delay);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deleting, text, wordIndex, key]);
+  }, [started, deleting, text, wordIndex, key]);
   return text;
 }
 
@@ -800,6 +809,16 @@ export function PremiumHome({
 } = {}) {
   const { settings } = useSiteSettings();
   const typeword = useTypewriter(settings.hero_typewriter_words);
+  const isLegacyHeadline =
+    !settings.hero_headline?.trim() ||
+    settings.hero_headline.trim().toLowerCase() === "grow your business with";
+  const seoHeroHeadline = isLegacyHeadline
+    ? "Digital Marketing and Software Company"
+    : settings.hero_headline;
+  const seoHeroHighlight = isLegacyHeadline
+    ? "in Islamabad"
+    : settings.hero_brand_highlight;
+
   return (
     <main id="top" className="overflow-x-clip bg-transparent text-foreground">
       <SiteHeader />
@@ -807,7 +826,7 @@ export function PremiumHome({
         <div className="hero-mobile-bg" aria-hidden="true">
           <img
             src={heroImage}
-            alt=""
+            alt="AYMO Digital marketing and software engineering team in Islamabad"
             width={1600}
             height={1067}
             loading="eager"
@@ -820,7 +839,8 @@ export function PremiumHome({
         <div className="page-shell premium-hero-grid">
           <div className="hero-copy">
             <p className="hero-stagger hero-stagger-1 eyebrow eyebrow-on-dark"><span className="status-dot" /> {settings.hero_eyebrow}</p>
-            <h1 className="hero-stagger hero-stagger-2">{settings.hero_headline} <span className="hero-brand-name">{settings.hero_brand_highlight}</span><span className="typewriter-line">{typeword}<i aria-hidden="true" /></span><span className="sr-only">{settings.hero_typewriter_words.join(", ")}</span></h1>
+            <h1 className="hero-stagger hero-stagger-2">{seoHeroHeadline} <span className="hero-brand-name">{seoHeroHighlight}</span></h1>
+            <p className="hero-stagger hero-stagger-3 mt-3 font-display text-lg font-bold tracking-tight text-white/90 sm:text-xl"><span className="typewriter-line">{typeword}<i aria-hidden="true" /></span><span className="sr-only">{settings.hero_typewriter_words.join(", ")}</span></p>
             <p className="hero-stagger hero-stagger-3 hero-description">{settings.hero_description}</p>
             <div id="audit" className="hero-stagger hero-stagger-4"><HeroAudit /></div>
             <div className="hero-stagger hero-stagger-4 mt-6 flex flex-col gap-3 sm:flex-row">

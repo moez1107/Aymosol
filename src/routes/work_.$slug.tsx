@@ -87,7 +87,7 @@ function CaseStudyDetailPage() {
       author: {
         "@type": "Organization",
         name: "AYMO DIGITAL",
-        url: "https://aymo.digital",
+        url: "https://www.aymo.digital",
       },
       mainEntityOfPage: canonical,
     },

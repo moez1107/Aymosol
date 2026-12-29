@@ -65,12 +65,37 @@ export function MetaPixel() {
   const scrollFiredFor = useRef<string>("");
   const timeFiredFor = useRef<string>("");
 
-  // Load SDK & dispatch deduplicated PageView (on first load, events.ts reuses the <head>
-  // eventID for CAPI without firing a second browser fbq('track', 'PageView')).
+  // Load SDK & dispatch deduplicated PageView after initial hydration/idle window to protect
+  // mobile TBT (SSR <head> snippet already tracks initial PageView immediately for Meta Ads).
   useEffect(() => {
     if (isInternalTrackingPath(pathname)) return;
-    ensureMetaPixelLoaded(pixelId);
-    trackMetaPageView(pathname);
+    let cancelled = false;
+    let timeoutId: number | undefined;
+    let idleId: number | undefined;
+
+    const run = () => {
+      if (cancelled) return;
+      ensureMetaPixelLoaded(pixelId);
+      trackMetaPageView(pathname);
+    };
+
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(run, { timeout: 1200 });
+    } else {
+      timeoutId = window.setTimeout(run, 1200);
+    }
+
+    return () => {
+      cancelled = true;
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      if (idleId !== undefined && typeof w.cancelIdleCallback === "function") {
+        w.cancelIdleCallback(idleId);
+      }
+    };
   }, [pathname, pixelId]);
 
   // Global delegated Contact tracking for WhatsApp, tel:, and mailto: clicks

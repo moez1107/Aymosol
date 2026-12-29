@@ -24,9 +24,9 @@ import { useSiteSettings } from "@/lib/site-settings";
 
 export const Route = createFileRoute("/industries")({
   head: () => {
-    const title = "Industries We Grow | AYMO";
+    const title = "Industries We Serve in Pakistan & UK | AYMO";
     const description =
-      "Discover how AYMO solves specific business challenges across E-commerce, Real Estate, Healthcare, Professional Services, Manufacturing, Logistics, Education, and SaaS.";
+      "Tailored SEO, websites, and CRM systems for e-commerce, real estate, healthcare, logistics, education, and B2B brands in Pakistan & UK.";
     const canonical = buildAbsoluteUrl("/industries");
     return {
       meta: [

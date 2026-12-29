@@ -216,9 +216,9 @@ export const DEFAULT_RESTAURANT_LANDING_CONFIG: LandingPageConfig = {
     footerPhone: "",
     footerEmail: "hello@aymo.digital",
     footerCopyright: "© 2026 AYMO Restro OS — Powered by AYMO Digital. All rights reserved.",
-    seoTitle: "5-in-1 Restaurant Operating System — Own Ordering Site, POS, KDS, Rider & QR | AYMO",
+    seoTitle: "5-in-1 Restaurant OS — Ordering Site, POS & QR | AYMO",
     seoDescription:
-      "Stop losing 25–30% commission to delivery apps. Run your branded ordering website, cloud POS, Kitchen Display (KDS), rider dispatch, and dine-in QR ordering from one dashboard.",
+      "Stop paying 25–30% delivery app fees. Run branded ordering, cloud POS, KDS, rider dispatch, and QR dine-in from one restaurant dashboard.",
   },
   sections: [
     {

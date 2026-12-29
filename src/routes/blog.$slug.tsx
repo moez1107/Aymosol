@@ -5,7 +5,7 @@ import { SiteFooter, SiteHeader } from "@/components/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { articleBySlug, articles, slugifyCategory } from "@/lib/blog-data";
 import { slugifyHeading } from "@/lib/content-intelligence";
-import { buildAbsoluteUrl } from "@/lib/seo-inventory";
+import { buildAbsoluteUrl, clampMetaDescription } from "@/lib/seo-inventory";
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
@@ -23,7 +23,10 @@ export const Route = createFileRoute("/blog/$slug")({
     const title = loaderData
       ? loaderData.metaTitle || `${loaderData.title} | AYMO`
       : "Article not found | AYMO";
-    const description = loaderData?.metaDescription ?? loaderData?.summary ?? "AYMO marketing and growth guide.";
+    const description = clampMetaDescription(
+      loaderData?.metaDescription ?? loaderData?.summary ?? "AYMO marketing and growth guide.",
+      155,
+    );
     const canonical = buildAbsoluteUrl(loaderData ? `/blog/${loaderData.slug}` : `/blog/${params.slug}`);
     const ogImage = loaderData?.image || buildAbsoluteUrl("/aymo-logo.png");
     const ogLocale = loaderData?.language === "ur-Latn" ? "ur_PK" : "en_GB";

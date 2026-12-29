@@ -149,7 +149,7 @@ function CareerDetailPage() {
               hiringOrganization: {
                 "@type": "Organization",
                 name: "AYMO Digital",
-                sameAs: "https://aymo.digital",
+                sameAs: "https://www.aymo.digital",
               },
               jobLocationType: job.workMode === "remote" ? "TELECOMMUTE" : undefined,
               jobLocation: {

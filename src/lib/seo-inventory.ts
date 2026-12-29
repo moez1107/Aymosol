@@ -4,7 +4,113 @@ import { directors } from "./company-data";
 import { portfolioProjects } from "./case-studies";
 import { DEFAULT_JOB_OPENINGS } from "./careers-helpers";
 
-export const SITE_ORIGIN = "https://aymo.digital";
+export const SITE_ORIGIN = "https://www.aymo.digital";
+
+/**
+ * Cleanly trims a meta description to <= max chars on a word/sentence boundary.
+ */
+export function clampMetaDescription(text: string | undefined | null, max = 155): string {
+  const clean = (text ?? "").replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const sliced = clean.slice(0, max - 1);
+  const lastSentence = Math.max(sliced.lastIndexOf(". "), sliced.lastIndexOf("! "), sliced.lastIndexOf("? "));
+  if (lastSentence >= 100) {
+    return sliced.slice(0, lastSentence + 1).trim();
+  }
+  const lastSpace = sliced.lastIndexOf(" ");
+  const base = (lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced).replace(/[,;:\-–—]+$/, "").trim();
+  return `${base}.`;
+}
+
+/**
+ * Geo-targeted SEO titles (service + city/country) and <=155 char descriptions for core services.
+ */
+export const SERVICE_SEO_OVERRIDES: Record<string, { title: string; description: string }> = {
+  "web-development": {
+    title: "Web Development Company in Islamabad | AYMO",
+    description:
+      "Fast custom websites, web apps, and admin panels built in Islamabad for Pakistan, UK & UAE brands. Conversion-focused engineering with full ownership.",
+  },
+  "app-development": {
+    title: "Mobile App Development Company Pakistan | AYMO",
+    description:
+      "iOS and Android mobile app development in Pakistan for retail, booking, and SaaS brands. Smooth UX, scalable backends, and App Store launch support.",
+  },
+  "software-development": {
+    title: "Custom Software Development Islamabad | AYMO",
+    description:
+      "Bespoke web software, client portals, and internal dashboards engineered in Islamabad to replace spreadsheets and streamline business operations.",
+  },
+  "paid-advertising": {
+    title: "Paid Ads & Meta Marketing Agency Islamabad | AYMO",
+    description:
+      "ROI-focused Google, Meta, and TikTok ads managed from Islamabad. Server-side CAPI tracking, qualified lead funnels, and clear weekly revenue reporting.",
+  },
+  seo: {
+    title: "SEO Services in Islamabad & Pakistan | AYMO",
+    description:
+      "Technical SEO, local Google Maps rankings, and Core Web Vitals optimization in Islamabad & Pakistan. Turn search intent into consistent client enquiries.",
+  },
+  "social-media-marketing": {
+    title: "Social Media Marketing Agency Islamabad | AYMO",
+    description:
+      "Platform-native social media strategy, short-form reels, and creative direction in Islamabad that build trust, audience growth, and inbound leads.",
+  },
+  "content-marketing": {
+    title: "Content Marketing Services in Pakistan | AYMO",
+    description:
+      "SEO-driven blogs, landing pages, and brand authority content written for buyers in Pakistan, UK & UAE to attract traffic and boost conversions.",
+  },
+  "email-marketing": {
+    title: "Email Marketing & Retention Agency Pakistan | AYMO",
+    description:
+      "Lifecycle email flows, cart recovery, and newsletter automation built to turn one-time buyers into repeat customers across Pakistan, UK & UAE.",
+  },
+  "ai-automation": {
+    title: "AI Automation Agency in Pakistan | AYMO",
+    description:
+      "Practical WhatsApp, CRM, and workflow AI automation built in Pakistan to cut manual follow-ups, qualify leads faster, and save team hours.",
+  },
+  "crm-erp": {
+    title: "Custom CRM & ERP Development Pakistan | AYMO",
+    description:
+      "Custom CRM and ERP development in Pakistan uniting sales, inventory, HR, and billing in one secure system built around your exact workflow.",
+  },
+  "ecommerce-development": {
+    title: "E-Commerce Development Company Pakistan | AYMO",
+    description:
+      "Mobile-first e-commerce stores built in Pakistan with fast checkout, COD & Stripe payments, courier APIs, and Meta/GA4 conversion tracking.",
+  },
+  "branding-design": {
+    title: "Branding & Graphic Design Agency Islamabad | AYMO",
+    description:
+      "Distinctive brand identity, logos, packaging, and campaign creatives designed in Islamabad to build instant credibility and stand out online.",
+  },
+  "ui-ux-design": {
+    title: "UI/UX & Product Design Agency Pakistan | AYMO",
+    description:
+      "Clean Figma design systems, wireframes, and interactive prototypes for web apps, SaaS dashboards, and mobile products built to convert users.",
+  },
+  "shopify-development": {
+    title: "Shopify Developers in Pakistan for UK & UAE | AYMO",
+    description:
+      "Custom Shopify 2.0 stores built in Pakistan for UK, UAE & local brands. Fast Liquid themes, COD & Stripe setup, CAPI tracking, and zero app bloat.",
+  },
+  "wordpress-development": {
+    title: "WordPress Development Company Islamabad | AYMO",
+    description:
+      "Fast, secure WordPress & WooCommerce websites built in Islamabad with technical SEO, easy visual editing, backups, and full admin ownership.",
+  },
+};
+
+export function getServiceSeoMeta(service: { slug: string; title: string; summary: string }) {
+  const override = SERVICE_SEO_OVERRIDES[service.slug];
+  if (override) return override;
+  return {
+    title: `${service.title} | AYMO`,
+    description: clampMetaDescription(service.summary, 155),
+  };
+}
 
 const DEFAULT_LAST_MODIFIED = "2026-12-25";
 const MONTH_NAME_MAP: Record<string, string> = {
@@ -151,9 +257,9 @@ export function buildAbsoluteUrl(pathOrUrl: string, origin = SITE_ORIGIN): strin
 export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
   {
     url: "/",
-    title: "AYMO — Digital Engineering & Business Growth Company",
+    title: "Digital Marketing & Software Company in Islamabad | AYMO",
     description:
-      "Attract more customers, generate qualified enquiries, and automate business operations with AYMO's marketing and custom software systems.",
+      "Digital marketing, SEO, web & custom software agency in Islamabad helping businesses across Pakistan, UK & UAE grow leads, sales, and automation.",
     pageType: "homepage",
     parentPath: "/",
     canonical: buildAbsoluteUrl("/"),
@@ -162,24 +268,24 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     changefreq: "weekly",
     priority: 1.0,
     searchIntent: "commercial",
-    primaryKeyword: "digital engineering and marketing agency",
+    primaryKeyword: "digital marketing agency in islamabad",
     h1Count: 1,
     internalLinksCount: 12,
     hasSchema: true,
-    lastModified: "2026-12-25",
+    lastModified: "2026-12-29",
     images: [
       {
         loc: `${SITE_ORIGIN}/aymo-logo.png`,
         title: "AYMO Logo",
-        alt: "AYMO digital engineering and business growth company logo",
+        alt: "AYMO digital marketing and software company logo",
       },
     ],
   },
   {
     url: "/about",
-    title: "About AYMO — Our Story, Standards & Growth Philosophy",
+    title: "About AYMO — Digital Agency in Islamabad",
     description:
-      "Learn how AYMO unites software engineering, performance marketing, and creative direction with direct founder accountability.",
+      "Learn how AYMO in Islamabad unites software engineering, SEO, and paid marketing with direct founder accountability across Pakistan, UK & UAE.",
     pageType: "about",
     parentPath: "/",
     canonical: buildAbsoluteUrl("/about"),
@@ -258,9 +364,9 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
   },
   {
     url: "/pricing",
-    title: "Service Pricing — Transparent Rates in PKR & USDT | AYMO",
+    title: "Website Price in Pakistan & Digital Rates | AYMO",
     description:
-      "Compare transparent, below-market pricing for all 13 AYMO digital services with automatic regional currency detection (PKR in Pakistan, USDT internationally).",
+      "Transparent website price in Pakistan, SEO, Shopify & custom software quotes in PKR and USDT. Message us for a scoped estimate on WhatsApp.",
     pageType: "service",
     parentPath: "/",
     canonical: buildAbsoluteUrl("/pricing"),
@@ -269,17 +375,17 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     changefreq: "weekly",
     priority: 0.9,
     searchIntent: "commercial",
-    primaryKeyword: "digital agency pricing pakistan and international",
+    primaryKeyword: "website price in pakistan",
     h1Count: 1,
     internalLinksCount: 12,
     hasSchema: true,
-    lastModified: "2026-12-25",
+    lastModified: "2026-12-29",
   },
   {
     url: "/packages",
     title: "Packages & Bundles — Complete Growth Plans | AYMO",
     description:
-      "Save by bundling marketing, web development, e-commerce, and AI automation into one coordinated AYMO growth package with transparent savings.",
+      "Bundle SEO, paid ads, web development, e-commerce, and AI automation into one AYMO growth package with transparent savings.",
     pageType: "service",
     parentPath: "/pricing",
     canonical: buildAbsoluteUrl("/packages"),
@@ -292,13 +398,13 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
     h1Count: 1,
     internalLinksCount: 10,
     hasSchema: true,
-    lastModified: "2026-12-25",
+    lastModified: "2026-12-29",
   },
   {
     url: "/industries",
-    title: "Industries We Serve — Sector Growth Systems | AYMO",
+    title: "Industries We Serve in Pakistan & UK | AYMO",
     description:
-      "Practical digital growth and software systems tailored for e-commerce, real estate, healthcare, logistics, education, and B2B brands.",
+      "Tailored SEO, websites, and CRM systems for e-commerce, real estate, healthcare, logistics, education, and B2B brands in Pakistan & UK.",
     pageType: "industry",
     parentPath: "/services",
     canonical: buildAbsoluteUrl("/industries"),
@@ -543,32 +649,35 @@ export const STATIC_PUBLIC_INVENTORY: InventoryUrl[] = [
 export function getFullPublicUrlInventory(
   verifiedLocations: { slug: string; name: string; description?: string; city?: string }[] = [],
 ): InventoryUrl[] {
-  const serviceUrls: InventoryUrl[] = services.map((s) => ({
-    url: `/services/${s.slug}`,
-    title: `${s.title} | AYMO`,
-    description: s.summary,
-    pageType: "service",
-    parentPath: "/services",
-    canonical: buildAbsoluteUrl(`/services/${s.slug}`),
-    indexable: true,
-    includeInSitemap: true,
-    changefreq: "monthly",
-    priority: 0.85,
-    searchIntent: "commercial",
-    primaryKeyword: s.title.toLowerCase(),
-    h1Count: 1,
-    internalLinksCount: 5,
-    hasSchema: true,
-    lastModified: "2026-12-25",
-    ...(s.image
-      ? { images: [{ loc: buildAbsoluteUrl(s.image), title: s.title, alt: s.imageAlt || s.title }] }
-      : {}),
-  }));
+  const serviceUrls: InventoryUrl[] = services.map((s) => {
+    const seo = getServiceSeoMeta({ slug: s.slug, title: s.title, summary: s.summary });
+    return {
+      url: `/services/${s.slug}`,
+      title: seo.title,
+      description: clampMetaDescription(seo.description, 155),
+      pageType: "service",
+      parentPath: "/services",
+      canonical: buildAbsoluteUrl(`/services/${s.slug}`),
+      indexable: true,
+      includeInSitemap: true,
+      changefreq: "monthly",
+      priority: 0.85,
+      searchIntent: "commercial",
+      primaryKeyword: s.title.toLowerCase(),
+      h1Count: 1,
+      internalLinksCount: 5,
+      hasSchema: true,
+      lastModified: "2026-12-29",
+      ...(s.image
+        ? { images: [{ loc: buildAbsoluteUrl(s.image), title: s.title, alt: s.imageAlt || s.title }] }
+        : {}),
+    };
+  });
 
   const directorUrls: InventoryUrl[] = directors.map((d) => ({
     url: `/directors/${d.slug}`,
     title: `${d.name} — ${d.role} | AYMO`,
-    description: d.shortBio,
+    description: clampMetaDescription(d.shortBio, 155),
     pageType: "team",
     parentPath: "/directors",
     canonical: buildAbsoluteUrl(`/directors/${d.slug}`),
@@ -588,7 +697,7 @@ export function getFullPublicUrlInventory(
   const blogUrls: InventoryUrl[] = articles.map((a) => ({
     url: `/blog/${a.slug}`,
     title: `${a.title} | AYMO`,
-    description: a.summary,
+    description: clampMetaDescription(a.metaDescription || a.summary, 155),
     pageType: "blog",
     parentPath: "/blog",
     canonical: buildAbsoluteUrl(`/blog/${a.slug}`),
@@ -820,9 +929,9 @@ export function getFullPublicUrlInventory(
     },
     {
       url: "/landing-page",
-      title: "5-in-1 Restaurant Operating System — Own Site, POS, KDS, Rider & QR | AYMO",
+      title: "5-in-1 Restaurant OS — Ordering Site, POS & QR | AYMO",
       description:
-        "Stop losing 25–30% commission to delivery apps. Run your branded ordering website, cloud POS, Kitchen Display (KDS), rider dispatch, and dine-in QR ordering from one dashboard.",
+        "Stop paying 25–30% delivery app fees. Run branded ordering, cloud POS, KDS, rider dispatch, and QR dine-in from one restaurant dashboard.",
       pageType: "service",
       parentPath: "/",
       canonical: buildAbsoluteUrl("/landing-page"),
@@ -842,7 +951,7 @@ export function getFullPublicUrlInventory(
   const careerJobUrls: InventoryUrl[] = DEFAULT_JOB_OPENINGS.filter((j) => j.status === "open").map((j) => ({
     url: `/careers/${j.slug}`,
     title: `${j.title} — Careers | AYMO Digital`,
-    description: j.summary,
+    description: clampMetaDescription(j.summary, 155),
     pageType: "about",
     parentPath: "/careers",
     canonical: buildAbsoluteUrl(`/careers/${j.slug}`),

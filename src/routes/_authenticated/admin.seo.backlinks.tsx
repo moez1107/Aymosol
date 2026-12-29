@@ -36,7 +36,7 @@ export const Route = createFileRoute("/_authenticated/admin/seo/backlinks")({
             label: "Target AYMO URL",
             type: "text",
             required: true,
-            placeholder: "https://aymo.digital/",
+            placeholder: "https://www.aymo.digital/",
           },
           {
             name: "anchor_text",

@@ -45,7 +45,7 @@ export function Brand() {
     >
       <img
         src={logoSrc}
-        alt=""
+        alt={`${brandName} ${brandHighlight} logo`}
         width={114}
         height={125}
         decoding="async"
@@ -910,7 +910,16 @@ export function SiteFooter() {
   const phonePrimaryHref = buildTelHref(phonePrimary);
   const phoneSecondaryHref = buildTelHref(phoneSecondary);
   const mailHref = buildMailHref(email);
-  const filledSocials = Object.entries(settings.social_links).filter(([, url]) => Boolean(url?.trim()));
+  const mergedSocialMap = new Map<string, string>();
+  for (const [k, v] of Object.entries(brand.social_profiles ?? {})) {
+    const trimmed = typeof v === "string" ? v.trim() : "";
+    if (/^https?:\/\//i.test(trimmed)) mergedSocialMap.set(k.toLowerCase(), trimmed);
+  }
+  for (const [k, v] of Object.entries(settings.social_links ?? {})) {
+    const trimmed = typeof v === "string" ? v.trim() : "";
+    if (/^https?:\/\//i.test(trimmed)) mergedSocialMap.set(k.toLowerCase(), trimmed);
+  }
+  const filledSocials = Array.from(mergedSocialMap.entries());
 
   return (
     <footer className="bg-footer text-footer-foreground border-t border-border">
@@ -952,19 +961,20 @@ export function SiteFooter() {
           )}
 
           {filledSocials.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
+            <nav aria-label="AYMO social media profiles" className="mt-4 flex flex-wrap gap-2">
               {filledSocials.map(([platform, url]) => (
                 <a
                   key={platform}
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={`Follow AYMO Digital on ${platform}`}
                   className="rounded-full border border-espresso/15 bg-white/60 px-2.5 py-1 text-[11px] font-semibold capitalize text-espresso hover:bg-primary hover:text-white hover:border-primary transition-colors"
                 >
                   {platform}
                 </a>
               ))}
-            </div>
+            </nav>
           )}
 
           <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-footer-muted">

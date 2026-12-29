@@ -12,9 +12,9 @@ import { useSiteSettings } from "@/lib/site-settings";
 
 export const Route = createFileRoute("/pricing")({
   head: () => {
-    const title = "Request Custom Pricing on WhatsApp | AYMO DIGITAL";
+    const title = "Website Price in Pakistan & Digital Rates | AYMO";
     const description =
-      "Every business project is scoped individually. Select any AYMO DIGITAL service to get instant custom pricing and timelines directly on WhatsApp.";
+      "Transparent website price in Pakistan, SEO, Shopify & custom software quotes in PKR and USDT. Message us for a scoped estimate on WhatsApp.";
     const canonical = buildAbsoluteUrl("/pricing");
     return {
       meta: [

@@ -64,7 +64,7 @@ export const DEFAULT_BRAND_SETTINGS: BrandSettingsRecord = {
   business_email: "",
   business_phone: "",
   whatsapp_number: "",
-  website_url: "https://aymo.digital",
+  website_url: "https://www.aymo.digital",
   primary_address: "",
   social_profiles: {
     linkedin: "",

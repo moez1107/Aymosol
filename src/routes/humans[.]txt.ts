@@ -9,7 +9,7 @@ export const Route = createFileRoute("/humans.txt")({
           "Brand: AYMO",
           "Founder & Managing Director: Moez Rehman",
           "Partner & Creative Director: Malaika Jahangir",
-          "Site: https://aymo.digital",
+          "Site: https://www.aymo.digital",
           "Focus: Digital Engineering, Marketing, SEO & Business Automation",
           "",
           "/* SITE */",

@@ -12,13 +12,13 @@ export const BRAND = {
   tagline: "Digital Engineering & Business Growth Company",
 
   /** Canonical production origin — no trailing slash */
-  url: "https://aymo.digital",
+  url: "https://www.aymo.digital",
 
   /** Absolute path to the main logo file served from /public */
-  logo: "https://aymo.digital/aymo-logo.png",
+  logo: "https://www.aymo.digital/aymo-logo.png",
 
   /** Default OG / Twitter card image */
-  ogImage: "https://aymo.digital/aymo-logo.png",
+  ogImage: "https://www.aymo.digital/aymo-logo.png",
 
   /** Dynamic contact details — populated exclusively from Admin Brand Settings */
   contact: {

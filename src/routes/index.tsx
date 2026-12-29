@@ -4,23 +4,25 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { fetchPublishedServices } from "@/lib/services-cms";
 import { buildAbsoluteUrl, SITE_ORIGIN } from "@/lib/seo-inventory";
 import { buildOrganizationSchema, buildWebSiteSchema } from "@/lib/schema-engine";
+import { useSiteSettings } from "@/lib/site-settings";
+import { useBrandSettings } from "@/lib/seo-store";
 import heroImage from "@/assets/agency-hero.jpg";
 
 export const Route = createFileRoute("/")({
   loader: async () => fetchPublishedServices(),
   head: () => ({
     meta: [
-      { title: "AYMO — Digital Engineering & Business Growth Company" },
+      { title: "Digital Marketing & Software Company in Islamabad | AYMO" },
       {
         name: "description",
         content:
-          "AYMO helps businesses attract the right customers, improve sales, and automate operations through smart marketing, custom software, and SEO.",
+          "Digital marketing, SEO, web & custom software agency in Islamabad helping businesses across Pakistan, UK & UAE grow leads, sales, and automation.",
       },
-      { property: "og:title", content: "AYMO — Digital Engineering & Business Growth Company" },
+      { property: "og:title", content: "Digital Marketing & Software Company in Islamabad | AYMO" },
       {
         property: "og:description",
         content:
-          "Attract more customers, generate more enquiries, increase sales, and improve business operations with practical digital solutions.",
+          "Digital marketing, SEO, web & custom software agency in Islamabad helping businesses across Pakistan, UK & UAE grow leads, sales, and automation.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: buildAbsoluteUrl("/") },
@@ -42,14 +44,27 @@ export const Route = createFileRoute("/")({
 
 function HomeRoute() {
   const loaderData = Route.useLoaderData();
+  const { settings } = useSiteSettings();
+  const { brand } = useBrandSettings();
+  const socialProfiles = Array.from(
+    new Set(
+      [
+        ...Object.values(brand.social_profiles ?? {}),
+        ...Object.values(settings.social_links ?? {}),
+      ]
+        .map((u) => (typeof u === "string" ? u.trim() : ""))
+        .filter((u) => /^https?:\/\//i.test(u)),
+    ),
+  );
   const org = buildOrganizationSchema({
     brandName: "AYMO",
-    tagline: "Digital Engineering & Business Growth Company",
+    tagline: "Digital Marketing and Software Company in Islamabad",
     description:
-      "Digital engineering, marketing, and business automation partner helping businesses grow with measurable systems.",
+      "Digital marketing, SEO, web development, and business automation partner in Islamabad serving Pakistan, UK & UAE.",
     logoUrl: "/aymo-logo.png",
     websiteUrl: SITE_ORIGIN,
     experience: "3 years",
+    socialProfiles,
   });
   const site = buildWebSiteSchema("AYMO", SITE_ORIGIN);
 

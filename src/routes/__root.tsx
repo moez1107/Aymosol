@@ -23,6 +23,7 @@ import { FlashOfferBanner } from "@/components/rewards/FlashOfferBanner";
 import { ExitIntentAndRefModal } from "@/components/rewards/ExitIntentAndRefModal";
 import { SocialProofToast } from "@/components/rewards/SocialProofToast";
 import { PWAGlobalHost } from "@/components/pwa/PWAControls";
+import { DeferredClientMount } from "@/components/site/DeferredClientMount";
 import { CONSENT_MODE_BOOTSTRAP_SCRIPT } from "@/lib/consent-mode";
 import { Toaster } from "@/components/ui/sonner";
 import { AppDialogHost } from "@/components/ui/confirm-dialog";
@@ -174,15 +175,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "AYMO DIGITAL — Digital Engineering & Business Growth Company" },
-      { name: "description", content: "Attract more customers, generate more enquiries, increase sales and improve business operations with practical digital solutions." },
+      { title: "Digital Marketing & Software Company in Islamabad | AYMO" },
+      { name: "description", content: "Digital marketing, SEO, custom web apps, Shopify stores and CRM systems for businesses in Islamabad, Pakistan, UK and UAE. Get a free audit today." },
       { name: "author", content: "AYMO DIGITAL" },
-      { property: "og:title", content: "AYMO DIGITAL — Digital Engineering & Business Growth Company" },
-      { property: "og:description", content: "Attract more customers, generate more enquiries, increase sales and improve business operations with practical digital solutions." },
+      { property: "og:title", content: "Digital Marketing & Software Company in Islamabad | AYMO" },
+      { property: "og:description", content: "Digital marketing, SEO, custom web apps, Shopify stores and CRM systems for businesses in Islamabad, Pakistan, UK and UAE. Get a free audit today." },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "AYMO" },
       { property: "og:locale", content: "en_GB" },
-      { property: "og:image", content: "https://aymo.digital/aymo-logo.png" },
+      { property: "og:image", content: "https://www.aymo.digital/aymo-logo.png" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#18110e" },
       { name: "mobile-web-app-capable", content: "yes" },
@@ -307,14 +308,16 @@ function RootComponent() {
           {!isStandaloneLanding && <MobileActionBar />}
           {!isStandaloneLanding && <FloatingWhatsApp />}
           <MetaPixel />
-          <TrackingPixels />
           <VisitorTracker />
-          <CookieConsentBanner />
-          {!isStandaloneLanding && <ResumeContinuityBar />}
-          {!isStandaloneLanding && <RewardsGlobalOverlays />}
-          {!isStandaloneLanding && <ExitIntentAndRefModal />}
-          {!isStandaloneLanding && <SocialProofToast />}
-          <PWAGlobalHost />
+          <DeferredClientMount delayMs={2400}>
+            <TrackingPixels />
+            <CookieConsentBanner />
+            {!isStandaloneLanding && <ResumeContinuityBar />}
+            {!isStandaloneLanding && <RewardsGlobalOverlays />}
+            {!isStandaloneLanding && <ExitIntentAndRefModal />}
+            {!isStandaloneLanding && <SocialProofToast />}
+            <PWAGlobalHost />
+          </DeferredClientMount>
           <Toaster richColors position="top-right" />
           <AppDialogHost />
         </MemberRewardsProvider>

@@ -20,5 +20,5 @@ Disallow: /seo-auth
 Disallow: /smm-auth
 Disallow: /api/
 
-Sitemap: https://aymo.digital/sitemap.xml
-Sitemap: https://aymo.digital/sitemap-images.xml
+Sitemap: https://www.aymo.digital/sitemap.xml
+Sitemap: https://www.aymo.digital/sitemap-images.xml

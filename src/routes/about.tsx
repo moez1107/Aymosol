@@ -21,9 +21,9 @@ import { useSiteSettings } from "@/lib/site-settings";
 
 export const Route = createFileRoute("/about")({
   head: () => {
-    const title = "About Us | AYMO — Digital Engineering & Business Growth";
+    const title = "About AYMO — Digital Agency in Islamabad";
     const description =
-      "Learn why AYMO was founded: to give ambitious business owners direct access to experienced growth architects and software engineers without agency runaround.";
+      "Meet AYMO in Islamabad: software engineers, SEO specialists, and marketers giving business owners direct founder accountability across PK, UK & UAE.";
     const canonical = buildAbsoluteUrl("/about");
     return {
       meta: [
@@ -121,10 +121,10 @@ function AboutPage() {
       <SiteHeader />
 
       <PageHero
-        eyebrow="Who We Are"
-        title="We Help Businesses"
-        highlight="Grow."
-        text="AYMO DIGITAL is a digital engineering and business growth company. We partner with ambitious business owners across the UK, Pakistan, the Gulf, and internationally to attract customers, increase sales, and build scalable digital systems."
+        eyebrow="Who We Are · Islamabad & Worldwide"
+        title="Digital Marketing & Software Agency"
+        highlight="in Islamabad"
+        text="We help businesses grow. AYMO DIGITAL partners with business owners across Pakistan, the UK, the Gulf, and worldwide to attract customers, increase sales, and build scalable digital systems."
       />
 
       {/* ── Core Philosophy & Story ── */}

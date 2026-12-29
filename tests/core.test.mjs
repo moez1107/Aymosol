@@ -192,7 +192,7 @@ import { verifyStripeWebhookSignature } from "../src/lib/payments-crypto.server.
 
 test("brand configuration uses AYMO DIGITAL, empty dynamic contacts, and accurate leadership", () => {
   assert.equal(BRAND.name, "AYMO DIGITAL");
-  assert.equal(BRAND.url, "https://aymo.digital");
+  assert.equal(BRAND.url, "https://www.aymo.digital");
   assert.equal(BRAND.contact.emailGeneral, "");
   assert.equal(BRAND.contact.emailSupport, "");
   assert.equal(BRAND.contact.phonePK, "");
@@ -200,8 +200,8 @@ test("brand configuration uses AYMO DIGITAL, empty dynamic contacts, and accurat
   assert.equal(BRAND.addresses.length, 0);
   assert.equal(BRAND.founders[0]?.name, "Moez Rehman");
   assert.equal(BRAND.partners[0]?.name, "Malaika Jahangir");
-  assert.equal(abs("/services"), "https://aymo.digital/services");
-  assert.equal(abs("services/seo"), "https://aymo.digital/services/seo");
+  assert.equal(abs("/services"), "https://www.aymo.digital/services");
+  assert.equal(abs("services/seo"), "https://www.aymo.digital/services/seo");
   assert.equal(abs("https://example.com/a"), "https://example.com/a");
 });
 
@@ -2498,6 +2498,52 @@ test("55) Bookings RLS compliance, real DB booking count, and dynamic Admin CTA 
   assert.ok(seoStoreSrc.includes('table("site_settings").update(patch)'));
 });
 
+test("56) SEO Audit fixes: www canonical consistency, geo titles, <=155 meta clamping, homepage H1/alt/TBT deferral, and social wiring", () => {
+  const seoInvSrc = fs.readFileSync(path.resolve("src/lib/seo-inventory.ts"), "utf8");
+  assert.ok(seoInvSrc.includes('export const SITE_ORIGIN = "https://www.aymo.digital"'));
+  assert.ok(seoInvSrc.includes("export function clampMetaDescription"));
+  assert.ok(seoInvSrc.includes("SERVICE_SEO_OVERRIDES"));
+  assert.ok(seoInvSrc.includes("SEO Services in Islamabad & Pakistan | AYMO"));
+  assert.ok(seoInvSrc.includes("Web Development Company in Islamabad | AYMO"));
+  assert.ok(seoInvSrc.includes("Shopify Developers in Pakistan for UK & UAE | AYMO"));
+  assert.ok(seoInvSrc.includes("CRM") && seoInvSrc.includes("Pakistan"));
 
+  // robots.txt & root og:image point to www canonical origin
+  const robotsTxt = fs.readFileSync(path.resolve("public/robots.txt"), "utf8");
+  assert.ok(robotsTxt.includes("https://www.aymo.digital/sitemap.xml"));
+  assert.equal(robotsTxt.includes("https://aymo.digital/sitemap.xml"), false);
 
+  const rootSrc = fs.readFileSync(path.resolve("src/routes/__root.tsx"), "utf8");
+  assert.ok(rootSrc.includes("https://www.aymo.digital/aymo-logo.png"));
+  assert.ok(rootSrc.includes("DeferredClientMount"));
+  assert.ok(rootSrc.includes("Digital Marketing & Software Company in Islamabad | AYMO"));
 
+  // Every static route description in seo-inventory.ts stays <= 155 chars
+  const descMatches = [...seoInvSrc.matchAll(/description:\s*"([^"]+)"/g)];
+  assert.ok(descMatches.length >= 15, "Expected static & override descriptions in seo-inventory.ts");
+  for (const m of descMatches) {
+    assert.ok(
+      (m[1]?.length ?? 0) <= 155,
+      `Meta description exceeds 155 chars (${m[1]?.length}): ${m[1]}`,
+    );
+  }
+
+  // Homepage H1, empty alt cleanup, typewriter deferral, and idle trackers
+  const homeSrc = fs.readFileSync(path.resolve("src/components/premium-home.tsx"), "utf8");
+  assert.equal(homeSrc.includes('alt=""'), false, "Homepage should not have empty alt tags");
+  assert.ok(homeSrc.includes("Digital Marketing and Software Company"));
+  assert.ok(homeSrc.includes("in Islamabad"));
+  assert.ok(homeSrc.includes("2500"));
+
+  const metaPixelSrc = fs.readFileSync(path.resolve("src/components/analytics/MetaPixel.tsx"), "utf8");
+  assert.ok(metaPixelSrc.includes("requestIdleCallback"));
+
+  const visitorSrc = fs.readFileSync(path.resolve("src/components/site/VisitorTracker.tsx"), "utf8");
+  assert.ok(visitorSrc.includes("requestIdleCallback"));
+
+  // Footer & schema social wiring without fabricated links
+  const siteSrc = fs.readFileSync(path.resolve("src/components/site.tsx"), "utf8");
+  assert.ok(siteSrc.includes('aria-label="AYMO social media profiles"'));
+  const indexSrc = fs.readFileSync(path.resolve("src/routes/index.tsx"), "utf8");
+  assert.ok(indexSrc.includes("socialProfiles"));
+});

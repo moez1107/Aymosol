@@ -36,7 +36,7 @@ export const services: Service[] = [
   {
     slug: "web-development",
     title: "Web Development & Custom Panels",
-    headline: "Get a Website That Turns Visitors Into Customers.",
+    headline: "Web Development Company in Islamabad Built to Convert Customers.",
     category: "increase-sales",
     categoryName: "Increase Your Sales",
     summary:
@@ -589,7 +589,7 @@ export const services: Service[] = [
   {
     slug: "seo",
     title: "SEO & Speed Optimization",
-    headline: "Help More Customers Discover Your Business on Google.",
+    headline: "SEO Services in Islamabad & Pakistan That Rank on Google.",
     category: "get-customers",
     categoryName: "Get More Customers",
     summary:
@@ -1268,7 +1268,7 @@ export const services: Service[] = [
   {
     slug: "crm-erp",
     title: "CRM & ERP Systems",
-    headline: "Unify Sales, Inventory, HR, and Operations in One Custom System.",
+    headline: "Custom CRM & ERP Development in Pakistan for Growing Teams.",
     category: "run-better",
     categoryName: "Run Your Business Better",
     summary:
@@ -1777,7 +1777,7 @@ export const services: Service[] = [
   {
     slug: "shopify-development",
     title: "Shopify Development",
-    headline: "Launch a High-Converting Shopify Store Built to Scale Orders.",
+    headline: "Shopify Developers in Pakistan for UK, UAE & Local Brands.",
     category: "increase-sales",
     categoryName: "Increase Your Sales",
     summary:

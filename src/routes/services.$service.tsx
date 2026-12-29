@@ -4,7 +4,7 @@ import { ServiceDetailPage } from "@/components/service-detail";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { LEGACY_SERVICE_SLUG_ALIASES, type Service } from "@/lib/services-data";
 import { fetchServiceBySlug } from "@/lib/services-cms";
-import { buildAbsoluteUrl } from "@/lib/seo-inventory";
+import { buildAbsoluteUrl, clampMetaDescription, getServiceSeoMeta } from "@/lib/seo-inventory";
 import {
   buildBreadcrumbSchema,
   buildFaqSchema,
@@ -24,8 +24,14 @@ export const Route = createFileRoute("/services/$service")({
   },
   head: ({ loaderData, params }) => {
     const service = loaderData?.service;
-    const title = service ? `${service.title} | AYMO` : "Service not found | AYMO";
-    const description = service?.summary ?? "Explore AYMO digital engineering and growth services.";
+    const seo = service
+      ? getServiceSeoMeta(service)
+      : {
+          title: "Service not found | AYMO",
+          description: "Explore AYMO digital engineering, SEO, and software services in Islamabad & Pakistan.",
+        };
+    const title = seo.title;
+    const description = clampMetaDescription(seo.description, 155);
     const canonical = buildAbsoluteUrl(
       service ? `/services/${service.slug}` : `/services/${params.service}`,
     );
@@ -67,15 +73,16 @@ function ServiceRoute() {
     };
   }, [loaderData.service]);
 
+  const seoMeta = getServiceSeoMeta(service);
   const schemas = [
     buildWebPageSchema({
       path: `/services/${service.slug}`,
-      title: `${service.title} | AYMO`,
-      description: service.summary,
+      title: seoMeta.title,
+      description: seoMeta.description,
     }),
     buildServiceSchema({
       name: service.title,
-      description: service.summary,
+      description: seoMeta.description,
       path: `/services/${service.slug}`,
     }),
     buildBreadcrumbSchema([

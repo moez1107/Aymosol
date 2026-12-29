@@ -34,7 +34,7 @@ export const Route = createFileRoute("/_authenticated/admin/seo/pages")({
           name: "canonical_url",
           label: "Canonical URL (HTTPS)",
           type: "text",
-          placeholder: "https://aymo.digital/page",
+          placeholder: "https://www.aymo.digital/page",
           help: "Use full https:// URL. Leave blank to auto-derive canonical.",
         },
         { name: "noindex", label: "Hide from search engines (noindex)", type: "boolean" },
