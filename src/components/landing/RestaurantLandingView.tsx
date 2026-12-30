@@ -15,6 +15,10 @@ import {
   CheckCircle2,
   ChefHat,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  Expand,
   ExternalLink,
   Globe,
   LayoutDashboard,
@@ -87,134 +91,270 @@ const STATION_VISUALS = [
 
 const PIZZA_KING_URL = "https://pizza-king-swart.vercel.app";
 
-const PIZZA_KING_PORTALS = [
-  {
-    id: "customer",
-    label: "Customer",
-    title: "Online Ordering Storefront & Live Tracking",
-    countLabel: "14+ Customer Flows",
-    image: restroOrderingPos,
-    imageAlt: "Mobile food ordering menu alongside restaurant counter tablet",
-    summary:
-      "Fast installable PWA storefront where guests browse deals, customize pizza options, order via web or WhatsApp, and track orders live.",
-    features: [
-      "Category menu, combo deals & pizza add-on customizer",
-      "Cart, coupons, wishlist & repeat order history",
-      "Live status tracker (/track-order) with 45-min promise",
-      "Direct WhatsApp order fallback & customer reviews",
-    ],
-    href: `${PIZZA_KING_URL}/menu`,
-    ctaLabel: "Open Live Menu",
-  },
+interface PizzaKingScreen {
+  id: string;
+  label: string;
+  title: string;
+  countLabel: string;
+  routeLabel: string;
+  image: string;
+  imageAlt: string;
+  summary: string;
+  features: string[];
+  href: string;
+  ctaLabel: string;
+  spanClass: string;
+}
+
+const PIZZA_KING_PORTALS: PizzaKingScreen[] = [
   {
     id: "admin",
     label: "Admin",
-    title: "Owner Admin Command Center",
-    countLabel: "16 Admin Screens",
-    image: "/restaurant-os-hero.jpg",
-    imageAlt: "Unified restaurant admin dashboard showing live orders and sales",
+    title: "Owner Admin Dashboard & Revenue Analytics",
+    countLabel: "Live KPI Command Center",
+    routeLabel: "pizza-king-swart.vercel.app/admin",
+    image: "/assets/aistudio/image_903768f4.png",
+    imageAlt: "Real Pizza King Admin Dashboard showing total orders, Rs. 29,490 revenue, 108 menu items, 7-day bar chart and order status donut chart",
     summary:
-      "Control your entire brand, menus, delivery zones, promo coupons, rider ledger, and dine-in tables from one owner console.",
+      "Track every order, 7-day revenue, active deals, menu catalog (108+ items), riders, pending tickets, and order status distribution from one clean owner dashboard.",
     features: [
-      "Menu, categories, combo deals & pizza options CRUD",
-      "Delivery zones, coupons & customer CRM controls",
-      "Rider roster with individual performance profiles",
-      "Live orders, dine-in manager, reviews & subscriptions",
+      "Real-time revenue & pending order KPI cards",
+      "7-day revenue bar chart & delivery status donut",
+      "Full Menu, Crusts, Toppings, Deals & Coupons CRUD",
+      "Customers, Riders, Reviews & Settings control",
     ],
     href: `${PIZZA_KING_URL}/admin/login`,
-    ctaLabel: "Preview Admin Login",
+    ctaLabel: "Open Live Admin Demo",
+    spanClass: "sm:col-span-2 lg:col-span-7",
   },
   {
     id: "pos",
-    label: "POS & KDS",
-    title: "Cloud POS, Shifts & Kitchen Display",
-    countLabel: "11 POS & KDS Tools",
-    image: restroKitchenKds,
-    imageAlt: "Chef plating food beneath a live digital kitchen display screen",
+    label: "POS Terminal",
+    title: "Fast Cloud POS Counter Billing",
+    countLabel: "Barcode Scan + Live Cart",
+    routeLabel: "pizza-king-swart.vercel.app/pos",
+    image: "/assets/aistudio/image_583ac3fc.png",
+    imageAlt: "Real Pizza King POS Terminal screen with category filters, menu grid, barcode scan button, live cart, discount, cash received and charge total",
     summary:
-      "High-speed counter billing paired directly with table management, kitchen display routing, cashier shift closing, and daily expenses.",
+      "Punch walk-in, takeaway, and delivery orders in seconds with instant category tabs, item search/barcode scan, custom discounts, cash received calculation, and 1-tap charge.",
     features: [
-      "Fast POS order punching with live table map (/pos/tables)",
-      "Paperless Kitchen Display screen (/pos/kitchen)",
-      "Cashier shift reconciliation & expense logs",
-      "Staff permissions, customer lookup & sales reports",
+      "Takeaway, Dine-In & Delivery billing in one screen",
+      "Category pills, quick search & barcode Scan button",
+      "Live cart quantities, discounts & cash change math",
+      "Synced tabs: Tables, Orders, Kitchen, Cash Shift & Reports",
     ],
     href: `${PIZZA_KING_URL}/pos/login`,
-    ctaLabel: "Preview POS Login",
-  },
-  {
-    id: "rider",
-    label: "Rider App",
-    title: "Dedicated In-House Rider Portal",
-    countLabel: "18 Rider Screens",
-    image: restroRiderDelivery,
-    imageAlt: "Restaurant delivery rider checking smartphone route beside motorbike",
-    summary:
-      "Equip your own fleet with assigned order queues, route maps, earnings & wallet ledger, shift schedules, and in-app chat.",
-    features: [
-      "Live assigned orders & route map (/rider/map)",
-      "Rider earnings, wallet balance & delivery history",
-      "Shift schedule, notifications & direct team chat",
-      "Performance metrics, reviews & documents hub",
-    ],
-    href: `${PIZZA_KING_URL}/rider/login`,
-    ctaLabel: "Preview Rider Login",
+    ctaLabel: "Open Live POS Demo",
+    spanClass: "sm:col-span-2 lg:col-span-5",
   },
   {
     id: "qr",
     label: "Dine-In QR",
-    title: "Contactless Table QR Ordering",
-    countLabel: "Instant /table/:code",
-    image: restroDineinQr,
-    imageAlt: "Diner scanning a matte black QR stand on a restaurant table",
+    title: "Contactless Table QR Frame Generator",
+    countLabel: "Bulk Print Ready",
+    routeLabel: "pizza-king-swart.vercel.app/admin/dine-in",
+    image: "/assets/aistudio/image_8f3ffff8.png",
+    imageAlt: "Real Dine-in and QR table ordering manager showing Royal, Classic, Minimal and custom frame styles with printable Table 1 to 5 QR cards",
     summary:
-      "Unique QR link for every dining table so guests browse visual menus and fire orders directly to POS and kitchen with zero app download.",
+      "Generate unique printable QR stands for every dining table in seconds. Choose Royal, Classic, Minimal, or upload your own branded frame and print all tables with one click.",
     features: [
-      "Unique QR menu URL per table (/table/:code)",
-      "Synced live with POS tables & kitchen display",
-      "Zero app-store download required for guests",
-      "Faster reorders & higher average table bills",
+      "Royal, Classic, Minimal & custom uploaded QR frames",
+      "Editable headline & tagline synced across every table",
+      "Add 10+ tables at once with unique scannable codes",
+      "One-click Print All QR ready for table tents",
     ],
     href: `${PIZZA_KING_URL}/`,
-    ctaLabel: "Visit Live Storefront",
+    ctaLabel: "Explore Live Storefront",
+    spanClass: "lg:col-span-4",
+  },
+  {
+    id: "zones",
+    label: "Delivery Map",
+    title: "Interactive Delivery Zones & Radius Pricing",
+    countLabel: "OpenStreetMap Geofencing",
+    routeLabel: "pizza-king-swart.vercel.app/admin/delivery-zones",
+    image: "/assets/aistudio/image_70ddd5b7.png",
+    imageAlt: "Real interactive Leaflet delivery zone map with 5 km free-delivery radius pin, coordinates, base delivery charges and extra area surcharges",
+    summary:
+      "Draw your exact delivery radius directly on an interactive map. Set free-delivery distance, base fee, coordinates, and extra neighborhood zones with custom surcharges.",
+    features: [
+      "Drag-pin interactive map with live radius slider",
+      "Free-delivery radius + custom base charge rules",
+      "Extra delivery areas with per-zone fee overrides",
+      "Auto-blocks out-of-range checkout errors",
+    ],
+    href: `${PIZZA_KING_URL}/admin/login`,
+    ctaLabel: "Inspect Zones Demo",
+    spanClass: "lg:col-span-5",
+  },
+  {
+    id: "wallet",
+    label: "Rider Wallet",
+    title: "Rider Wallet & Payout Ledger",
+    countLabel: "Transparent Fleet Pay",
+    routeLabel: "pizza-king-swart.vercel.app/rider/wallet",
+    image: "/assets/aistudio/image_3e25267d.png",
+    imageAlt: "Real Pizza King Rider Wallet screen showing available balance, Request Payout button, total earned, total paid out and payout history",
+    summary:
+      "Keep riders accountable and motivated with live available balance tracking, one-tap payout requests, lifetime earnings, and a complete payout history audit trail.",
+    features: [
+      "Clear available balance & minimum payout indicator",
+      "In-app Request Payout button for fleet riders",
+      "Total Earned vs Total Paid Out ledger cards",
+      "Zero manual WhatsApp/notebook settlement disputes",
+    ],
+    href: `${PIZZA_KING_URL}/rider/login`,
+    ctaLabel: "Open Rider Demo",
+    spanClass: "lg:col-span-3",
+  },
+  {
+    id: "rider",
+    label: "Rider App",
+    title: "Dedicated In-House Rider Dashboard",
+    countLabel: "GPS + 18 Rider Tools",
+    routeLabel: "pizza-king-swart.vercel.app/rider",
+    image: "/assets/aistudio/image_f34b9f15.png",
+    imageAlt: "Real Pizza King Rider App Dashboard with GPS status, active orders, delivered today, weekly earnings, 7-day summary and full rider sidebar",
+    summary:
+      "Equip your own delivery riders with a dedicated mobile-friendly portal showing live GPS status, active queue, daily deliveries, weekly earnings, live route map, and chat support.",
+    features: [
+      "GPS active/idle indicator & instant order queue",
+      "Delivered Today, This Week & Weekly Earnings cards",
+      "Sidebar for Live Map, Schedule, Reviews & Chat",
+      "Complete 7-day rider performance summary",
+    ],
+    href: `${PIZZA_KING_URL}/rider/login`,
+    ctaLabel: "Open Rider Portal Demo",
+    spanClass: "lg:col-span-6",
+  },
+  {
+    id: "kds",
+    label: "Kitchen KDS",
+    title: "Paperless Kitchen Display System (KDS)",
+    countLabel: "Live Prep Timers",
+    routeLabel: "pizza-king-swart.vercel.app/pos/kitchen",
+    image: "/assets/aistudio/image_05507d51.png",
+    imageAlt: "Real Pizza King Kitchen Display System screen displaying pending delivery tickets with elapsed timers and one-tap Start cooking buttons",
+    summary:
+      "Every online, POS, and QR table order lands instantly on the kitchen screen with order type, items, elapsed timer, and a single bold Start Cooking trigger.",
+    features: [
+      "Zero lost paper chits during peak dinner rush",
+      "Live elapsed order timers & pending badges",
+      "One-tap Start Cooking status synced to tracking",
+      "Connected seamlessly with POS & Cashier shifts",
+    ],
+    href: `${PIZZA_KING_URL}/pos/login`,
+    ctaLabel: "Open KDS Demo",
+    spanClass: "lg:col-span-6",
   },
 ];
 
 function LiveCaseStudyShowcase({ accentHex }: { accentHex: string }) {
-  const [activeTabId, setActiveTabId] = useState<string>("customer");
+  const [activeTabId, setActiveTabId] = useState<string>("admin");
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
   const activePortal =
     PIZZA_KING_PORTALS.find((p) => p.id === activeTabId) ?? PIZZA_KING_PORTALS[0]!;
+  const activeIdx = PIZZA_KING_PORTALS.findIndex((p) => p.id === activePortal.id);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIndex(null);
+      if (e.key === "ArrowRight") {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + 1) % PIZZA_KING_PORTALS.length,
+        );
+      }
+      if (e.key === "ArrowLeft") {
+        setLightboxIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + PIZZA_KING_PORTALS.length) % PIZZA_KING_PORTALS.length,
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIndex]);
+
+  const lightboxItem =
+    lightboxIndex !== null ? PIZZA_KING_PORTALS[lightboxIndex] ?? null : null;
 
   return (
     <section
       id="live-demo"
-      className="relative scroll-mt-24 border-b border-espresso/10 bg-transparent py-16 sm:py-24"
+      className="relative scroll-mt-24 border-b border-espresso/10 bg-gradient-to-b from-white/70 via-[#faf7f2]/80 to-white/70 py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-stretch gap-8 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12">
-          {/* Left Column: Real Deployment Overview */}
-          <div className="flex flex-col justify-center">
-            <p className="text-xs font-bold tracking-wide" style={{ color: accentHex }}>
-              Live Production Deployment · Mankiala, Rawalpindi
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-espresso sm:text-4xl">
-              See the real 5-in-1 system running live at{" "}
-              <span style={{ color: accentHex }}>Pizza King</span>.
+        {/* Top Open-Source Live Demo Strip */}
+        <div className="mb-10 flex flex-col items-start justify-between gap-4 rounded-3xl border border-emerald-500/25 bg-gradient-to-r from-emerald-50 via-white to-orange-50/70 p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
+              <span className="inline-flex size-2 rounded-full bg-emerald-500 animate-pulse" />
+              <Code2 className="size-3.5" />
+              <span>Live Open-Source Demo · Free to Explore</span>
+            </div>
+            <h2 className="font-display text-xl font-extrabold text-espresso sm:text-2xl">
+              Test the Real 5-in-1 System Live at{" "}
+              <a
+                href={PIZZA_KING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-2 underline-offset-4 transition hover:opacity-80"
+                style={{ color: accentHex }}
+              >
+                pizza-king-swart.vercel.app
+              </a>
             </h2>
+            <p className="text-xs text-muted-foreground sm:text-sm">
+              Zero mockups — every screenshot below is captured straight from our live, open-source Restaurant OS build.
+            </p>
+          </div>
+          <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
+            <a
+              href={PIZZA_KING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-xs font-extrabold text-white shadow-md transition hover:brightness-110"
+              style={{ backgroundColor: accentHex }}
+            >
+              Launch Open-Source Demo
+              <ExternalLink className="size-3.5" />
+            </a>
+            <a
+              href="#demo-form"
+              className="inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-espresso/15 bg-white px-5 text-xs font-bold text-espresso transition hover:border-primary/40"
+            >
+              Get For My Brand
+              <ArrowRight className="size-3.5" />
+            </a>
+          </div>
+        </div>
+
+        {/* Main Interactive Portal Explorer */}
+        <div className="grid items-stretch gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-10">
+          {/* Left Column: Summary + Stats */}
+          <div className="flex flex-col justify-center">
+            <p className="text-xs font-bold uppercase tracking-wider" style={{ color: accentHex }}>
+              7 Real Working Screens · Open-Source Stack
+            </p>
+            <h3 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-espresso sm:text-4xl">
+              Explore every portal before you{" "}
+              <span style={{ color: accentHex }}>book a demo</span>.
+            </h3>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Built as an installable Progressive Web App (PWA) for a busy fast-food brand serving
-              pizza, burgers, fried chicken, wraps &amp; deals — connecting customers, kitchen,
-              cashiers, riders, and dine-in QR tables under one roof with zero third-party
-              commission.
+              Built as an installable Progressive Web App (PWA) connecting online ordering,
+              counter POS, paperless kitchen display, dine-in QR stands, OpenStreetMap delivery
+              zones, and your own rider fleet + wallet ledger — with zero monthly commission.
             </p>
 
-            {/* Real Route Metrics */}
-            <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-2 gap-3">
               {[
-                { val: "62", label: "Live Portal Screens" },
-                { val: "16", label: "Admin Controls" },
-                { val: "11", label: "POS & KDS Tools" },
-                { val: "18", label: "Rider App Screens" },
+                { val: "7", label: "Real Live Dashboards" },
+                { val: "108+", label: "Menu Items & Deals" },
+                { val: "5 km+", label: "Map Radius Geofencing" },
+                { val: "0%", label: "Order Commission" },
               ].map((stat) => (
                 <div key={stat.label} className="ios-glass-card rounded-2xl p-4">
                   <div
@@ -228,38 +368,32 @@ function LiveCaseStudyShowcase({ accentHex }: { accentHex: string }) {
               ))}
             </div>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-6 flex flex-wrap gap-2">
               <a
-                href={PIZZA_KING_URL}
+                href={activePortal.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110"
-                style={{ backgroundColor: accentHex }}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-espresso px-5 text-xs font-extrabold text-white shadow-sm transition hover:bg-cocoa"
               >
-                Open Pizza King Live
-                <ExternalLink className="size-4" />
+                {activePortal.ctaLabel}
+                <ExternalLink className="size-3.5" />
               </a>
-              <a
-                href="#demo-form"
-                className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-espresso/15 bg-white/80 px-6 text-sm font-bold text-espresso transition hover:border-primary/40 hover:bg-white"
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(activeIdx >= 0 ? activeIdx : 0)}
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-espresso/15 bg-white px-5 text-xs font-bold text-espresso transition hover:border-primary/40"
               >
-                Request Similar Setup
-                <ArrowRight className="size-4" />
-              </a>
+                <Expand className="size-3.5" />
+                Zoom Full Screen
+              </button>
             </div>
-
-            <p className="mt-4 text-xs font-medium text-muted-foreground">
-              Installable Android &amp; iOS PWA · 4.9★ local positioning · 45-min delivery flow ·
-              WhatsApp fallback built in
-            </p>
           </div>
 
-          {/* Right Column: Interactive 5-Portal Explorer */}
-          <div className="ios-glass-panel flex flex-col overflow-hidden rounded-3xl p-4 sm:p-6">
-            {/* Segmented Tab Bar */}
+          {/* Right Column: Browser-Framed Real Screenshot Explorer */}
+          <div className="ios-glass-panel flex flex-col overflow-hidden rounded-3xl p-3 sm:p-5">
             <div
               role="tablist"
-              aria-label="Explore live Pizza King portals"
+              aria-label="Explore real Pizza King screens"
               className="flex gap-1.5 overflow-x-auto rounded-2xl bg-espresso/[0.06] p-1.5"
             >
               {PIZZA_KING_PORTALS.map((portal) => {
@@ -271,7 +405,7 @@ function LiveCaseStudyShowcase({ accentHex }: { accentHex: string }) {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTabId(portal.id)}
-                    className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                    className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-extrabold transition ${
                       isActive
                         ? "bg-white text-espresso shadow-sm"
                         : "text-espresso/70 hover:text-espresso"
@@ -283,63 +417,218 @@ function LiveCaseStudyShowcase({ accentHex }: { accentHex: string }) {
               })}
             </div>
 
-            {/* Active Portal Visual + Verified Features */}
-            <div className="mt-4 flex flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-sm">
-              <div className="relative overflow-hidden">
-                <SafeImage
-                  src={activePortal.image}
-                  alt={activePortal.imageAlt}
-                  fallbackTitle={activePortal.title}
-                  className="aspect-[16/9] w-full object-cover"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17153b]/85 via-[#17153b]/20 to-transparent"
-                />
-                <div className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-5">
-                  <div className="text-xs font-bold text-violet-200">
-                    {activePortal.countLabel}
-                  </div>
-                  <h3 className="mt-0.5 font-display text-lg font-extrabold tracking-tight sm:text-xl">
-                    {activePortal.title}
-                  </h3>
+            {/* Browser Mockup Frame */}
+            <div className="mt-4 overflow-hidden rounded-2xl border border-espresso/15 bg-white shadow-lg">
+              <div className="flex items-center justify-between gap-2 border-b border-espresso/10 bg-[#f5f3ef] px-3.5 py-2">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="size-2.5 rounded-full bg-red-400" />
+                  <span className="size-2.5 rounded-full bg-amber-400" />
+                  <span className="size-2.5 rounded-full bg-emerald-400" />
                 </div>
+                <span className="truncate rounded-md bg-white px-2.5 py-0.5 text-[10px] font-semibold text-espresso/70 shadow-2xs">
+                  {activePortal.routeLabel}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(activeIdx >= 0 ? activeIdx : 0)}
+                  aria-label="Inspect screenshot full screen"
+                  className="inline-flex size-6 items-center justify-center rounded-md text-espresso/70 hover:bg-espresso/10 hover:text-espresso"
+                >
+                  <Expand className="size-3.5" />
+                </button>
               </div>
 
-              <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <p className="text-sm leading-relaxed text-muted-foreground">
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(activeIdx >= 0 ? activeIdx : 0)}
+                className="group relative block w-full overflow-hidden bg-[#faf7f2] text-left"
+              >
+                <img
+                  src={activePortal.image}
+                  alt={activePortal.imageAlt}
+                  loading="eager"
+                  className="aspect-[16/9] w-full object-cover object-top transition duration-500 group-hover:scale-[1.02]"
+                />
+                <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold text-white opacity-90 backdrop-blur-xs transition group-hover:bg-black">
+                  <Expand className="size-3" /> Tap to zoom
+                </span>
+              </button>
+
+              <div className="p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="font-display text-base font-extrabold text-espresso sm:text-lg">
+                    {activePortal.title}
+                  </h4>
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white"
+                    style={{ backgroundColor: accentHex }}
+                  >
+                    {activePortal.countLabel}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                   {activePortal.summary}
                 </p>
-
-                <ul className="mt-4 grid gap-2.5 text-xs font-semibold text-foreground/90 sm:grid-cols-2">
+                <ul className="mt-3.5 grid gap-2 text-xs font-semibold text-foreground/90 sm:grid-cols-2">
                   {activePortal.features.map((feat) => (
                     <li key={feat} className="flex items-start gap-2">
-                      <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
                       <span>{feat}</span>
                     </li>
                   ))}
                 </ul>
-
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    Live route on Pizza King
-                  </span>
-                  <a
-                    href={activePortal.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-extrabold transition hover:underline"
-                    style={{ color: accentHex }}
-                  >
-                    {activePortal.ctaLabel}
-                    <ExternalLink className="size-3.5" />
-                  </a>
-                </div>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Full Responsive 7-Screen Bento Collage Gallery */}
+        <div className="mt-14 sm:mt-16">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-widest" style={{ color: accentHex }}>
+                Inside the Live System · Real Screenshots Collage
+              </p>
+              <h3 className="mt-1 font-display text-2xl font-extrabold text-espresso sm:text-3xl">
+                Every Screen Your Team Uses —{" "}
+                <span style={{ color: accentHex }}>Built &amp; Ready</span>
+              </h3>
+            </div>
+            <p className="text-xs font-medium text-muted-foreground">
+              Click any screenshot to inspect full screen
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
+            {PIZZA_KING_PORTALS.map((screen, idx) => (
+              <button
+                key={screen.id}
+                type="button"
+                onClick={() => {
+                  setActiveTabId(screen.id);
+                  setLightboxIndex(idx);
+                }}
+                className={`group relative overflow-hidden rounded-2xl border border-espresso/12 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-espresso/25 hover:shadow-xl ${screen.spanClass}`}
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#faf7f2]">
+                  <img
+                    src={screen.image}
+                    alt={screen.imageAlt}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"
+                  />
+                  <span className="absolute right-3 top-3 inline-flex size-8 items-center justify-center rounded-full bg-black/55 text-white opacity-90 backdrop-blur-xs transition group-hover:scale-110 group-hover:bg-white group-hover:text-espresso">
+                    <Expand className="size-3.5" />
+                  </span>
+                  <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                    <span className="inline-block rounded-md bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider backdrop-blur-xs">
+                      {screen.label}
+                    </span>
+                    <div className="mt-1 font-display text-sm font-extrabold leading-snug sm:text-base">
+                      {screen.title}
+                    </div>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
+
+      {/* Full-Screen Responsive Lightbox Modal */}
+      {lightboxItem && lightboxIndex !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxItem.title}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3 backdrop-blur-sm sm:p-6"
+          onClick={() => setLightboxIndex(null)}
+        >
+          <div
+            className="relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#161412] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 text-white">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                  {lightboxIndex + 1} / {PIZZA_KING_PORTALS.length} · {lightboxItem.label} · Open-Source Live Demo
+                </p>
+                <h4 className="truncate font-display text-sm font-extrabold sm:text-base">
+                  {lightboxItem.title}
+                </h4>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <a
+                  href={lightboxItem.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-extrabold text-espresso hover:bg-orange-100 sm:inline-flex"
+                >
+                  Open Live Demo <ExternalLink className="size-3" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(null)}
+                  aria-label="Close gallery"
+                  className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white hover:text-black"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Image Stage */}
+            <div className="relative flex flex-1 items-center justify-center overflow-auto bg-black p-2 sm:p-4">
+              <img
+                src={lightboxItem.image}
+                alt={lightboxItem.imageAlt}
+                className="max-h-[68vh] w-auto max-w-full rounded-lg object-contain"
+              />
+              <button
+                type="button"
+                aria-label="Previous screenshot"
+                onClick={() =>
+                  setLightboxIndex(
+                    (lightboxIndex - 1 + PIZZA_KING_PORTALS.length) %
+                      PIZZA_KING_PORTALS.length,
+                  )
+                }
+                className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-white/90 text-espresso shadow-lg hover:bg-white"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next screenshot"
+                onClick={() =>
+                  setLightboxIndex((lightboxIndex + 1) % PIZZA_KING_PORTALS.length)
+                }
+                className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-white/90 text-espresso shadow-lg hover:bg-white"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+            </div>
+
+            {/* Caption Footer */}
+            <div className="flex flex-col items-start justify-between gap-2 border-t border-white/10 bg-[#1e1b18] px-4 py-3 text-xs text-white/80 sm:flex-row sm:items-center">
+              <p className="line-clamp-2">{lightboxItem.summary}</p>
+              <a
+                href={PIZZA_KING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 font-bold text-orange-300 hover:underline"
+              >
+                {PIZZA_KING_URL} ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
