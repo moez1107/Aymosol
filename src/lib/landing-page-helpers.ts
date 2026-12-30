@@ -234,6 +234,7 @@ export const DEFAULT_RESTAURANT_LANDING_CONFIG: LandingPageConfig = {
         "No more 25–30% commissions, lost kitchen slips, or rider cash confusion. Get your own Ordering Website, Cloud POS, KDS Kitchen Screen, In-House Rider App, and Dine-In QR System — inside one unified owner dashboard.",
       body: "Complete setup, menu upload, and staff training handled by our team.",
       imageUrl: "/restaurant-os-hero.jpg",
+      videoUrl: "/assets/aistudio/lv_0_20261230142634__1___1__b600d00b.mp4",
       primaryCtaLabel: "Get Free Live Demo",
       primaryCtaHref: "#demo-form",
       secondaryCtaLabel: "See All 5 Modules",

@@ -50,7 +50,6 @@ import { getStoredAttribution } from "@/lib/attribution";
 import { useBrandSettings } from "@/lib/seo-store";
 import { useSiteSettings } from "@/lib/site-settings";
 import { HeroBackgroundVideo } from "@/components/hero/HeroBackgroundVideo";
-import { useProofMedia } from "@/components/proof/ProofMediaSections";
 import { toast } from "sonner";
 
 interface RestaurantLandingViewProps {
@@ -92,6 +91,36 @@ const STATION_VISUALS = [
 ];
 
 const PIZZA_KING_URL = "https://pizza-king-swart.vercel.app";
+const PIZZA_KING_WALKTHROUGH_VIDEO =
+  "/assets/aistudio/lv_0_20261230142634__1___1__b600d00b.mp4";
+
+const WALKTHROUGH_STEPS = [
+  {
+    time: "00:00",
+    title: "Browse Menu & Customize Pizza",
+    desc: "Search dishes, pick crust (Pan, Stuffed, Crown), add toppings & dips live.",
+  },
+  {
+    time: "00:03",
+    title: "GPS Pin & Zero-Account Checkout",
+    desc: "Auto-detect delivery pin on map, check free-zone eligibility, pay COD or WhatsApp.",
+  },
+  {
+    time: "00:11",
+    title: "Instant Invoice PDF & Live Tracker",
+    desc: "Customer downloads PDF receipt and watches Order Placed → Delivered stages.",
+  },
+  {
+    time: "00:14",
+    title: "Real-Time Admin Order Sync",
+    desc: "New order lands instantly inside Admin Dashboard (13 Orders · Rs. 31,780).",
+  },
+  {
+    time: "00:19",
+    title: "One-Tap Status & Rider Control",
+    desc: "Switch confirmed → delivered and manage rider assignments from mobile or desktop.",
+  },
+];
 
 interface PizzaKingScreen {
   id: string;
@@ -479,6 +508,91 @@ function LiveCaseStudyShowcase({ accentHex }: { accentHex: string }) {
                     </li>
                   ))}
                 </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Live 25s Mobile End-to-End Walkthrough Spotlight */}
+        <div className="mt-12 overflow-hidden rounded-3xl border border-espresso/12 bg-gradient-to-br from-[#17153b] via-[#1e1b4b] to-[#2e1065] p-6 text-white shadow-xl sm:p-8 lg:p-10">
+          <div className="grid items-center gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
+            {/* Crisp Vertical 9:16 Mobile Screen Recording */}
+            <div className="mx-auto w-full max-w-[270px] sm:max-w-[285px]">
+              <div className="overflow-hidden rounded-[2.2rem] border-[6px] border-white/15 bg-black shadow-[0_32px_70px_-18px_rgba(0,0,0,0.8)]">
+                <div className="flex items-center justify-center bg-black py-2" aria-hidden="true">
+                  <span className="h-1.5 w-16 rounded-full bg-white/20" />
+                </div>
+                <div className="relative aspect-[9/19.2] w-full overflow-hidden bg-black">
+                  <video
+                    src={PIZZA_KING_WALKTHROUGH_VIDEO}
+                    poster="/assets/aistudio/image_903768f4.png"
+                    controls
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+              <p className="mt-3 text-center text-[11px] font-semibold text-indigo-200/80">
+                Real mobile recording · 1.7 MB fast load
+              </p>
+            </div>
+
+            {/* Step-by-Step Breakdown of the Real Flow */}
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
+                <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+                Live Customer-to-Admin Walkthrough
+              </div>
+              <h3 className="mt-3 font-display text-2xl font-extrabold leading-tight text-white sm:text-3xl">
+                Watch a Real Order Travel From Phone to Admin in 25 Seconds
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-indigo-100/85 sm:text-base">
+                Recorded directly on a smartphone using our live{" "}
+                <strong className="text-white">open-source</strong> build — no CGI, no Figma
+                mockups. Every screen below runs in real time.
+              </p>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {WALKTHROUGH_STEPS.map((step) => (
+                  <div
+                    key={step.time}
+                    className="rounded-2xl border border-white/12 bg-white/[0.06] p-3.5 backdrop-blur-xs"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-md bg-white/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+                        {step.time}
+                      </span>
+                      <span className="font-display text-xs font-extrabold text-white sm:text-sm">
+                        {step.title}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-indigo-100/80">{step.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href={PIZZA_KING_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-xs font-extrabold text-white shadow-lg transition hover:brightness-110"
+                  style={{ backgroundColor: accentHex }}
+                >
+                  Try This Flow Live
+                  <ExternalLink className="size-3.5" />
+                </a>
+                <a
+                  href="#demo-form"
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-6 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
+                >
+                  Build This For My Restaurant
+                  <ArrowRight className="size-3.5" />
+                </a>
               </div>
             </div>
           </div>
@@ -1168,7 +1282,6 @@ export function RestaurantLandingView({
 
   const { settings } = useSiteSettings();
   const { brand } = useBrandSettings();
-  const { data: proofMedia } = useProofMedia();
   const g = config.global;
   const accentHex = /^#[0-9a-fA-F]{6}$/.test(g.accentHex) ? g.accentHex : "#7C3AED";
   const rawOverrideWa = g.whatsappNumber.replace(/\D/g, "");
@@ -1436,25 +1549,25 @@ export function RestaurantLandingView({
                   alt="Evening atmosphere inside a modern restaurant with open kitchen and warm lighting"
                   className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center"
                 />
-                {/* Optional Looping Hero Background Video (from /admin/landing-page or /admin/proof-media) */}
+                {/* Looping Live Walkthrough Video softly blended in Hero Background */}
                 <HeroBackgroundVideo
-                  videoUrl={section.videoUrl?.trim() || proofMedia.founderIntro?.videoUrl || ""}
-                  posterUrl={proofMedia.founderIntro?.posterUrl || restroHeroBackdrop}
+                  videoUrl={section.videoUrl?.trim() || PIZZA_KING_WALKTHROUGH_VIDEO}
+                  posterUrl={restroHeroBackdrop}
                   scrimClassName="hidden"
                   controlsPositionClassName="bottom-4 right-4 sm:bottom-6 sm:right-6"
-                  label="Watch 30s Walkthrough"
+                  label="Watch Live Walkthrough"
                 />
-                {/* Measured Deep Indigo Scrim for WCAG AA+ Readability */}
+                {/* Measured Deep Indigo Scrim — keeps bright mobile UI motion subtle & text WCAG AA+ crisp */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 z-[1]"
                   style={{
-                    background: `linear-gradient(105deg, rgba(23,21,59,0.90) 0%, rgba(30,27,75,0.74) 48%, rgba(23,21,59,0.48) 100%)`,
+                    background: `linear-gradient(108deg, rgba(15,13,40,0.94) 0%, rgba(23,21,59,0.88) 46%, rgba(15,13,40,0.78) 100%)`,
                   }}
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#17153b] via-transparent to-[#17153b]/55"
+                  className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#17153b] via-transparent to-[#17153b]/65"
                 />
                 <div
                   aria-hidden="true"
@@ -1522,46 +1635,102 @@ export function RestaurantLandingView({
                     )}
                   </div>
 
-                  {/* Hero Product Preview Framed in Frosted Glass */}
-                  <div className="relative min-w-0">
-                    <div className="overflow-hidden rounded-[26px] border border-white/25 bg-white/12 p-2 shadow-[0_32px_80px_-24px_rgba(10,8,30,0.65)] backdrop-blur-xl sm:p-2.5">
-                      <div className="overflow-hidden rounded-[18px] bg-white">
-                        <SafeImage
-                          src={section.imageUrl?.trim() || "/restaurant-os-hero.jpg"}
-                          alt={section.heading}
-                          fallbackTitle={g.brandName}
-                          className="aspect-[16/10] w-full object-cover"
-                        />
-                        <div className="grid grid-cols-3 divide-x divide-espresso/10 border-t border-espresso/10 bg-white px-2 py-3.5 text-center sm:px-3">
+                  {/* Hero Live Mobile Walkthrough Phone Frame + Flow Callouts */}
+                  <div className="relative flex min-w-0 flex-col items-center gap-5 sm:flex-row sm:justify-center lg:justify-end">
+                    <div className="w-full max-w-[245px] shrink-0 overflow-hidden rounded-[2.2rem] border border-white/25 bg-white/10 p-2 shadow-[0_32px_80px_-20px_rgba(10,8,30,0.85)] backdrop-blur-xl sm:max-w-[258px]">
+                      <div className="overflow-hidden rounded-[1.75rem] bg-[#0b0a1a]">
+                        <div
+                          className="flex items-center justify-between bg-[#0b0a1a] px-4 py-1.5 text-[10px] font-bold text-emerald-300"
+                          aria-hidden="true"
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            LIVE APP
+                          </span>
+                          <span className="h-1 w-10 rounded-full bg-white/25" />
+                          <span className="text-white/60">25s</span>
+                        </div>
+                        <div className="relative aspect-[9/19.2] w-full overflow-hidden bg-white">
+                          <video
+                            src={section.videoUrl?.trim() || PIZZA_KING_WALKTHROUGH_VIDEO}
+                            poster={section.imageUrl?.trim() || "/assets/aistudio/image_903768f4.png"}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            preload="metadata"
+                            className="h-full w-full object-cover object-top"
+                          />
+                        </div>
+                        <div className="grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 bg-[#12102c] px-1.5 py-2.5 text-center">
                           <div>
-                            <div className="text-[10px] font-bold text-muted-foreground sm:text-xs">
-                              Web Orders
+                            <div className="text-[9px] font-semibold text-indigo-200/80">
+                              Orders
                             </div>
-                            <div className="mt-0.5 font-display text-xs font-extrabold text-emerald-600 tabular-nums sm:text-sm">
+                            <div className="font-display text-[11px] font-extrabold text-emerald-300">
                               0% Cut
                             </div>
                           </div>
                           <div>
-                            <div className="text-[10px] font-bold text-muted-foreground sm:text-xs">
-                              POS + KDS
+                            <div className="text-[9px] font-semibold text-indigo-200/80">
+                              Sync
                             </div>
-                            <div className="mt-0.5 font-display text-xs font-extrabold text-espresso sm:text-sm">
-                              Live Sync
+                            <div className="font-display text-[11px] font-extrabold text-white">
+                              Live
                             </div>
                           </div>
                           <div>
-                            <div className="text-[10px] font-bold text-muted-foreground sm:text-xs">
-                              Rider &amp; QR
+                            <div className="text-[9px] font-semibold text-indigo-200/80">
+                              Demo
                             </div>
-                            <div
-                              className="mt-0.5 font-display text-xs font-extrabold sm:text-sm"
-                              style={{ color: accentHex }}
-                            >
-                              Built-In
+                            <div className="font-display text-[11px] font-extrabold text-violet-300">
+                              Open
                             </div>
                           </div>
                         </div>
                       </div>
+                    </div>
+
+                    <div className="hidden w-48 shrink-0 flex-col gap-3 sm:flex">
+                      {[
+                        {
+                          step: "01",
+                          title: "Menu & Crusts",
+                          desc: "Toppings, deals & instant cart",
+                        },
+                        {
+                          step: "02",
+                          title: "GPS Pin & COD",
+                          desc: "Auto map pin + WhatsApp order",
+                        },
+                        {
+                          step: "03",
+                          title: "PDF & Live Admin",
+                          desc: "Receipt + real-time order sync",
+                        },
+                      ].map((chip) => (
+                        <div
+                          key={chip.step}
+                          className="rounded-2xl border border-white/15 bg-white/10 p-3.5 text-left backdrop-blur-md"
+                        >
+                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                            Step {chip.step}
+                          </div>
+                          <div className="mt-0.5 font-display text-xs font-extrabold text-white">
+                            {chip.title}
+                          </div>
+                          <div className="mt-0.5 text-[11px] leading-snug text-indigo-100/80">
+                            {chip.desc}
+                          </div>
+                        </div>
+                      ))}
+                      <a
+                        href="#live-demo"
+                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-4 text-[11px] font-extrabold text-white backdrop-blur-md transition hover:bg-white/25"
+                      >
+                        Full Demo + 7 Screens
+                        <ArrowRight className="size-3.5" />
+                      </a>
                     </div>
                   </div>
                 </div>
