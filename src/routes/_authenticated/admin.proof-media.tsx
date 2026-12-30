@@ -420,6 +420,9 @@ function AdminProofMediaPage() {
                       }
                     />
                   </div>
+                  <p className="mt-1.5 text-[11px] text-muted-foreground">
+                    Also plays silently behind the <strong>Homepage</strong> &amp; <strong>/landing-page</strong> hero backgrounds (when MP4/WebM). Keep 30s 720p videos compressed to <strong>5–12 MB (H.264 MP4)</strong> for fast mobile loading.
+                  </p>
                 </div>
 
                 <div>

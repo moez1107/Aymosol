@@ -4,7 +4,9 @@ import {
   ClientVideoTestimonialsSection,
   FounderIntroVideoSection,
   VerifiedProfilesStrip,
+  useProofMedia,
 } from "@/components/proof/ProofMediaSections";
+import { HeroBackgroundVideo } from "@/components/hero/HeroBackgroundVideo";
 import {
   ArrowRight,
   Bookmark,
@@ -814,6 +816,8 @@ export function PremiumHome({
   initialServicesLive?: boolean;
 } = {}) {
   const { settings } = useSiteSettings();
+  const { data: proofMedia } = useProofMedia();
+  const [heroVideoActive, setHeroVideoActive] = useState(false);
   const typeword = useTypewriter(settings.hero_typewriter_words);
   const isLegacyHeadline =
     !settings.hero_headline?.trim() ||
@@ -828,19 +832,29 @@ export function PremiumHome({
   return (
     <main id="top" className="overflow-x-clip bg-transparent text-foreground">
       <SiteHeader />
-      <section className="premium-hero">
-        <div className="hero-mobile-bg" aria-hidden="true">
-          <img
-            src={heroImage}
-            alt="AYMO Digital marketing and software engineering team in Islamabad"
-            width={1600}
-            height={1067}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="h-full w-full object-cover object-[62%_center]"
-          />
-        </div>
+      <section className={`premium-hero ${heroVideoActive ? "premium-hero-has-video" : ""}`}>
+        {!heroVideoActive && (
+          <div className="hero-mobile-bg" aria-hidden="true">
+            <img
+              src={heroImage}
+              alt="AYMO Digital marketing and software engineering team in Islamabad"
+              width={1600}
+              height={1067}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover object-[62%_center]"
+            />
+          </div>
+        )}
+        <HeroBackgroundVideo
+          videoUrl={proofMedia.founderIntro?.videoUrl || ""}
+          posterUrl={proofMedia.founderIntro?.posterUrl || heroImage}
+          onActiveChange={setHeroVideoActive}
+          scrimClassName="absolute inset-0 bg-[linear-gradient(108deg,rgba(15,13,40,0.90)_0%,rgba(23,21,59,0.72)_48%,rgba(15,13,40,0.46)_100%)]"
+          controlsPositionClassName="bottom-4 right-4 sm:bottom-6 sm:right-6"
+          label="Watch 30s Walkthrough"
+        />
         <div className="hero-grid-texture" aria-hidden="true" /><div className="hero-glow hero-glow-one" aria-hidden="true" /><div className="hero-glow hero-glow-two" aria-hidden="true" />
         <div className="page-shell premium-hero-grid">
           <div className="hero-copy">

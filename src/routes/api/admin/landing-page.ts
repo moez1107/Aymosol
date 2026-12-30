@@ -49,6 +49,7 @@ const SectionSchema = z.object({
   subheading: z.string().max(600),
   body: z.string().max(1200),
   imageUrl: z.string().max(400).optional(),
+  videoUrl: z.string().max(400).optional(),
   primaryCtaLabel: z.string().max(80).optional(),
   primaryCtaHref: z.string().max(240).optional(),
   secondaryCtaLabel: z.string().max(80).optional(),

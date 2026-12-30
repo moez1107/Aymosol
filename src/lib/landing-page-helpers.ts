@@ -42,6 +42,7 @@ export interface LandingSection {
   subheading: string;
   body: string;
   imageUrl?: string;
+  videoUrl?: string;
   primaryCtaLabel?: string;
   primaryCtaHref?: string;
   secondaryCtaLabel?: string;

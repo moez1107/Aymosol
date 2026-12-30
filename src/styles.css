@@ -336,6 +336,26 @@
 .hero-principles span { display: inline-flex; align-items: center; gap: .4rem; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--color-muted-foreground); }
 .hero-principles svg { color: var(--color-primary); }
 
+/* High-contrast light-on-dark typography when a looping background video is active */
+.premium-hero-has-video { background: #0f0d28; color: #ffffff; }
+.premium-hero-has-video .hero-grid-texture { opacity: 0.16; }
+.premium-hero-has-video .hero-glow { opacity: 0.3; }
+.premium-hero-has-video .eyebrow-on-dark { color: #c4b5fd; }
+.premium-hero-has-video .status-dot { background: #34d399; }
+.premium-hero-has-video .status-dot::after { background: rgba(52, 211, 153, 0.32); }
+.premium-hero-has-video h1 { color: #ffffff; text-shadow: 0 2px 24px rgba(10, 8, 30, 0.45); }
+.premium-hero-has-video .hero-brand-name { color: #c4b5fd; }
+.premium-hero-has-video .typewriter-line { color: #a5b4fc; }
+.premium-hero-has-video .hero-description { color: rgba(238, 242, 255, 0.92); }
+.premium-hero-has-video .hero-principles span { color: rgba(224, 231, 255, 0.9); }
+.premium-hero-has-video .hero-principles svg { color: #6ee7b7; }
+.premium-hero-has-video .hero-copy a { border-color: rgba(255, 255, 255, 0.28); }
+.premium-hero-has-video .hero-copy .bg-white\/45,
+.premium-hero-has-video .hero-copy .bg-white\/60 {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
 /* ---------- Hero dashboard ---------- */
 .hero-dashboard { position: relative; }
 .hero-dashboard-frame {

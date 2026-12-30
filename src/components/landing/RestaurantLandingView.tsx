@@ -49,6 +49,8 @@ import {
 import { getStoredAttribution } from "@/lib/attribution";
 import { useBrandSettings } from "@/lib/seo-store";
 import { useSiteSettings } from "@/lib/site-settings";
+import { HeroBackgroundVideo } from "@/components/hero/HeroBackgroundVideo";
+import { useProofMedia } from "@/components/proof/ProofMediaSections";
 import { toast } from "sonner";
 
 interface RestaurantLandingViewProps {
@@ -1166,6 +1168,7 @@ export function RestaurantLandingView({
 
   const { settings } = useSiteSettings();
   const { brand } = useBrandSettings();
+  const { data: proofMedia } = useProofMedia();
   const g = config.global;
   const accentHex = /^#[0-9a-fA-F]{6}$/.test(g.accentHex) ? g.accentHex : "#7C3AED";
   const rawOverrideWa = g.whatsappNumber.replace(/\D/g, "");
@@ -1427,23 +1430,31 @@ export function RestaurantLandingView({
                     : "pb-16 pt-28 sm:pb-22 sm:pt-32 lg:min-h-[680px] lg:pb-24 lg:pt-36 flex items-center"
                 }`}
               >
-                {/* Full-Bleed Atmospheric Hero Background Image */}
+                {/* Full-Bleed Atmospheric Hero Background Image (fallback before video loads) */}
                 <SafeImage
                   src={restroHeroBackdrop}
                   alt="Evening atmosphere inside a modern restaurant with open kitchen and warm lighting"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                  className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center"
+                />
+                {/* Optional Looping Hero Background Video (from /admin/landing-page or /admin/proof-media) */}
+                <HeroBackgroundVideo
+                  videoUrl={section.videoUrl?.trim() || proofMedia.founderIntro?.videoUrl || ""}
+                  posterUrl={proofMedia.founderIntro?.posterUrl || restroHeroBackdrop}
+                  scrimClassName="hidden"
+                  controlsPositionClassName="bottom-4 right-4 sm:bottom-6 sm:right-6"
+                  label="Watch 30s Walkthrough"
                 />
                 {/* Measured Deep Indigo Scrim for WCAG AA+ Readability */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
+                  className="pointer-events-none absolute inset-0 z-[1]"
                   style={{
-                    background: `linear-gradient(105deg, rgba(23,21,59,0.94) 0%, rgba(30,27,75,0.82) 48%, rgba(23,21,59,0.62) 100%)`,
+                    background: `linear-gradient(105deg, rgba(23,21,59,0.90) 0%, rgba(30,27,75,0.74) 48%, rgba(23,21,59,0.48) 100%)`,
                   }}
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17153b] via-transparent to-[#17153b]/60"
+                  className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#17153b] via-transparent to-[#17153b]/55"
                 />
                 <div
                   aria-hidden="true"

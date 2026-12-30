@@ -17,6 +17,7 @@ import {
   Settings2,
   Smartphone,
   Trash2,
+  Upload,
 } from "lucide-react";
 import { RestaurantLandingView } from "@/components/landing/RestaurantLandingView";
 import { adminAuthedFetch } from "@/lib/admin-auth-fetch";
@@ -47,6 +48,7 @@ function AdminLandingPageBuilder() {
   const [draft, setDraft] = useState<LandingPageConfig>(DEFAULT_RESTAURANT_LANDING_CONFIG);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [leftTab, setLeftTab] = useState<"sections" | "global">("sections");
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(
     DEFAULT_RESTAURANT_LANDING_CONFIG.sections[0]?.id ?? null,
@@ -699,15 +701,78 @@ function AdminLandingPageBuilder() {
                     </div>
 
                     {activeSection.type === "hero" && (
-                      <div>
-                        <label className="mb-1 block font-bold">Hero Image URL</label>
-                        <input
-                          value={activeSection.imageUrl ?? ""}
-                          onChange={(e) =>
-                            updateSection(activeSection.id, { imageUrl: e.target.value })
-                          }
-                          className="h-8 w-full rounded-lg border border-border bg-background px-2.5 font-mono"
-                        />
+                      <div className="space-y-2.5">
+                        <div>
+                          <label className="mb-1 block font-bold">Hero Image URL</label>
+                          <input
+                            value={activeSection.imageUrl ?? ""}
+                            onChange={(e) =>
+                              updateSection(activeSection.id, { imageUrl: e.target.value })
+                            }
+                            className="h-8 w-full rounded-lg border border-border bg-background px-2.5 font-mono"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block font-bold">
+                            Hero Background Video (MP4 / WebM / YouTube)
+                          </label>
+                          <div className="flex gap-1.5">
+                            <input
+                              value={activeSection.videoUrl ?? ""}
+                              onChange={(e) =>
+                                updateSection(activeSection.id, { videoUrl: e.target.value })
+                              }
+                              placeholder="Leave blank to use /admin/proof-media video"
+                              className="h-8 min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 font-mono text-[11px]"
+                            />
+                            <label className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-border bg-muted px-2.5 text-[11px] font-bold hover:bg-muted/80">
+                              {uploadingVideo ? (
+                                <Loader2 className="size-3 animate-spin" />
+                              ) : (
+                                <Upload className="size-3" />
+                              )}
+                              <span>{uploadingVideo ? "..." : "Upload"}</span>
+                              <input
+                                type="file"
+                                accept="video/mp4,video/webm,video/quicktime"
+                                disabled={uploadingVideo}
+                                className="hidden"
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  e.target.value = "";
+                                  if (!file) return;
+                                  setUploadingVideo(true);
+                                  try {
+                                    const fd = new FormData();
+                                    fd.append("file", file);
+                                    const res = await adminAuthedFetch("/api/admin/proof-upload", {
+                                      method: "POST",
+                                      body: fd,
+                                    });
+                                    const json = (await res.json()) as {
+                                      ok?: boolean;
+                                      url?: string;
+                                      error?: string;
+                                    };
+                                    if (!res.ok || !json.ok || !json.url) {
+                                      toast.error(json.error || "Video upload failed.");
+                                      return;
+                                    }
+                                    updateSection(activeSection.id, { videoUrl: json.url });
+                                    toast.success("Hero background video uploaded.");
+                                  } catch {
+                                    toast.error("Video upload failed.");
+                                  } finally {
+                                    setUploadingVideo(false);
+                                  }
+                                }}
+                              />
+                            </label>
+                          </div>
+                          <p className="mt-1 text-[10px] text-muted-foreground">
+                            Optional override. Recommended: 720p H.264 MP4 under 12 MB.
+                          </p>
+                        </div>
                       </div>
                     )}
 
